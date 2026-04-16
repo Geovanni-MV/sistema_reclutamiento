@@ -1,0 +1,157 @@
+--CREATE SCHEMA reclutamiento;
+--CREATE SCHEMA catalogos;
+--CREATE SCHEMA seguridad;
+
+
+-----TABLAS DEL ESQUEMA DE RECLUTAMIENTO
+--Tabla: Candidatos
+CREATE TABLE reclutamiento.candidatos (
+    id_candidato BIGSERIAL PRIMARY KEY,
+    nombres_candidato VARCHAR(150) NOT NULL,
+    apellidos_candidato VARCHAR(150) NOT NULL,
+    telefono VARCHAR(15) NOT NULL,
+    correo_electronico VARCHAR(150) DEFAULT NULL,
+    fecha_nacimiento DATE NOT NULL,
+    edad int NOT NULL,
+    id_genero int NOT NULL,
+    id_estado_civil int NOT NULL,
+    id_escolaridad int NOT NULL,
+    id_localidad int NOT NULL,
+	colonia varchar(150) NOT NULL,
+	empresa_ultimo_trabajo varchar(150) DEFAULT NULL,
+	id_tiempo_ultimo_trabajo int DEFAULT NULL,
+	sueldo_mes_ultimo_trabajo decimal(10, 2),
+	carta_recomendacion varchar(150) DEFAULT NULL,
+	carta_laboral varchar(150) DEFAULT NULL,
+	id_estatus_rfc int NOT NULL,
+	id_estatus_nss int NOT NULL,
+    fecha_registro TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    fecha_actualizacion TIMESTAMP DEFAULT NULL,
+    activo BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+
+--Tabla: Postulaciones
+CREATE TABLE  reclutamiento.postulaciones (
+	id_postulacion BIGSERIAL PRIMARY KEY,
+	id_candidato INT NOT NULL,
+	id_vacante INT NOT NULL,
+	respuestas_personalizadas JSONB DEFAULT NULL,
+	id_ultimo_estatus INT NOT NULL,
+	fecha_entrevista DATE NOT NULL,
+	fecha_registro TIMESTAMP DEFAULT NOW(),
+	fecha_actualizacion TIMESTAMP DEFAULT NULL,
+	activo BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+--Tabla: Vacantes
+CREATE TABLE reclutamiento.vacantes(
+	id_vacante BIGSERIAL PRIMARY KEY,
+	id_empresa INT NOT NULL,
+	nombre_vacante VARCHAR(150) NOT NULL,
+	descripcion TEXT NOT NULL,
+	dias_entrevista TEXT[] NOT NULL,
+	horario_entrevista VARCHAR(150) NOT NULL,
+	plazas INT NOT NULL,
+	preguntas_vacante JSON DEFAULT NULL,
+	fecha_registro TIMESTAMP DEFAULT NOW(),
+	fecha_actualizacion TIMESTAMP DEFAULT NULL,
+	activo BOOLEAN DEFAULT TRUE
+);
+--Tabla de Localidades disponibles a vacantes
+CREATE TABLE reclutamiento.vacantes_localidades(
+	id_vacante_localidad BIGSERIAL PRIMARY KEY,
+	id_vacante INT NOT NULL,
+	id_localidad INT NOT NULL,
+	fecha_registro TIMESTAMP DEFAULT NOW(),
+	fecha_actualizacion TIMESTAMP DEFAULT NULL,
+	activo BOOLEAN DEFAULT TRUE
+);
+--Tabla: Empresas
+CREATE TABLE reclutamiento.empresas(
+	id_empresa BIGSERIAL PRIMARY KEY,
+	nombre_empresa VARCHAR(150) NOT NULL,
+	nombre_contacto VARCHAR(150) NOT NULL,
+	telefono_whatsapp_contacto VARCHAR(15) NOT NULL,
+	correo_electronico_contacto VARCHAR(150) DEFAULT NULL,
+	preguntas_empresa JSON DEFAULT NULL,
+	fecha_registro TIMESTAMP DEFAULT NOW(),
+	fecha_actualizacion TIMESTAMP DEFAULT NULL,
+	activo BOOLEAN DEFAULT TRUE
+);
+
+-----TABLAS DEL ESQUEMA DE CATALOGOS
+--Tabla: Localidades
+CREATE TABLE catalogos.localidades(
+	id_localidad BIGSERIAL PRIMARY KEY,
+	nombre_localidad VARCHAR(150),
+	nombre_estado VARCHAR(150) NOT NULL,
+	codigo_postal VARCHAR(10) NOT NULL,
+	fecha_registro TIMESTAMP DEFAULT NOW(),
+	fecha_actualizacion TIMESTAMP DEFAULT NULL,
+	activo BOOLEAN DEFAULT TRUE
+);
+
+--Tabla: Genero
+CREATE TABLE catalogos.genero(
+	id_genero BIGSERIAL PRIMARY KEY,
+	nombre_genero VARCHAR(150) NOT NULL,
+	fecha_registro TIMESTAMP DEFAULT NOW(),
+	fecha_actualizacion TIMESTAMP DEFAULT NULL,
+	activo BOOLEAN DEFAULT TRUE
+);
+--Tabla: Estados Civiles
+
+CREATE TABLE catalogos.estados_civiles(
+	id_estado_civil BIGSERIAL PRIMARY KEY,
+	nombre_estado_civil VARCHAR(150) NOT NULL,
+	fecha_registro TIMESTAMP DEFAULT NOW(),
+	fecha_actualizacion TIMESTAMP DEFAULT NULL,
+	activo BOOLEAN DEFAULT TRUE
+);
+--Tabla: Escolaridades
+CREATE TABLE catalogos.escolaridades(
+	id_escolaridad BIGSERIAL PRIMARY KEY,
+	nombre_escolaridad VARCHAR(150) NOT NULL,
+	fecha_registro TIMESTAMP DEFAULT NOW(),
+	fecha_actualizacion TIMESTAMP DEFAULT NULL,
+	activo BOOLEAN DEFAULT TRUE
+);
+--Tabla: Tiempo de Labor del Ultimo Trabajo
+CREATE TABLE catalogos.tiempos_ultimo_trabajo(
+	id_tiempo_ultimo_trabajo BIGSERIAL PRIMARY KEY,
+	nombre_tiempo_ultimo_trabajo VARCHAR(150) NOT NULL,
+	fecha_registro TIMESTAMP DEFAULT NOW(),
+	fecha_actualizacion TIMESTAMP DEFAULT NULL,
+	activo BOOLEAN DEFAULT TRUE
+);
+--Tabla: Estatus de Documentos
+CREATE TABLE catalogos.estatus_documentos(
+	id_estatus_documento BIGSERIAL PRIMARY KEY,
+	nombre_estatus_documentos VARCHAR(150) NOT NULL,
+	fecha_registro TIMESTAMP DEFAULT NOW(),
+	fecha_actualizacion TIMESTAMP DEFAULT NULL,
+	activo BOOLEAN DEFAULT TRUE
+);
+--Tabla: Estatus de Postulacion
+CREATE TABLE catalogos.estatus_postulacion(
+	id_estatus_postulacion BIGSERIAL PRIMARY KEY,
+	nombre_estatus_postulacion VARCHAR(150) NOT NULL,
+	fecha_registro TIMESTAMP DEFAULT NOW(),
+	fecha_actualizacion TIMESTAMP DEFAULT NULL,
+	activo BOOLEAN DEFAULT TRUE
+);
+-----TABLAS DEL ESQUEMA DE SEGURIDAD
+--Tabla: usuarios
+CREATE TABLE seguridad.usuarios(
+	id_usuario BIGSERIAL PRIMARY KEY,
+	nombres VARCHAR(150) NOT NULL,
+	apellidos VARCHAR(150) NOT NULL,
+	telefono varchar(15) NOT NULL,
+	correo_electronico VARCHAR(150) NOT NULL,
+	clave_hash TEXT NOT NULL,
+	id_empresa INT DEFAULT NULL,
+	fecha_registro TIMESTAMP DEFAULT NOW(),
+	fecha_actualizacion TIMESTAMP DEFAULT NULL,
+	activo BOOLEAN DEFAULT TRUE
+);

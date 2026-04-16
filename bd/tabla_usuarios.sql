@@ -1,0 +1,9 @@
+CREATE TABLE usuarios (
+    id_usuario BIGSERIAL PRIMARY KEY,
+    nombre VARCHAR(120) NOT NULL,
+    correo VARCHAR(150) NOT NULL UNIQUE,
+    clave_hash TEXT NOT NULL,
+    fecha_creacion TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    fecha_actualizacion TIMESTAMP DEFAULT NULL,
+	estatus SMALLINT NOT NULL DEFAULT 1 
+);
