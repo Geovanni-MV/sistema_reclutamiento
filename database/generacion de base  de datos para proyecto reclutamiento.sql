@@ -1,6 +1,6 @@
---CREATE SCHEMA reclutamiento;
---CREATE SCHEMA catalogos;
---CREATE SCHEMA seguridad;
+CREATE SCHEMA reclutamiento;
+CREATE SCHEMA catalogos;
+CREATE SCHEMA seguridad;
 
 
 -----TABLAS DEL ESQUEMA DE RECLUTAMIENTO

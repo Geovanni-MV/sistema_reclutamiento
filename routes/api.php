@@ -1,6 +1,6 @@
 <?php
 use Slim\Routing\RouteCollectorProxy;
-use App\Controllers\UsuarioController;
+use App\Controllers\Seguridad\UsuarioController;
 use App\Controllers\Catalogos\GeneroController;
 /*
 $app->group("/api", function($group){
@@ -11,14 +11,16 @@ $app->group("/api", function($group){
 });*/
 
 $app->group('/api', function(RouteCollectorProxy $apiGroup){
+    /**
+     * Peticiones para entidad de Usuarios
+    */
     $apiGroup->group('/usuarios', function(RouteCollectorProxy $entityGroup){
-        $entityGroup->get('/obtenerdatos', UsuarioController::class . ':obtenerDatos')->setName('usuarios.obtenerdatos');
-        $entityGroup->get('/obtenerdato', UsuarioController::class . ':obtenerDato')->setName('usuarios.obtenerdato');
-        $entityGroup->post('/guardar', UsuarioController::class . ':guardar')->setName('usuarios.guardar');
+        $entityGroup->get('/obtenerusuarios', UsuarioController::class . ':obtenerUsuarios')->setName('usuarios.obtenerusuarios');
+        $entityGroup->post('/guardardatos', UsuarioController::class . ':guardarDatos')->setName('usuarios.guardardatos');
     });
     /**
      * Peticiones para entidad  de Generos
-     */
+    */
     $apiGroup->group('/generos', function(RouteCollectorProxy $entityGroup){
         $entityGroup->get('/obtenerdatos', GeneroController::class . ':obtenerDatos')->setName('api.genero.obtenerdatos');
     });
