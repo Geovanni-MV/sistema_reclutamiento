@@ -10,21 +10,40 @@ use App\Utils\Helpers;
 
 class UsuarioController extends BaseController{
 
+    public function usuariosView(Request $request, Response $response, $args){
+        $template_vars = [
+        ];/*
+        session_start();
+        $usuario = $_SESSION['usuario'] ?? [];
+        if(empty($usuario)){
+            $template_vars['nombre_usuario'] = 'Invitado';
+            //El return debe redireccionar, no renderisar
+            //return Twig::fromRequest($request)->render($response, 'seguridad/login.twig', $template_vars);
+        }else{
+            $template_vars['nombre_usuario'] = $usuario['nombre_usuario'] ?? 'Usuario sin nombre';
+        }
+        session_destroy();*/
+        return Twig::fromRequest($request)->render($response, '/modulos/reclutamiento/usuarios.twig', $template_vars);
+    }
+
     public function obtenerUsuarios(Request $request, Response $response, $args) {
         try{
             $res = [
-                'status' => true,
-                'message' => 'Pendiente',
+                'estatus' => true,
+                'mensaje' => 'Pendiente',
+                'mensajes_error' => [],
                 'data' => []
             ];
+            $usuarios = UsuariosModel::where('activo', true)->get();
+            $res['data'] = $usuarios;
+            $res['mensaje'] = (count($usuarios) > 0) ? 'Datos encontrados.' : 'Sin datos encontrados.';
             
         }catch(Exception $e){
-            $message = 'Error en línea: ' . $e->getLine(). ' '. $e->getMessage();
-            $res['status'] = 0;
-            $res['message'] = $message;
+            $mensaje = 'Error en línea: ' . $e->getLine(). ' '. $e->getMessage();
+            $res['estatus'] = 0;
+            $res['mensaje'] = $mensaje;
             $res['data'] = [];
-            $usuarios = UsuariosModel::all();
-            $res['data'] = $usuarios;
+
             return $this->jsonResponse($response, $res, 500);
         }
         return $this->jsonResponse($response, $res);
@@ -52,9 +71,22 @@ class UsuarioController extends BaseController{
             $telefono = (isset($datos['telefono'])) ? $helpers->deleteSpace($datos['telefono']) : '';
             //Correo electronico
             $correo_electronico = (isset($datos['correo_electronico'])) ? trim($datos['correo_electronico']) : '';
+            //Id empresa
+            $id_empresa = (isset($datos['id_empresa'])) ? trim($datos['id_empresa']) : 0;
+            //Id tipo usuario
+            $id_tipo_usuario = (isset($datos['id_tipo_usuario'])) ? trim($datos['id_tipo_usuario']) : 0;
             //Clave
             $clave = (isset($datos['clave'])) ? password_hash(trim($datos['clave']), PASSWORD_DEFAULT) : '';
-
+            //Validacion de campos vacíos
+            if(!is_numeric($id_usuario)){
+                array_push($res['mensajes_error'], 'El id del usuario debe ser numerico.');
+            }
+            if(!is_numeric($id_empresa)){
+                array_push($res['mensajes_error'], 'El id de la empresa debe ser numerico.');
+            }
+            if(!is_numeric($id_tipo_usuario)){
+                array_push($res['mensajes_error'], 'El id del tipo de usuario debe ser numerico.');
+            }
             if(empty($nombres)){
                 array_push($res['mensajes_error'], 'El nombre es requerido.');
             }
@@ -67,17 +99,21 @@ class UsuarioController extends BaseController{
             if(empty($correo_electronico)){
                 array_push($res['mensajes_error'], 'El correo electronico es requerido.');
             }
+            if($id_tipo_usuario == 0){
+                array_push($res['mensajes_error'], 'El tipo de usuario es requerido.');
+            }
             if(empty($clave)){
                 array_push($res['mensajes_error'], 'La clave/contraseña es requerida.');
             }
-
+            //Si mensajes_error tiene indices generar estatus false
             if(count($res['mensajes_error']) > 0){
                 $res['estatus'] = false;
                 $res['mensaje'] = 'Faltan datos.';
             }
-
+            //Si el estatus es true genera la peticion a la bd
             if($res['estatus']){
-                $respuesta_peticion = UsuariosModel::registrar_actualizar_usuario($id_usuario, $nombres, $apellidos, $telefono, $correo_electronico, $clave);
+                $respuesta_peticion = UsuariosModel::registrar_actualizar_usuario($id_usuario, $nombres, $apellidos, $telefono, $correo_electronico, $id_empresa, $id_tipo_usuario, $clave);
+                //Se genera la respuesta de acuerdo al return de la funcion en postgresql
                 $res['estatus'] = $respuesta_peticion->estatus;
                 $res['mensaje'] = $respuesta_peticion->mensaje;
                 $res['mensajes_error'] = $helpers->parsePgArray($respuesta_peticion->errores);
@@ -85,8 +121,62 @@ class UsuarioController extends BaseController{
 
         }catch(Exception $e){
             $message = 'Error en línea: ' . $e->getLine(). ' '. $e->getMessage();
-            $res['status'] = 0;
-            $res['message'] = $message;
+            $res['estatus'] = false;
+            $res['mensaje'] = 'Error';
+            array_push($res['mensajes_error'], $message);
+            $res['data'] = [];
+            return $this->jsonResponse($response, $res, 500);
+        }
+        return $this->jsonResponse($response, $res);
+    }
+    /**
+     * Pendiente
+     */
+    public function cambiarEstatus(Request $request, Response $response, $args){
+        
+        try{
+            $res = [
+                'estatus' => true,
+                'mensaje' => 'Pendiente',
+                'mensajes_error' => [],
+                'data' => []
+            ];
+            $datos = json_decode($request->getBody()->getContents(), true);
+            //die(json_encode($datos));
+            $id_usuario = (!empty($datos['id_usuario'])) ? $datos['id_usuario'] :  0;
+            $cambio_estatus  = $datos['estatus_cambio'] ?? '';
+            die($cambio_estatus);
+            if(!is_numeric($id_usuario)){
+                array_push($res['mensajes_error'], 'El id del usuario debe ser numerico');
+            }
+            if(!is_bool($cambio_estatus)){
+                array_push($res['mensajes_error'], 'El cambio de estatus debe ser bool');
+            }
+
+            //Si mensajes_error tiene indices generar estatus false
+            if(count($res['mensajes_error']) > 0){
+                $res['estatus'] = false;
+                $res['mensaje'] = 'Faltan datos.';
+            }
+            //Si el estatus es true genera la peticion a la bd
+            if($res['estatus']){
+                $usuario_cambio_estatus = UsuariosModel::get('id_usuario', $id_usuario)->get();
+                if(!empty($usuario_cambio_estatus)){
+                    $usuario_cambio_estatus->activo = $cambio_estatus;
+                    if($usuario_cambio->save()){
+                        $res['estatus'] = true;
+                        $res['mensaje'] = 'Se cambio el estatus exitosamente.';
+                    }else{
+                        $res['estatus'] = false;
+                        $res['mensaje'] = 'No se realizo el cambio de estatus.';
+                    }
+                }
+            }
+        }catch(Exception $e){
+            $message = 'Error en línea: ' . $e->getLine(). ' '. $e->getMessage();
+            $res['estatus'] = false;
+            $res['mensaje'] = 'Error';
+            array_push($res['mensajes_error'], $message);
             $res['data'] = [];
             return $this->jsonResponse($response, $res, 500);
         }
@@ -104,12 +194,13 @@ class UsuarioController extends BaseController{
             ];
         }catch(Exception $e){
             $message = 'Error en línea: ' . $e->getLine(). ' '. $e->getMessage();
-            $res['status'] = 0;
-            $res['message'] = $message;
+            $res['estatus'] = false;
+            $res['mensaje'] = 'Error';
+            array_push($res['mensajes_error'], $message);
             $res['data'] = [];
-            return $this-jsonResponse($response, $res, 500);
+            return $this->jsonResponse($response, $res, 500);
         }
-        return $this-jsonResponse($response, $res);
+        return $this->jsonResponse($response, $res);
     }
     */
     

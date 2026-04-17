@@ -1,0 +1,91 @@
+  <!-- SIDEBAR -->
+  <div class="sidebar sidebar-desktop">
+    <div class="sidebar-title">Reclutamiento</div>
+
+    <a href="#" class="menu-link">
+      <i class="bi bi-speedometer2"></i> Dashboard
+    </a>
+
+    <a class="menu-link" data-bs-toggle="collapse" href="#reclutamiento">
+      <i class="bi bi-people"></i> Reclutamiento
+    </a>
+    <div class="collapse show submenu" id="reclutamiento">
+      <a href="#">Candidatos</a>
+      <a href="#">Vacantes</a>
+      <a href="#">Postulaciones</a>
+      <a href="#">Empresas</a>
+    </div>
+
+    <a class="menu-link" data-bs-toggle="collapse" href="#reportes">
+      <i class="bi bi-bar-chart"></i> Reportes
+    </a>
+    <div class="collapse submenu" id="reportes">
+      <span class="text-danger">Aún sin definir</span>
+    </div>
+
+    <a class="menu-link" data-bs-toggle="collapse" href="#catalogos">
+      <i class="bi bi-folder"></i> Catálogos
+    </a>
+    <div class="collapse submenu" id="catalogos">
+      <a href="#">Géneros</a>
+      <a href="#">Estado Civil</a>
+      <a href="#">Escolaridades</a>
+      <a href="#">Localidades</a>
+      <a href="#">Estatus de Documentos</a>
+    </div>
+
+    <a class="menu-link" data-bs-toggle="collapse" href="#configuracion">
+      <i class="bi bi-gear"></i> Configuración
+    </a>
+    <div class="collapse submenu" id="configuracion">
+      <a href="#">Roles</a>
+      <a href="#">Módulos</a>
+      <a href="#">Usuarios</a>
+    </div>
+  </div>
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <button class="btn mobile-toggle" data-bs-toggle="offcanvas" data-bs-target="#sidebarMobile">
+      <i class="bi bi-list"></i>
+    </button>
+
+    <div class="d-flex align-items-center gap-3 ms-auto">
+      <button class="notification-btn">
+        <i class="bi bi-bell"></i>
+        <span class="notification-badge">3</span>
+      </button>
+
+      <div class="dropdown">
+        <button class="btn d-flex align-items-center gap-2" data-bs-toggle="dropdown">
+          <div class="user-avatar">G</div>
+          <span class="d-none d-md-inline">{{ nombre_usuario }}</span>
+        </button>
+
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" href="#">Configuración</a></li>
+          <li><a class="dropdown-item text-danger" href="#">Logout</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR MOBILE -->
+  <div class="offcanvas offcanvas-start" id="sidebarMobile">
+    <div class="offcanvas-header">
+      <h5>Módulos</h5>
+      <button class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+
+    <div class="offcanvas-body">
+      <a href="#" class="menu-link">Dashboard</a>
+
+      <strong>Reclutamiento</strong>
+      <div class="submenu">
+        <a href="#">Candidatos</a>
+        <a href="#">Vacantes</a>
+        <a href="#">Postulaciones</a>
+        <a href="#">Empresas</a>
+      </div>
+    </div>
+  </div>

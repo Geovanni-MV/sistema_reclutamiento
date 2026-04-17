@@ -2,6 +2,7 @@
 use App\Controllers\Catalogos\GeneroController;
 use App\Controllers\HomeController;
 use App\Controllers\Seguridad\AuthController;
+use App\Controllers\Seguridad\UsuarioController;
 /*
 $app->get('/usuarios', function ($request, $response) use ($twig) {
     
@@ -11,6 +12,7 @@ $app->get('/usuarios', function ($request, $response) use ($twig) {
 });
 */
 $app->get('/genero', GeneroController::class . ":renderModule")->setName('view.genero');
+$app->get('/usuarios', UsuarioController::class . ":usuariosView")->setName('view.genero');
 $app->get('/home', HomeController::class . ":home")->setName('view.home');
 $app->get('/registro', AuthController::class . ":registerView")->setName('view.registro');
 $app->post('/registro', AuthController::class . ":registro")->setName('auth.registro');

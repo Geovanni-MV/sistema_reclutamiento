@@ -4,6 +4,8 @@ CREATE OR REPLACE FUNCTION seguridad.registrar_actualizar_usuario(
 	p_apellidos VARCHAR(150) DEFAULT '',
 	p_telefono varchar(15) DEFAULT '',
 	p_correo_electronico VARCHAR(150) DEFAULT '',
+	p_id_empresa INT DEFAULT NULL,
+	p_id_tipo_usuario INT DEFAULT 0,
 	p_clave_hash TEXT DEFAULT ''
 )
 RETURNS TABLE(
@@ -56,6 +58,11 @@ BEGIN
 		v_errores := array_append(v_errores, 'El correo electrónico ya ha sido registrado');
 	END IF;
 
+	-- tipo de usuario
+	IF p_id_tipo_usuario = 0 THEN
+		v_errores := array_append(v_errores, 'El tipo de usuario es requerido.');
+	END IF;
+
 	-- contraseña (solo en insert)
 	IF p_id_usuario = 0 AND trim(p_clave_hash) = '' THEN
 		v_errores := array_append(v_errores, 'La contraseña es requerida');
@@ -74,32 +81,43 @@ BEGIN
 			nombres, 
 			apellidos, 
 			telefono, 
-			correo_electronico, 
+			correo_electronico,
+			id_empresa,
+			id_tipo_usuario,
 			clave_hash
 		)
 		VALUES(
 			trim(p_nombres), 
 			trim(p_apellidos), 
 			trim(p_telefono), 
-			trim(p_correo_electronico), 
+			trim(p_correo_electronico),
+			p_id_empresa,
+			p_id_tipo_usuario,
 			trim(p_clave_hash)
 		);
 
 		RETURN QUERY 
-		SELECT true, 'Usuario registrado con éxito', ARRAY[]::text[];
+		SELECT true, 'Usuario registrado con éxito.', ARRAY[]::text[];
 
 	ELSE
-		UPDATE seguridad.usuarios
-		SET
-			nombres = trim(p_nombres),
-			apellidos = trim(p_apellidos),
-			telefono = trim(p_telefono),
-			correo_electronico = trim(p_correo_electronico)
-		WHERE id_usuario = p_id_usuario;
 
-		RETURN QUERY 
-		SELECT true, 'Usuario actualizado con éxito', ARRAY[]::text[];
+		IF EXISTS(SELECT 1 FROM seguridad.usuarios where id_usuario = p_id_usuario AND activo = true) THEN
+			UPDATE seguridad.usuarios
+				SET
+					nombres = trim(p_nombres),
+					apellidos = trim(p_apellidos),
+					telefono = trim(p_telefono),
+					correo_electronico = trim(p_correo_electronico),
+					id_empresa = p_id_empresa,
+					id_tipo_usuario = p_id_tipo_usuario
+				WHERE id_usuario = p_id_usuario;
+	
+			RETURN QUERY SELECT true, 'Usuario actualizado con éxito.', ARRAY[]::text[];
+		ELSE 
+			v_mensaje := 'No fue posible guardar los datos.';
+			v_errores := array_append(v_errores, 'El usuario no fue encontrado.');
+			RETURN QUERY SELECT false, v_mensaje, v_errores;
+		END IF;
 	END IF;
-
 END;
 $$;

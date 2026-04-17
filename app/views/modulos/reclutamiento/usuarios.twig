@@ -1,0 +1,146 @@
+{% extends 'componentes/layout.twig' %}
+
+
+{% block titulo %} Usuarios {% endblock %}
+
+
+{% block head %}{% endblock %}
+
+
+{% block content %}
+
+    
+    <h1>Dashboard</h1>
+    <button onclick="datosNuevos()">Cambiar datos</button>
+    <div class="mt-2" id="wrapper"></div>
+    
+{% endblock %}
+
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/gridjs/dist/gridjs.umd.js"></script>
+<script>
+    const datos = [
+  [
+    "1",
+    "John",
+    "Doe",
+    "9991234567",
+    "john@example.com",
+    "Top Market",
+    "Administrador",
+    "2026-04-16 09:00",
+    "2026-04-16 10:30",
+    "true",
+    "Editar | Eliminar"
+  ],
+  [
+    "2",
+    "Mark",
+    "Smith",
+    "9997654321",
+    "mark@gmail.com",
+    "Nissan",
+    "Capturista",
+    "2026-04-15 08:20",
+    "2026-04-15 11:10",
+    "true",
+    "Editar | Eliminar"
+  ],
+  [
+    "3",
+    "Eoin",
+    "Brown",
+    "9998887777",
+    "eoin@gmail.com",
+    "Cofiasa",
+    "Supervisor",
+    "14/04/2026 12:00",
+    "16/04/2026 13:45",
+    "false",
+    "Editar | Eliminar"
+  ]
+];
+
+let grid_table = new gridjs.Grid({
+    data: () => {
+        return new Promise(resolve => {
+        setTimeout(() => resolve(datos), 1000);
+        });
+    },
+    className: {
+        table: "table",
+        th: "text-light-emphasis",
+        td: "text-body-secondary"
+    },
+    pagination: {
+        limit: 5
+    },
+    resizable: false,
+    autoWidth: true,
+    columns: [
+        { name: "Id", width: "70px" },
+        { name: "Nombres", width: "160px" },
+        { name: "Apellidos", width: "160px" },
+        { name: "Teléfono", width: "130px" },
+        { name: "Correo Electrónico", width:"200" },
+        { name: "Empresa", width: "130px" },
+        { name: "Tipo de Usuario", width: "200px"},
+        { name: "Fecha Registro", width: "200px"},
+        { name: "Fecha Actualización", width: "220px"},
+        { name: "Activo", width: "100px", formatter: (cell)=>{
+            let is_check = (cell  == 'true') ? "checked" : "";
+            return gridjs.html(
+                `<div class="d-flex justify-content-center align-items-center">
+                    <div class="form-check form-switch m-0">
+                    <input class="form-check-input" type="checkbox" role="switch" ${is_check}>
+                    </div>
+                </div>`
+            );
+        }},
+        { name: "Acciones", width: "140px"}
+    ],
+    
+    language: {
+        search: {
+        placeholder: "Buscar..."
+        },
+        sort: {
+        sortAsc: "Ordenar ascendente",
+        sortDesc: "Ordenar descendente"
+        },
+        pagination: {
+        previous: "Anterior",
+        next: "Siguiente",
+        showing: "Mostrando",
+        results: () => "registros"
+        },
+        loading: "Cargando...",
+        noRecordsFound: "Sin datos disponibles",
+        error: "Ocurrió un error al cargar los datos"
+  }
+}).render(document.getElementById("wrapper"));
+
+function datosNuevos() {
+  const datos_nuevos = [
+    [
+      "4",
+      "Geovanni",
+      "Mena",
+      "9979770498",
+      "geovanni_mena@outlook.com",
+      "Medicinas Sultana",
+      "Reclutador",
+      "2026-04-16 14:00",
+      "2026-04-16 14:30",
+      "Sí",
+      "Editar | Eliminar"
+    ]
+  ];
+
+  grid_table.updateConfig({
+    data: datos_nuevos
+  }).forceRender();
+}
+</script>
+{% endblock %}

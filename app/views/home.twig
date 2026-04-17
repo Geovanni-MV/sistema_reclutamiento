@@ -24,7 +24,7 @@
 
     /* SIDEBAR */
     .sidebar {
-      width: 270px;
+      width: 200px;
       height: 100vh;
       background: #ffffff;
       border-right: 1px solid #e5e7eb;
@@ -296,7 +296,7 @@
       limit: 3
     },
     resizable: true,
-    columns: ["Name", "Email", "Phone Number"],
+    columns: ["Id", "Nombres", "Apellidos", "Telefono", "Correo Electrónico", "Empresa", "Tipo de Usuario",  "Fecha de Registro", "Fecha de Actualización","Activo", "Acciones"],
     data: () => {
       return new Promise(resolve => {
         setTimeout(() => resolve(datos,), 1000);

@@ -51,7 +51,7 @@ require __DIR__ . "/../routes/web.php";
 require __DIR__ . "/../routes/api.php";
 
 $app->get('/', function (Request $request, Response $response) {
-    $response->getBody()->write('Desde slim');
+    $response->getBody()->write('Index');
     return $response;
 });
 

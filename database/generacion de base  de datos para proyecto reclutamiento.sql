@@ -1,9 +1,10 @@
-CREATE SCHEMA reclutamiento;
-CREATE SCHEMA catalogos;
-CREATE SCHEMA seguridad;
+--CREATE SCHEMA reclutamiento;
+--CREATE SCHEMA catalogos;
+--CREATE SCHEMA seguridad;
 
-
------TABLAS DEL ESQUEMA DE RECLUTAMIENTO
+---------------------------------------------
+-----TABLAS DEL ESQUEMA DE RECLUTAMIENTO-----
+---------------------------------------------
 --Tabla: Candidatos
 CREATE TABLE reclutamiento.candidatos (
     id_candidato BIGSERIAL PRIMARY KEY,
@@ -79,8 +80,9 @@ CREATE TABLE reclutamiento.empresas(
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
 	activo BOOLEAN DEFAULT TRUE
 );
-
------TABLAS DEL ESQUEMA DE CATALOGOS
+---------------------------------------------
+-----TABLAS DEL ESQUEMA DE CATALOGOS---------
+---------------------------------------------
 --Tabla: Localidades
 CREATE TABLE catalogos.localidades(
 	id_localidad BIGSERIAL PRIMARY KEY,
@@ -141,7 +143,19 @@ CREATE TABLE catalogos.estatus_postulacion(
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
 	activo BOOLEAN DEFAULT TRUE
 );
------TABLAS DEL ESQUEMA DE SEGURIDAD
+--Tabla: Tipos de Usuarios
+CREATE TABLE catalogos.tipos_usuarios(
+	id_tipo_usuario BIGSERIAL PRIMARY KEY,
+	nombre_tipo_usuario VARCHAR(150) NOT NULL,
+	fecha_registro TIMESTAMP DEFAULT NOW(),
+	fecha_actualizacion TIMESTAMP DEFAULT NULL,
+	activo BOOLEAN DEFAULT TRUE
+);/* DATOS DE EJEMPLO PARA TIPOS DE USUARIOS
+insert into catalogos.tipos_usuarios(nombre_tipo_usuario)
+values('Administrador'), ('Reclutador'), ('Cliente')*/
+-----------------------------------------
+-----TABLAS DEL ESQUEMA DE SEGURIDAD-----
+-----------------------------------------
 --Tabla: usuarios
 CREATE TABLE seguridad.usuarios(
 	id_usuario BIGSERIAL PRIMARY KEY,
@@ -149,9 +163,12 @@ CREATE TABLE seguridad.usuarios(
 	apellidos VARCHAR(150) NOT NULL,
 	telefono varchar(15) NOT NULL,
 	correo_electronico VARCHAR(150) NOT NULL,
-	clave_hash TEXT NOT NULL,
+	
 	id_empresa INT DEFAULT NULL,
+	id_tipo_usuario INT DEFAULT NULL,
+	clave_hash TEXT NOT NULL,
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
 	activo BOOLEAN DEFAULT TRUE
 );
+
