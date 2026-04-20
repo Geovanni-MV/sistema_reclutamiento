@@ -156,10 +156,10 @@ const configuracion = {
             searchable: false,
             render: function (data, type, row, meta) {
               return `
-                <button class="btn btn-link p-0 text-decoration-none text-primary" data-id_usuario="${data}">
+                <button class="btn btn-link p-0 text-decoration-none text-primary" data-id_usuario="${data}" data-toggle="tooltip" data-placement="top" title="Cambiar datos">
                   <i class="bi bi-pencil-square me-1"></i>
                 </button>
-                <button class="btn btn-link p-0 text-decoration-none text-danger" data-id_usuario="${data}">
+                <button class="btn btn-link p-0 text-decoration-none text-danger" data-id_usuario="${data}" data-toggle="tooltip" data-placement="top" title="Cambiar contraseña">
                   <i class="bi bi-key me-1"></i>
                 </button>
               `;
@@ -213,24 +213,7 @@ const configuracion = {
         configuracion.spinnerUi.ocultarOverlay();
       }
     },
-    getUsuario: async function (id_usuario) {
-      try {
-
-        //configuracion.spinnerUi.mostrarOverlay();
-        const data = await $.ajax({
-          method: "GET",
-          url: "{{ url_for('usuarios.obtenerusuario') , {id_usuario : 3} }}"
-        });
-        return data;
-      } catch (error) {
-        alert("Algo salió mal");
-        console.error(error);
-        throw error;
-      } finally {
-        console.log("Siempre se ejecuta");
-        //configuracion.spinnerUi.ocultarOverlay();
-      }
-    },
+ 
     postGuardarUsuario: async function (payload) {
       try {
         const data = await $.ajax({
@@ -267,7 +250,7 @@ const configuracion = {
 
 $(document).ready(function () {
   configuracion.dataTable.inicializacionTabla();
-  configuracion.peticionesHttp.getUsuario(3);
+  //configuracion.peticionesHttp.getUsuario(3);
 
   $("#nuevo_usuario").on('click',function(){
     console.log('agregar nuevo usuario');
@@ -290,6 +273,9 @@ $(document).ready(function () {
     /*Se genera el post*/
     console.log(payload);
   });
+  $(function () {
+    $('[data-toggle="tooltip"]').tooltip()
+  })
 });
 
 
