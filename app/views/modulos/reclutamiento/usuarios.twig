@@ -1,4 +1,4 @@
-{% extends 'componentes/layout.twig' %}
+{% extends 'componentes/layoutModules.twig' %}
 
 
 {% block titulo %} Usuarios {% endblock %}
@@ -10,137 +10,288 @@
 {% block content %}
 
     
-    <h1>Dashboard</h1>
-    <button onclick="datosNuevos()">Cambiar datos</button>
-    <div class="mt-2" id="wrapper"></div>
     
+    <div class="d-flex justify-content-between align-items-center">
+        <h1 class="m-0">Dashboard</h1>
+        <button id="nuevo_usuario" class="btn btn-primary">Ingresar Usuario</button>
+    </div>
+
+    <div class="table-responsive">
+      <table id="tablaUsuarios" class="table table-hover w-100 border"></table>
+    </div>
+
+    <div class="modal fade" id="modal_usuario_formulario" tabindex="-1" aria-labelledby="usuario_formularioLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="usuario_formularioLabel">Formulario de Usuario</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                    <form id="usuario_formulario">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="nombres" class="form-label">Nombres</label>
+                                <input type="text" class="form-control" id="nombres" name="nombres" placeholder="Ingrese los nombres" >
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="apellidos" class="form-label">Apellidos</label>
+                                <input type="text" class="form-control" id="apellidos" name="apellidos" placeholder="Ingrese los apellidos">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="telefono" class="form-label">Teléfono</label>
+                                <input type="number" class="form-control" id="telefono" name="telefono" placeholder="Ingrese el teléfono">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="correo_electronico" class="form-label">Correo</label>
+                                <input type="text" class="form-control" id="correo_electronico" name="correo_electronico" placeholder="Ingrese el correo">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="empresa" class="form-label">Empresa</label>
+                                <select class="form-select" id="empresa" name="empresa">
+                                    <option value="" selected disabled>Seleccione una empresa</option>
+                                    <option value="top_market">Top Market</option>
+                                    <option value="nissan">Nissan</option>
+                                    <option value="cofiasa">Cofiasa</option>
+                                    <option value="medicinas_sultana">Medicinas Sultana</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="tipo_usuario" class="form-label">Tipo de Usuario</label>
+                                <select class="form-select" id="tipo_usuario" name="tipo_usuario">
+                                    <option value="" selected disabled>Seleccione un tipo de usuario</option>
+                                    <option value="administrador">Administrador</option>
+                                    <option value="capturista">Capturista</option>
+                                    <option value="supervisor">Supervisor</option>
+                                    <option value="reclutador">Reclutador</option>
+                                </select>
+                            </div>
+                            <input type="hidden" id="id_usuario" value="0"></input>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    <button type="submit" form="usuario_formulario" class="btn btn-primary">Guardar cambios</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="overlay-carga" class="overlay-carga d-none">
+      <div class="text-center">
+          <div class="spinner-border text-light" role="status" aria-hidden="true"></div>
+          <div class="mt-3 text-white">Procesando...</div>
+      </div>
+    </div>
 {% endblock %}
 
 
 {% block scripts %}
-<script src="https://cdn.jsdelivr.net/npm/gridjs/dist/gridjs.umd.js"></script>
+<script src="https://cdn.datatables.net/2.0.8/js/dataTables.js"></script>
+<script src="https://cdn.datatables.net/2.0.8/js/dataTables.bootstrap5.js"></script>
 <script>
-    const datos = [
-  [
-    "1",
-    "John",
-    "Doe",
-    "9991234567",
-    "john@example.com",
-    "Top Market",
-    "Administrador",
-    "2026-04-16 09:00",
-    "2026-04-16 10:30",
-    "true",
-    "Editar | Eliminar"
-  ],
-  [
-    "2",
-    "Mark",
-    "Smith",
-    "9997654321",
-    "mark@gmail.com",
-    "Nissan",
-    "Capturista",
-    "2026-04-15 08:20",
-    "2026-04-15 11:10",
-    "true",
-    "Editar | Eliminar"
-  ],
-  [
-    "3",
-    "Eoin",
-    "Brown",
-    "9998887777",
-    "eoin@gmail.com",
-    "Cofiasa",
-    "Supervisor",
-    "14/04/2026 12:00",
-    "16/04/2026 13:45",
-    "false",
-    "Editar | Eliminar"
-  ]
-];
 
-let grid_table = new gridjs.Grid({
-    data: () => {
-        return new Promise(resolve => {
-        setTimeout(() => resolve(datos), 1000);
+const configuracion = {
+  dataTable: {
+    tabla: null,
+    idTabla: "#tablaUsuarios",
+
+    inicializacionTabla: async function () {
+      const respuesta = await configuracion.peticionesHttp.getUsuarios();
+      const datos = respuesta.data;
+
+      console.log(datos);
+      $('#tabla-loading').remove();
+
+      this.tabla = $(this.idTabla).DataTable({
+        data: datos,
+        pageLength: 10,
+        searching: true,
+        lengthChange: false,
+        scrollX: true,
+        autoWidth: true,
+        info: true,
+        ordering: false,
+        columns: [
+          { title: "Id", data: "id_usuario", width: "70px", className: "text-center" },
+          { title: "Nombres", data: "nombres", width: "160px" },
+          { title: "Apellidos", data: "apellidos", width: "160px" },
+          { title: "Teléfono", data: "telefono", width: "130px", className: "text-start" },
+          { title: "Correo", data: "correo_electronico", width: "200px" },
+          { title: "Empresa", data: "id_empresa", width: "130px" },
+          { title: "Tipo Usuario", data: "id_tipo_usuario", width: "200px" },
+          { title: "F. Registro", data: "fecha_registro", width: "200px", className:"text-start" },
+          { title: "F. Actualización", data: "fecha_actualizacion", width: "220px", className:"text-start" },
+          { title: "Activo", data: "activo", width: "100px", className: "text-center" },
+          { title: "Acciones", data: "id_usuario", width: "140px" }
+        ],
+        columnDefs: [
+          {
+            targets: 9,
+            className: "text-center",
+            render: function (data, type, row, meta) {
+              let is_check = (data) ? "checked" : "";
+
+              return `
+                <div class="d-flex justify-content-center align-items-center">
+                  <label class="switch-si-no m-0">
+                    <input type="checkbox" ${is_check}>
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              `;
+            }
+          },
+          {
+            targets: 10,
+            className: "text-center",
+            orderable: false,
+            searchable: false,
+            render: function (data, type, row, meta) {
+              return `
+                <button class="btn btn-link p-0 text-decoration-none text-primary" data-id_usuario="${data}">
+                  <i class="bi bi-pencil-square me-1"></i>
+                </button>
+                <button class="btn btn-link p-0 text-decoration-none text-danger" data-id_usuario="${data}">
+                  <i class="bi bi-key me-1"></i>
+                </button>
+              `;
+            }
+          }
+        ],
+        language: {
+          search: "",
+          searchPlaceholder: "Buscar...",
+          info: "Mostrando _START_ a _END_ de _TOTAL_ registros",
+          infoEmpty: "Mostrando 0 a 0 de 0 registros",
+          infoFiltered: "(filtrado de _MAX_ registros)",
+          zeroRecords: "Sin datos disponibles",
+          emptyTable: "Sin datos disponibles",
+          loadingRecords: "Cargando...",
+          paginate: {
+            previous: "Anterior",
+            next: "Siguiente"
+          }
+        },
+        initComplete: function () {
+          $('#tablaUsuarios thead th').addClass('text-light-emphasis');
+          $('#tablaUsuarios tbody td').addClass('text-body-secondary');
+        },
+        drawCallback: function () {
+          $('#tablaUsuarios tbody td').addClass('text-body-secondary');
+        }
+      });
+    }
+  },
+  formularioUsuario : {
+    modalId: "#modal_usuario_formulario",
+    formularioUsuarioId : "#usuario_formulario"
+  },
+  peticionesHttp:{
+    getUsuarios: async function () {
+      try {
+        configuracion.spinnerUi.mostrarOverlay();
+        const data = await $.ajax({
+          method: "GET",
+          url: "{{ url_for('usuarios.obtenerusuarios') }}"
         });
+
+        return data;
+      } catch (error) {
+        alert("Algo salió mal");
+        console.error(error);
+        throw error;
+      } finally {
+        console.log("Siempre se ejecuta");
+        configuracion.spinnerUi.ocultarOverlay();
+      }
     },
-    className: {
-        table: "table",
-        th: "text-light-emphasis",
-        td: "text-body-secondary"
+    getUsuario: async function (id_usuario) {
+      try {
+
+        //configuracion.spinnerUi.mostrarOverlay();
+        const data = await $.ajax({
+          method: "GET",
+          url: "{{ url_for('usuarios.obtenerusuario') , {id_usuario : 3} }}"
+        });
+        return data;
+      } catch (error) {
+        alert("Algo salió mal");
+        console.error(error);
+        throw error;
+      } finally {
+        console.log("Siempre se ejecuta");
+        //configuracion.spinnerUi.ocultarOverlay();
+      }
     },
-    pagination: {
-        limit: 5
+    postGuardarUsuario: async function (payload) {
+      try {
+        const data = await $.ajax({
+          method: "GET",
+          url: "{{ url_for('usuarios.obtenerusuarios') }}",
+          dataType: "json",
+          body: payload
+        });
+
+        return data;
+      } catch (error) {
+        alert("Algo salió mal");
+        console.error(error);
+        throw error;
+      } finally {
+        console.log("Siempre se ejecuta");
+      }
+    }
+  },
+  spinnerUi: {
+    mostrarOverlay: function (texto = "Procesando...") {
+      $("#overlay-carga .fw-semibold").text(texto);
+      $("#overlay-carga").removeClass("d-none");
     },
-    resizable: false,
-    autoWidth: true,
-    columns: [
-        { name: "Id", width: "70px" },
-        { name: "Nombres", width: "160px" },
-        { name: "Apellidos", width: "160px" },
-        { name: "Teléfono", width: "130px" },
-        { name: "Correo Electrónico", width:"200" },
-        { name: "Empresa", width: "130px" },
-        { name: "Tipo de Usuario", width: "200px"},
-        { name: "Fecha Registro", width: "200px"},
-        { name: "Fecha Actualización", width: "220px"},
-        { name: "Activo", width: "100px", formatter: (cell)=>{
-            let is_check = (cell  == 'true') ? "checked" : "";
-            return gridjs.html(
-                `<div class="d-flex justify-content-center align-items-center">
-                    <div class="form-check form-switch m-0">
-                    <input class="form-check-input" type="checkbox" role="switch" ${is_check}>
-                    </div>
-                </div>`
-            );
-        }},
-        { name: "Acciones", width: "140px"}
-    ],
-    
-    language: {
-        search: {
-        placeholder: "Buscar..."
-        },
-        sort: {
-        sortAsc: "Ordenar ascendente",
-        sortDesc: "Ordenar descendente"
-        },
-        pagination: {
-        previous: "Anterior",
-        next: "Siguiente",
-        showing: "Mostrando",
-        results: () => "registros"
-        },
-        loading: "Cargando...",
-        noRecordsFound: "Sin datos disponibles",
-        error: "Ocurrió un error al cargar los datos"
+
+    ocultarOverlay: function () {
+      $("#overlay-carga").addClass("d-none");
+    }
   }
-}).render(document.getElementById("wrapper"));
+  
+};
 
-function datosNuevos() {
-  const datos_nuevos = [
-    [
-      "4",
-      "Geovanni",
-      "Mena",
-      "9979770498",
-      "geovanni_mena@outlook.com",
-      "Medicinas Sultana",
-      "Reclutador",
-      "2026-04-16 14:00",
-      "2026-04-16 14:30",
-      "Sí",
-      "Editar | Eliminar"
-    ]
-  ];
 
-  grid_table.updateConfig({
-    data: datos_nuevos
-  }).forceRender();
-}
+
+$(document).ready(function () {
+  configuracion.dataTable.inicializacionTabla();
+  configuracion.peticionesHttp.getUsuario(3);
+
+  $("#nuevo_usuario").on('click',function(){
+    console.log('agregar nuevo usuario');
+    $(configuracion.formularioUsuario.formularioUsuarioId)[0].reset();
+    $(configuracion.formularioUsuario.modalId).modal('show');
+  });
+
+  $(configuracion.formularioUsuario.formularioUsuarioId).submit(function(e){
+    e.preventDefault();
+    console.log("onclick envio_datos_usuario");
+    const payload = {
+      id_usuario: $(configuracion.formularioUsuario.formularioUsuarioId + " #id_usuario").val(),
+      nombres: $(configuracion.formularioUsuario.formularioUsuarioId + " #nombres").val(),
+      apellidos: $(configuracion.formularioUsuario.formularioUsuarioId + " #apellidos").val(),
+      telefono: $(configuracion.formularioUsuario.formularioUsuarioId + " #telefono").val(),
+      correo_electronico: $(configuracion.formularioUsuario.formularioUsuarioId + " #correo_electronico").val(),
+      empresa: $(configuracion.formularioUsuario.formularioUsuarioId + " #empresa").val(),
+      tipo_usuario: $(configuracion.formularioUsuario.formularioUsuarioId + " #tipo_usuario").val()
+    };
+    /*Se genera el post*/
+    console.log(payload);
+  });
+});
+
+
 </script>
 {% endblock %}

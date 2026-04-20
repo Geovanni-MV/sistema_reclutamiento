@@ -48,6 +48,48 @@ class UsuarioController extends BaseController{
         }
         return $this->jsonResponse($response, $res);
     }
+    /**
+     * Realiza la busqueda de cualquier  tipo de usuario(activo o inacivo)
+     */
+    public function obtenerUsuario(Request $request, Response $response, $args) {
+        try{
+            $res = [
+                'estatus' => true,
+                'mensaje' => 'Pendiente',
+                'mensajes_error' => [],
+                'data' => []
+            ];
+            
+            $datos = $args;
+            die($datos);
+            if(!isset($datos['id_usuario'])){
+                array_push($res['mensajes_error'], 'Falta el id del usuario.');
+            }else{
+                if(!is_numeric($datos['id_usuario'])){
+                    array_push($res['mensajes_error'], 'El id del usuario no es de tipo numérico.');
+                }
+            }
+            if($res['mensajes_error'] < 0){
+                $res['estatus'] = false;
+                $res['mensaje'] = 'Error en la peticion';
+
+            }else{
+                $usuario = UsuariosModel::where('id_usuario', $datos['id_usuario'])->get();
+                $res['data'] = $usuario;
+                $res['mensaje'] = (count($usuario) > 0) ? 'Datos encontrados.' : 'Sin datos encontrados.';
+            }
+            
+            
+        }catch(Exception $e){
+            $mensaje = 'Error en línea: ' . $e->getLine(). ' '. $e->getMessage();
+            $res['estatus'] = 0;
+            $res['mensaje'] = $mensaje;
+            $res['data'] = [];
+
+            return $this->jsonResponse($response, $res, 500);
+        }
+        return $this->jsonResponse($response, $res);
+    }
 
     public function guardarDatos(Request $request, Response $response, $args){
         try{
@@ -188,8 +230,9 @@ class UsuarioController extends BaseController{
     public function nombre(Request $request, Response $response, $args) {
         try{
             $res = [
-                'status' => 1,
-                'message' => 'Pendiente',
+                'estatus' => 1,
+                'mensaje' => 'Pendiente',
+                'mensajes_error' => [],
                 'data' => []
             ];
         }catch(Exception $e){

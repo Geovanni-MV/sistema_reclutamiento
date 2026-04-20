@@ -16,7 +16,11 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
     */
     $apiGroup->group('/usuarios', function(RouteCollectorProxy $entityGroup){
         $entityGroup->get('/obtenerusuarios', UsuarioController::class . ':obtenerUsuarios')->setName('usuarios.obtenerusuarios');
+
+        $entityGroup->get('/obtenerusuario/{id_usuario}', UsuarioController::class . ':obtenerUsuario')->setName('usuarios.obtenerusuario');
+
         $entityGroup->post('/guardardatos', UsuarioController::class . ':guardarDatos')->setName('usuarios.guardardatos');
+
         $entityGroup->post('/cambiarestatus', UsuarioController::class . ':cambiarEstatus')->setName('usuarios.cambiarestatus');
     });
     /**
