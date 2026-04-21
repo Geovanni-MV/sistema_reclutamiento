@@ -1,6 +1,6 @@
---CREATE SCHEMA reclutamiento;
---CREATE SCHEMA catalogos;
---CREATE SCHEMA seguridad;
+CREATE SCHEMA reclutamiento;
+CREATE SCHEMA catalogos;
+CREATE SCHEMA seguridad;
 
 ---------------------------------------------
 -----TABLAS DEL ESQUEMA DE RECLUTAMIENTO-----
@@ -28,7 +28,7 @@ CREATE TABLE reclutamiento.candidatos (
 	id_estatus_nss int NOT NULL,
     fecha_registro TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     fecha_actualizacion TIMESTAMP DEFAULT NULL,
-    activo BOOLEAN NOT NULL DEFAULT TRUE
+    activo SMALLINT NOT NULL DEFAULT 1
 );
 
 
@@ -42,7 +42,7 @@ CREATE TABLE  reclutamiento.postulaciones (
 	fecha_entrevista DATE NOT NULL,
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
-	activo BOOLEAN NOT NULL DEFAULT TRUE
+	activo SMALLINT NOT NULL DEFAULT 1
 );
 
 --Tabla: Vacantes
@@ -57,7 +57,7 @@ CREATE TABLE reclutamiento.vacantes(
 	preguntas_vacante JSON DEFAULT NULL,
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
-	activo BOOLEAN DEFAULT TRUE
+	activo SMALLINT NOT NULL DEFAULT 1
 );
 --Tabla de Localidades disponibles a vacantes
 CREATE TABLE reclutamiento.vacantes_localidades(
@@ -66,7 +66,7 @@ CREATE TABLE reclutamiento.vacantes_localidades(
 	id_localidad INT NOT NULL,
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
-	activo BOOLEAN DEFAULT TRUE
+	activo SMALLINT NOT NULL DEFAULT 1
 );
 --Tabla: Empresas
 CREATE TABLE reclutamiento.empresas(
@@ -78,7 +78,7 @@ CREATE TABLE reclutamiento.empresas(
 	preguntas_empresa JSON DEFAULT NULL,
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
-	activo BOOLEAN DEFAULT TRUE
+	activo SMALLINT NOT NULL DEFAULT 1
 );
 ---------------------------------------------
 -----TABLAS DEL ESQUEMA DE CATALOGOS---------
@@ -91,7 +91,7 @@ CREATE TABLE catalogos.localidades(
 	codigo_postal VARCHAR(10) NOT NULL,
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
-	activo BOOLEAN DEFAULT TRUE
+	activo SMALLINT NOT NULL DEFAULT 1
 );
 
 --Tabla: Genero
@@ -100,7 +100,7 @@ CREATE TABLE catalogos.genero(
 	nombre_genero VARCHAR(150) NOT NULL,
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
-	activo BOOLEAN DEFAULT TRUE
+	activo SMALLINT NOT NULL DEFAULT 1
 );
 --Tabla: Estados Civiles
 
@@ -109,7 +109,7 @@ CREATE TABLE catalogos.estados_civiles(
 	nombre_estado_civil VARCHAR(150) NOT NULL,
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
-	activo BOOLEAN DEFAULT TRUE
+	activo SMALLINT NOT NULL DEFAULT 1
 );
 --Tabla: Escolaridades
 CREATE TABLE catalogos.escolaridades(
@@ -117,7 +117,7 @@ CREATE TABLE catalogos.escolaridades(
 	nombre_escolaridad VARCHAR(150) NOT NULL,
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
-	activo BOOLEAN DEFAULT TRUE
+	activo SMALLINT NOT NULL DEFAULT 1
 );
 --Tabla: Tiempo de Labor del Ultimo Trabajo
 CREATE TABLE catalogos.tiempos_ultimo_trabajo(
@@ -125,7 +125,7 @@ CREATE TABLE catalogos.tiempos_ultimo_trabajo(
 	nombre_tiempo_ultimo_trabajo VARCHAR(150) NOT NULL,
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
-	activo BOOLEAN DEFAULT TRUE
+	activo SMALLINT NOT NULL DEFAULT 1
 );
 --Tabla: Estatus de Documentos
 CREATE TABLE catalogos.estatus_documentos(
@@ -133,7 +133,7 @@ CREATE TABLE catalogos.estatus_documentos(
 	nombre_estatus_documentos VARCHAR(150) NOT NULL,
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
-	activo BOOLEAN DEFAULT TRUE
+	activo SMALLINT NOT NULL DEFAULT 1
 );
 --Tabla: Estatus de Postulacion
 CREATE TABLE catalogos.estatus_postulacion(
@@ -141,7 +141,7 @@ CREATE TABLE catalogos.estatus_postulacion(
 	nombre_estatus_postulacion VARCHAR(150) NOT NULL,
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
-	activo BOOLEAN DEFAULT TRUE
+	activo SMALLINT NOT NULL DEFAULT 1
 );
 --Tabla: Tipos de Usuarios
 CREATE TABLE catalogos.tipos_usuarios(
@@ -149,7 +149,7 @@ CREATE TABLE catalogos.tipos_usuarios(
 	nombre_tipo_usuario VARCHAR(150) NOT NULL,
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
-	activo BOOLEAN DEFAULT TRUE
+	activo SMALLINT NOT NULL DEFAULT 1
 );/* DATOS DE EJEMPLO PARA TIPOS DE USUARIOS
 insert into catalogos.tipos_usuarios(nombre_tipo_usuario)
 values('Administrador'), ('Reclutador'), ('Cliente')*/
@@ -169,6 +169,6 @@ CREATE TABLE seguridad.usuarios(
 	clave_hash TEXT NOT NULL,
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
-	activo BOOLEAN DEFAULT TRUE
+	activo SMALLINT NOT NULL DEFAULT 1
 );
 

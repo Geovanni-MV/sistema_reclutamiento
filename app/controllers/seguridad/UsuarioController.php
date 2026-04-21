@@ -60,8 +60,7 @@ class UsuarioController extends BaseController{
                 'data' => []
             ];
             
-            $datos = $args;
-            die($datos);
+            $datos = $request->getQueryParams();
             if(!isset($datos['id_usuario'])){
                 array_push($res['mensajes_error'], 'Falta el id del usuario.');
             }else{
@@ -69,12 +68,12 @@ class UsuarioController extends BaseController{
                     array_push($res['mensajes_error'], 'El id del usuario no es de tipo numérico.');
                 }
             }
-            if($res['mensajes_error'] < 0){
+            if(count($res['mensajes_error']) > 0){
                 $res['estatus'] = false;
                 $res['mensaje'] = 'Error en la peticion';
-
             }else{
-                $usuario = UsuariosModel::where('id_usuario', $datos['id_usuario'])->get();
+                
+                $usuario = UsuariosModel::where('id_usuario', $datos['id_usuario'])->first()->get();
                 $res['data'] = $usuario;
                 $res['mensaje'] = (count($usuario) > 0) ? 'Datos encontrados.' : 'Sin datos encontrados.';
             }

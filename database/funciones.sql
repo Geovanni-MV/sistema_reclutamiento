@@ -40,7 +40,7 @@ BEGIN
 		FROM seguridad.usuarios 
 		WHERE telefono = trim(p_telefono) 
 		AND id_usuario <> p_id_usuario 
-		AND activo = true
+		AND activo = 1
 	) THEN
 		v_errores := array_append(v_errores, 'El número de teléfono ya ha sido registrado');
 	END IF;
@@ -53,7 +53,7 @@ BEGIN
 		FROM seguridad.usuarios 
 		WHERE correo_electronico = trim(p_correo_electronico) 
 		AND id_usuario <> p_id_usuario 
-		AND activo = true
+		AND activo = 1
 	) THEN
 		v_errores := array_append(v_errores, 'El correo electrónico ya ha sido registrado');
 	END IF;
@@ -101,7 +101,7 @@ BEGIN
 
 	ELSE
 
-		IF EXISTS(SELECT 1 FROM seguridad.usuarios where id_usuario = p_id_usuario AND activo = true) THEN
+		IF EXISTS(SELECT 1 FROM seguridad.usuarios where id_usuario = p_id_usuario AND activo = 1) THEN
 			UPDATE seguridad.usuarios
 				SET
 					nombres = trim(p_nombres),

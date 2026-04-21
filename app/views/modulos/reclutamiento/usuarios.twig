@@ -213,6 +213,27 @@ const configuracion = {
         configuracion.spinnerUi.ocultarOverlay();
       }
     },
+
+    getUsuario: async function () {
+      try {
+        configuracion.spinnerUi.mostrarOverlay();
+        const id_usuario = 1;
+
+        const data = await $.ajax({
+          method: "GET",
+          url: "{{ url_for('usuarios.obtenerusuario') }}",
+          data: {id_usuario : id_usuario}
+        });
+        return data;
+      } catch (error) {
+        alert("Algo salió mal");
+        console.error(error);
+        throw error;
+      } finally {
+        console.log("Siempre se ejecuta");
+        configuracion.spinnerUi.ocultarOverlay();
+      }
+    },
  
     postGuardarUsuario: async function (payload) {
       try {
@@ -250,7 +271,7 @@ const configuracion = {
 
 $(document).ready(function () {
   configuracion.dataTable.inicializacionTabla();
-  //configuracion.peticionesHttp.getUsuario(3);
+  configuracion.peticionesHttp.getUsuario();
 
   $("#nuevo_usuario").on('click',function(){
     console.log('agregar nuevo usuario');

@@ -49,7 +49,7 @@ BEGIN
     	IF p_correo IS null OR TRIM(p_correo) = "" THEN
             set v_status = 0;
             set v_message = "El correo es obligatorio.";
-        ELSEIF EXISTS(SELECT 1 FROM usuarios WHERE id_usuario <> p_id_usuario AND correo = p_correo AND activo = 1 THEN
+        ELSEIF EXISTS(SELECT 1 FROM usuarios WHERE id_usuario <> p_id_usuario AND correo = p_correo AND activo = 1) THEN
         	set v_status = 0;
             set v_message = "El correo ya ha sido registrado en otro usuario.";
     END IF;
