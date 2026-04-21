@@ -1,5 +1,6 @@
 <?php
 use Slim\Routing\RouteCollectorProxy;
+use App\Controllers\Reclutamiento\EmpresaController;
 use App\Controllers\Seguridad\UsuarioController;
 use App\Controllers\Catalogos\GeneroController;
 /*
@@ -18,6 +19,30 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
         $entityGroup->get('/obtenerusuarios', UsuarioController::class . ':obtenerUsuarios')->setName('usuarios.obtenerusuarios');
 
         $entityGroup->get('/obtenerusuario', UsuarioController::class . ':obtenerUsuario')->setName('usuarios.obtenerusuario');
+
+        $entityGroup->post('/guardardatos', UsuarioController::class . ':guardarDatos')->setName('usuarios.guardardatos');
+
+        $entityGroup->post('/cambiarestatus', UsuarioController::class . ':cambiarEstatus')->setName('usuarios.cambiarestatus');
+    });
+    /**
+     * Peticiones para entidad de Empresas
+    */
+    $apiGroup->group('/empresas', function(RouteCollectorProxy $entityGroup){
+        $entityGroup->get('/obtenerempresas', EmpresaController::class . ':obtenerEmpresas')->setName('empresas.obtenerempresas');
+
+        $entityGroup->get('/obtenerempresa', EmpresaController::class . ':obtenerEmpresa')->setName('empresa.obtenerempresa');
+
+        $entityGroup->post('/guardardatos', EmpresaController::class . ':guardarDatos')->setName('empresa.guardardatos');
+
+        $entityGroup->post('/cambiarestatus', EmpresaController::class . ':cambiarEstatus')->setName('empresa.cambiarestatus');
+    });
+    /**
+     * Peticiones para entidad de Tipos Usuarios
+    */
+    $apiGroup->group('/tiposusuarios', function(RouteCollectorProxy $entityGroup){
+        $entityGroup->get('/obtenertiposusuarios', UsuarioController::class . ':obtenerTiposUsuarios')->setName('tiposusuarios.obtenerTiposUsuarios');
+
+        $entityGroup->get('/obtenertipousuario', UsuarioController::class . ':obtenerTipoUsuario')->setName('usuarios.obtenerTipoUsuario');
 
         $entityGroup->post('/guardardatos', UsuarioController::class . ':guardarDatos')->setName('usuarios.guardardatos');
 

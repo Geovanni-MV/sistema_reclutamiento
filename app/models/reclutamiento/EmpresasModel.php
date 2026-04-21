@@ -1,0 +1,45 @@
+<?php
+namespace App\Models\Reclutamiento;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\capsule\Manager as DB;
+
+class EmpresasModel extends Model {
+    const TABLE_NAME = "reclutamiento.empresas";
+    protected $table = "reclutamiento.empresas";
+    protected $primaryKey = "id_empresa";
+    public $timestamps = false;
+
+    /*
+    public static function registrar_actualizar_usuario($id_usuario, $nombres, $apellidos, $telefono, $correo_electronico, $id_empresa, $id_tipo_usuario, $clave){
+        
+        $resultado = DB::select('Select * from seguridad.registrar_actualizar_usuario(?,?,?,?,?,?,?,?)',
+        [
+            $id_usuario, 
+            $nombres, 
+            $apellidos, 
+            $telefono, 
+            $correo_electronico,
+            $id_empresa,
+            $id_tipo_usuario,
+            $clave
+        ]);
+
+        return $resultado[0];
+    }
+
+    public static function consultarUsuarios()
+    {
+        return self::query()
+            ->join('catalogos.tipos_usuarios as tu', 'tu.id_tipo_usuario', '=', 'seguridad.usuarios.id_tipo_usuario')
+            ->join('reclutamiento.empresas as e', 'e.id_empresa', '=', 'seguridad.usuarios.id_empresa')
+            ->select(
+                'seguridad.usuarios.*',
+                'tu.nombre_tipo_usuario',
+                'e.nombre_empresa'
+            )
+            ->get();
+    }*/
+
+}
+
+?>

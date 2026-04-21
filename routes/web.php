@@ -16,6 +16,8 @@ $app->get('/usuarios', UsuarioController::class . ":usuariosView")->setName('vie
 $app->get('/home', HomeController::class . ":home")->setName('view.home');
 $app->get('/registro', AuthController::class . ":registerView")->setName('view.registro');
 $app->post('/registro', AuthController::class . ":registro")->setName('auth.registro');
-$app->get('/login', AuthController::class . ":registerView")->setName('view.login');
+
+$app->get('/login', AuthController::class . ":loginView")->setName('view.login');
+$app->post('/login', AuthController::class . ":loginAuth")->setName('auth.login');
 
 ?>

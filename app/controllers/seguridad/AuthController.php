@@ -15,8 +15,34 @@ class AuthController extends BaseController {
         return Twig::fromRequest($request)->render($response, 'seguridad/registro.twig', []);
     }
 
-    public function login(Request $request, Response $response, $args){
-        die('hola');
+    public function loginView(Request $request, Response $response, $args){
+        return Twig::fromRequest($request)->render($response, '/modulos/seguridad/login.twig', []);
+    }
+
+    public function loginAuth(Request $request, Response $response, $args){
+        $datos = $request->getParsedBody();
+        $usuario = UsuariosModel::where('correo_electronico', $datos['correo_electronico'])->first();
+        $template_vars = [];
+        if($usuario == null){
+            $template_vars = [
+                "mensaje_error" => "No se encontro el usuario con el correo ingresado."
+            ];
+            return Twig::fromRequest($request)->render($response, '/modulos/seguridad/login.twig', $template_vars);
+        }
+        if(password_verify($datos['clave'], $usuario['clave_hash'])){
+            session_start();
+            $_SESSION['usuario'] = $usuario;
+            session_destroy();
+            return $response
+            ->withHeader('Location', $routeParser->urlFor('login'))
+            ->withStatus(302);
+        }else{
+            $template_vars = [
+                "mensaje_error" => "Contraseña incorrecta."
+            ];
+            return Twig::fromRequest($request)->render($response, '/modulos/seguridad/login.twig', $template_vars);
+        }
+        die(json_encode($_SESSION['usuario']));
     }
 
     public function registro(Request $request, Response $response, $args){

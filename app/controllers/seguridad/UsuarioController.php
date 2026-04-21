@@ -2,16 +2,21 @@
 namespace App\Controllers\Seguridad;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
-use App\Helpers\ResponseHelper;
 use App\Controllers\BaseController;
-use App\Models\Seguridad\UsuariosModel;
 use Slim\Views\Twig;
-use App\Utils\Helpers;
 
+use App\Utils\Helpers;
+use App\Models\Seguridad\UsuariosModel;
+use App\Models\Reclutamiento\EmpresasModel;
+use App\Models\Catalogos\TiposUsuariosModel;
 class UsuarioController extends BaseController{
 
     public function usuariosView(Request $request, Response $response, $args){
+        $empresas = EmpresasModel::where('activo', 1)->get();
+        $tipos_usuarios = TiposUsuariosModel::where('activo', 1)->get();
         $template_vars = [
+            'empresas' => $empresas,
+            'tipos_usuarios' => $tipos_usuarios
         ];/*
         session_start();
         $usuario = $_SESSION['usuario'] ?? [];
@@ -34,7 +39,7 @@ class UsuarioController extends BaseController{
                 'mensajes_error' => [],
                 'data' => []
             ];
-            $usuarios = UsuariosModel::where('activo', true)->get();
+            $usuarios = UsuariosModel::consultarUsuarios();
             $res['data'] = $usuarios;
             $res['mensaje'] = (count($usuarios) > 0) ? 'Datos encontrados.' : 'Sin datos encontrados.';
             
@@ -73,9 +78,14 @@ class UsuarioController extends BaseController{
                 $res['mensaje'] = 'Error en la peticion';
             }else{
                 
-                $usuario = UsuariosModel::where('id_usuario', $datos['id_usuario'])->first()->get();
-                $res['data'] = $usuario;
-                $res['mensaje'] = (count($usuario) > 0) ? 'Datos encontrados.' : 'Sin datos encontrados.';
+                $usuario = UsuariosModel::where('id_usuario', $datos['id_usuario'])->first();
+                $res['data'] = $usuario ?? [];
+                if($res['data']){
+                    $res['mensaje'] = 'Datos encontrados.';
+                }else{
+                    $res['mensaje'] = 'Sin datos encontrados.';
+                }
+                
             }
             
             
@@ -100,7 +110,6 @@ class UsuarioController extends BaseController{
             ];
             $helpers = new Helpers();
             $datos = json_decode($request->getBody()->getContents(), true);
-
             //Datos Formato
             //Id usuario
             $id_usuario = (isset($datos['id_usuario'])) ? trim($datos['id_usuario']) : 0;
@@ -185,15 +194,17 @@ class UsuarioController extends BaseController{
             $datos = json_decode($request->getBody()->getContents(), true);
             //die(json_encode($datos));
             $id_usuario = (!empty($datos['id_usuario'])) ? $datos['id_usuario'] :  0;
-            $cambio_estatus  = $datos['estatus_cambio'] ?? '';
-            die($cambio_estatus);
+            $cambio_estatus = strval($datos['estatus_cambio']) ?? "";
             if(!is_numeric($id_usuario)){
                 array_push($res['mensajes_error'], 'El id del usuario debe ser numerico');
             }
-            if(!is_bool($cambio_estatus)){
-                array_push($res['mensajes_error'], 'El cambio de estatus debe ser bool');
+            if(!is_numeric($cambio_estatus)){
+                array_push($res['mensajes_error'], 'El cambio de estatus debe ser numerico');
+            }else{
+                if($cambio_estatus != 1 && $cambio_estatus != 0){
+                    array_push($res['mensajes_error'], 'El estatus no es valido, se usa formato de 1 y/o 0.');
+                }
             }
-
             //Si mensajes_error tiene indices generar estatus false
             if(count($res['mensajes_error']) > 0){
                 $res['estatus'] = false;
@@ -201,10 +212,11 @@ class UsuarioController extends BaseController{
             }
             //Si el estatus es true genera la peticion a la bd
             if($res['estatus']){
-                $usuario_cambio_estatus = UsuariosModel::get('id_usuario', $id_usuario)->get();
+                $usuario_cambio_estatus = UsuariosModel::where('id_usuario', $id_usuario)->first();
                 if(!empty($usuario_cambio_estatus)){
                     $usuario_cambio_estatus->activo = $cambio_estatus;
-                    if($usuario_cambio->save()){
+                    $usuario_cambio_estatus->fecha_actualizacion = date('Y-m-d H:i:s');
+                    if($usuario_cambio_estatus->save()){
                         $res['estatus'] = true;
                         $res['mensaje'] = 'Se cambio el estatus exitosamente.';
                     }else{

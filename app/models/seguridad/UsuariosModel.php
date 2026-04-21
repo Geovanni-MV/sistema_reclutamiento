@@ -29,6 +29,19 @@ class UsuariosModel extends Model {
         return $resultado[0];
     }
 
+    public static function consultarUsuarios()
+    {
+        return self::query()
+            ->join('catalogos.tipos_usuarios as tu', 'tu.id_tipo_usuario', '=', 'seguridad.usuarios.id_tipo_usuario')
+            ->join('reclutamiento.empresas as e', 'e.id_empresa', '=', 'seguridad.usuarios.id_empresa')
+            ->select(
+                'seguridad.usuarios.*',
+                'tu.nombre_tipo_usuario',
+                'e.nombre_empresa'
+            )
+            ->get();
+    }
+
 }
 
 ?>

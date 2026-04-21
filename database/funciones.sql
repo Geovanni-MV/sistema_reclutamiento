@@ -109,7 +109,8 @@ BEGIN
 					telefono = trim(p_telefono),
 					correo_electronico = trim(p_correo_electronico),
 					id_empresa = p_id_empresa,
-					id_tipo_usuario = p_id_tipo_usuario
+					id_tipo_usuario = p_id_tipo_usuario,
+					fecha_actualizacion = NOW()
 				WHERE id_usuario = p_id_usuario;
 	
 			RETURN QUERY SELECT true, 'Usuario actualizado con éxito.', ARRAY[]::text[];
@@ -121,3 +122,5 @@ BEGIN
 	END IF;
 END;
 $$;
+
+            
