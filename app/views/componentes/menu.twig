@@ -58,13 +58,19 @@
 
       <div class="dropdown">
         <button class="btn d-flex align-items-center gap-2" data-bs-toggle="dropdown">
-          <div class="user-avatar">G</div>
+          <div class="user-avatar">{{ prefijo_nombre }}</div>
           <span class="d-none d-md-inline">{{ nombre_usuario }}</span>
         </button>
 
         <ul class="dropdown-menu dropdown-menu-end">
-          <li><a class="dropdown-item" href="#">Configuración</a></li>
-          <li><a class="dropdown-item text-danger" href="#">Logout</a></li>
+          <li>
+            <a class="dropdown-item" href="#">Configuración</a>
+          </li>
+          <li>
+              <form method="POST" action="{{ url_for('auth.logout') }}" class="m-0">
+                <button type="submit" class="dropdown-item">Cerrar sesión</button>
+              </form>
+          </li>
         </ul>
       </div>
     </div>

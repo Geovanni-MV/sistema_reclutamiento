@@ -13,16 +13,8 @@ class HomeController extends BaseController {
         $template_vars = [
             'nombre_usuario' => 'Vacío'
         ];
-        session_start();
         $usuario = $_SESSION['usuario'] ?? [];
-        if(empty($usuario)){
-            $template_vars['nombre_usuario'] = 'Invitado';
-            //El return debe redireccionar, no renderisar
-            //return Twig::fromRequest($request)->render($response, 'seguridad/login.twig', $template_vars);
-        }else{
-            $template_vars['nombre_usuario'] = $usuario['nombre_usuario'] ?? 'Usuario sin nombre';
-        }
-        session_destroy();
+        $template_vars = $this->menuUsuarioVars($usuario);
         return Twig::fromRequest($request)->render($response, 'home.twig', $template_vars);
     }
 }

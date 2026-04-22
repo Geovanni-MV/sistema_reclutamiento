@@ -29,12 +29,12 @@
                             {% endif %}
                             <div class="mb-3">
                                 <label for="correo_electronico" class="form-label">Correo</label>
-                                <input type="email" class="form-control" id="correo_electronico" name="correo_electronico" required>
+                                <input type="email" class="form-control" id="correo_electronico" name="correo_electronico" value="{{ correo_form }}" required>
                             </div>
 
                             <div class="mb-3">
                                 <label for="clave" class="form-label">Contraseña</label>
-                                <input type="password" class="form-control" id="clave" name="clave" required>
+                                <input type="password" class="form-control" id="clave" name="clave" value="{{ clave_form }}" required>
                             </div>
 
                             <button type="submit" class="btn btn-primary w-100">Iniciar sesión</button>

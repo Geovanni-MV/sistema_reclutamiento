@@ -3,6 +3,7 @@
 namespace App\Controllers\Seguridad;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
+use Slim\Routing\RouteContext;
 use App\Helpers\ResponseHelper;
 use App\Controllers\BaseController;
 use App\Models\Seguridad\UsuariosModel;
@@ -10,41 +11,94 @@ use App\Models\Seguridad\UsuariosModel;
 use Slim\Views\Twig;
 
 class AuthController extends BaseController {
-
-    public function registerView(Request $request, Response $response, $args){
-        return Twig::fromRequest($request)->render($response, 'seguridad/registro.twig', []);
-    }
-
+    //Funcion que manda a la vista de login
     public function loginView(Request $request, Response $response, $args){
         return Twig::fromRequest($request)->render($response, '/modulos/seguridad/login.twig', []);
     }
-
+    /**
+     * Funcion de login
+     */
     public function loginAuth(Request $request, Response $response, $args){
+        //Obtencion de datos del formulario y se declara el estatus
+        $routeParser = RouteContext::fromRequest($request)->getRouteParser();
         $datos = $request->getParsedBody();
-        $usuario = UsuariosModel::where('correo_electronico', $datos['correo_electronico'])->first();
-        $template_vars = [];
-        if($usuario == null){
+        $estatus = true;
+        //Validacion de existencia de los datos, si no se encuentran se pasa un string vacío
+        $correo_electronico = (isset($datos['correo_electronico'])) ? $datos['correo_electronico'] : '';
+        $clave = (isset($datos['clave'])) ? $datos['clave'] : '';
+        if($correo_electronico == '' && $clave == ''){
+            //Si son vacios se manda mensaje de error y el estatus se declara falso para no continuar con el  proceso
             $template_vars = [
-                "mensaje_error" => "No se encontro el usuario con el correo ingresado."
+                "mensaje_error" => "El correo electrónico y la contraseña son obligatorios."
             ];
-            return Twig::fromRequest($request)->render($response, '/modulos/seguridad/login.twig', $template_vars);
+            $estatus = false;
         }
-        if(password_verify($datos['clave'], $usuario['clave_hash'])){
-            session_start();
-            $_SESSION['usuario'] = $usuario;
-            session_destroy();
-            return $response
-            ->withHeader('Location', $routeParser->urlFor('login'))
-            ->withStatus(302);
-        }else{
-            $template_vars = [
-                "mensaje_error" => "Contraseña incorrecta."
-            ];
-            return Twig::fromRequest($request)->render($response, '/modulos/seguridad/login.twig', $template_vars);
-        }
-        die(json_encode($_SESSION['usuario']));
-    }
 
+        if($estatus){
+            //Intento de busqueda del usuario apartir del correo
+            $usuario = UsuariosModel::where('correo_electronico', $correo_electronico)->first();
+            $template_vars = [];
+            //Se retorna nullo manda mensaje de error y cambia el estatus a falso para no seguir el proceso
+            if($usuario == null){
+                $template_vars = [
+                    "mensaje_error" => "No se encontro el usuario con el correo ingresado.",
+                    "correo_form" => $correo_electronico,
+                    "clave_form" =>$clave
+                ];
+                $estatus = false;
+            }
+
+            if($estatus){
+                //Se valida la  clave obtenida por la busqueda con la clave obenida del formulario
+                if(password_verify($clave, $usuario['clave_hash'])){
+                    session_start();
+                    $_SESSION['usuario'] = $usuario;
+                }else{
+                    //Si la clave no coincide se manda mensaje de error y cambia el estatus
+                    $template_vars = [
+                        "mensaje_error" => "Contraseña incorrecta.",
+                        "correo_form" => $correo_electronico,
+                        "clave_form" => $clave
+                    ];
+                    $estatus = false;
+                }
+            }
+        }
+        //Si el estatus se mantuvo en true: el  login fue exitoso y redirige al home
+        if($estatus){
+            return $response
+                ->withHeader('Location', $routeParser->urlFor('dashboard.home'))
+                ->withStatus(302);
+        }
+        //Si el estatus cambio al falso: el login no tuvo exito y redirige al login mandando mensajes de error
+        return Twig::fromRequest($request)->render($response, '/modulos/seguridad/login.twig', $template_vars);
+    }
+    //Funcion para logount, elimina el inicio de sesión
+    public function logout(Request $request, Response $response, $args){
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+        $_SESSION = [];
+        if (ini_get('session.use_cookies')) {
+            $params = session_get_cookie_params();
+            setcookie(
+                session_name(),
+                '',
+                time() - 42000,
+                $params['path'],
+                $params['domain'],
+                $params['secure'],
+                $params['httponly']
+            );
+        }
+        session_destroy();
+        $routeParser = RouteContext::fromRequest($request)->getRouteParser();
+
+        return $response
+            ->withHeader('Location', $routeParser->urlFor('view.login'))
+            ->withStatus(302);
+    }
+    /*FUNCIÓN DESHABILITADA
     public function registro(Request $request, Response $response, $args){
         $datos = $request->getParsedBody();
         $template_vars = [
@@ -99,7 +153,10 @@ class AuthController extends BaseController {
 
         //die(json_encode($template_vars));
     }
-
+    public function registerView(Request $request, Response $response, $args){
+        return Twig::fromRequest($request)->render($response, 'seguridad/registro.twig', []);
+    }
+    */
     
 }
 
