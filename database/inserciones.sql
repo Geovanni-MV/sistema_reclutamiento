@@ -1,7 +1,7 @@
-select * from seguridad.usuarios
-select * from seguridad.menu
+select * from seguridad.usuarios;
+select * from seguridad.menu;
 
-select * from seguridad.tipos_permisos
+select * from seguridad.tipos_permisos;
 
 --Ejemplo de insercion de menu
 INSERT INTO seguridad.menu(
@@ -25,19 +25,19 @@ INSERT INTO seguridad.tipos_permisos(
 )
 VALUES
 (
-	'Visualizar Modulo'
+	'Visualizar Modulo' --Tener acceso a la pagina y visualizacion en el menu
 ),
 (
-	'Ver Datos'
+	'Ver Datos' --Ver datos en tabla
 ),
 (
-	'Registrar Datos'
+	'Registrar Datos' --Registro de datos nuevos
 ),
 (
-	'Actualizar Datos'
+	'Actualizar Datos' --Actualizacion de datos existentes
 ),
 (
-	'Cambio de Estatus'
+	'Cambio de Estatus' --Cambio del estatus de activo
 );
 INSERT INTO seguridad.permisos(
 	id_usuario,
@@ -79,4 +79,5 @@ WHERE
 	sm.activo = 1 AND
 	spa.activo = 1 AND
 	stp.activo = 1 AND
-	stp.id_tipo_permiso = 1*/
+	stp.id_tipo_permiso = 1
+	*/

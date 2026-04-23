@@ -52,7 +52,9 @@ class AuthController extends BaseController {
                 //Se valida la  clave obtenida por la busqueda con la clave obenida del formulario
                 if(password_verify($clave, $usuario['clave_hash'])){
                     session_start();
-                    $_SESSION['usuario'] = $usuario;
+                    $usuario_auth = UsuariosModel::usuarioPorCorreo($correo_electronico);
+                    $usuario_auth->prefijo_nombre = strtoupper($usuario['nombres'][0] . $usuario['apellidos'][0]);
+                    $_SESSION['usuario'] = $usuario_auth; 
                 }else{
                     //Si la clave no coincide se manda mensaje de error y cambia el estatus
                     $template_vars = [

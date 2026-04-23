@@ -1,0 +1,85 @@
+  <!-- SIDEBAR -->
+  <div class="sidebar sidebar-desktop">
+    <div class="sidebar-title">Reclutamiento</div>
+    {% for opcion in menu.padres %}
+      {% if opcion.es_collapsable == 1 %}
+       
+        <a 
+          class="menu-link"
+          data-bs-toggle="collapse"
+          href="#{{ opcion.ruta }}">
+          <i class="{{ opcion.icono_clase }}"></i> {{ opcion.nombre_menu }}
+        </a>
+        <div class="collapse submenu" id="{{ opcion.ruta }}">
+        {% for opcion_hijo in opcion.menu_hijos %}
+          
+            <a href="#">{{ opcion_hijo.nombre_menu }}</a>
+          
+        {% endfor %}
+        </div>
+      {% else %}
+        <a 
+          class="menu-link"
+          href="{{ url_for(opcion.ruta) }}">
+          <i class="{{ opcion.icono_clase }}"></i> {{ opcion.nombre_menu }}
+        </a>
+      {% endif %}
+    {% endfor %}
+
+
+  </div>
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <button class="btn mobile-toggle" data-bs-toggle="offcanvas" data-bs-target="#sidebarMobile">
+      <i class="bi bi-list"></i>
+    </button>
+
+    <div class="d-flex align-items-center gap-3 ms-auto">
+      <button class="notification-btn">
+        <i class="bi bi-bell"></i>
+        <span class="notification-badge">3</span>
+      </button>
+
+      <div class="dropdown">
+          <button class="btn d-flex align-items-center gap-2" data-bs-toggle="dropdown">
+              <div class="user-avatar">{{ usuario.prefijo_nombre ?? 'S/N' }}</div>
+              <span class="d-none d-md-inline">
+                  {{ usuario.nombres ?? "" }} {{usuario.apellidos ?? "" }} <br>
+                  <small class="text-muted">{{ usuario.nombre_tipo_usuario ??  "Sin rol" }} | {{ usuario.nombre_empresa ?? "Sin empresa" }}</small>
+              </span>
+          </button>
+
+          <ul class="dropdown-menu dropdown-menu-end">
+              <li>
+                  <a class="dropdown-item" href="#">Configuración</a>
+              </li>
+              <li>
+                  <form method="POST" action="{{ url_for('auth.logout') }}" class="m-0">
+                      <button type="submit" class="dropdown-item">Cerrar sesión</button>
+                  </form>
+              </li>
+          </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR MOBILE -->
+  <div class="offcanvas offcanvas-start" id="sidebarMobile">
+    <div class="offcanvas-header">
+      <h5>Módulos</h5>
+      <button class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+
+    <div class="offcanvas-body">
+      <a href="#" class="menu-link">Dashboard</a>
+
+      <strong>Reclutamiento</strong>
+      <div class="submenu">
+        <a href="#">Candidatos</a>
+        <a href="#">Vacantes</a>
+        <a href="#">Postulaciones</a>
+        <a href="#">Empresas</a>
+      </div>
+    </div>
+  </div>

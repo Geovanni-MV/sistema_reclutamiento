@@ -41,6 +41,19 @@ class UsuariosModel extends Model {
             )
             ->get();
     }
+    public static function usuarioPorCorreo($correo_electronico)
+    {
+        return self::query()
+            ->where('correo_electronico', $correo_electronico)
+            ->join('catalogos.tipos_usuarios as tu', 'tu.id_tipo_usuario', '=', 'seguridad.usuarios.id_tipo_usuario')
+            ->join('reclutamiento.empresas as e', 'e.id_empresa', '=', 'seguridad.usuarios.id_empresa')
+            ->select(
+                'seguridad.usuarios.*',
+                'tu.nombre_tipo_usuario',
+                'e.nombre_empresa'
+            )
+            ->first();
+    }
 
 }
 

@@ -1,20 +1,15 @@
 {% extends 'componentes/layoutModules.twig' %}
 
-
 {% block titulo %} Usuarios {% endblock %}
-
 
 {% block head %}{% endblock %}
 
-
 {% block content %}
-
-    
     
     <div class="d-flex justify-content-between align-items-center">
         <h1 class="m-0">Dashboard</h1>
     </div>
-    <h2 class="m-0 mt-4">Bienvenido </br> {{ nombre_usuario }}</h1>
+    <h2 class="m-0 mt-4">Bienvenido </br> {{ usuario.nombres ?? '' }} {{ usuario.apellidos ??  "" }}</h1>
     <div id="overlay-carga" class="overlay-carga d-none">
       <div class="text-center">
           <div class="spinner-border text-light" role="status" aria-hidden="true"></div>
