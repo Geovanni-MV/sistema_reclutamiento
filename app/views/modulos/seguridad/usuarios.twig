@@ -12,7 +12,7 @@
     
     
     <div class="d-flex justify-content-between align-items-center">
-        <h1 class="m-0">Dashboard</h1>
+        <h1 class="m-0">{{ titulo_modulo }}</h1>
         <button id="nuevo_usuario" class="btn btn-primary">Ingresar Usuario</button>
     </div>
 
@@ -399,18 +399,19 @@ $(document).ready(function () {
 
   $(document).on('change', configuracion.dataTable.idTabla + " .cambiar-estatus", function(){
     const id_usuario = $(this).data('id_usuario');
-    const estatus_cambio = $(this).is('checked') ? 1 : 0;
+    const estatus_cambio = $(this).prop('checked') ? 1 : 0;
     const payload = {
       id_usuario : id_usuario,
       estatus_cambio : estatus_cambio
     };
+    console.log(payload);
+    
     configuracion.peticionesHttp.postCambioEstatus(payload).then(function(data){
       if(!data.estatus){
         window.alert(data.mensaje);
         configuracion.dataTable.recargarTabla();
       }
     });
-      
   });
   
   $(function () {

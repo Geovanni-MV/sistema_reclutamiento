@@ -1,7 +1,7 @@
-select * from seguridad.usuarios;
-select * from seguridad.menu;
+--select * from seguridad.usuarios;
+--select * from seguridad.menu;
 
-select * from seguridad.tipos_permisos;
+--select * from seguridad.tipos_permisos;
 
 --Ejemplo de insercion de menu
 INSERT INTO seguridad.menu(

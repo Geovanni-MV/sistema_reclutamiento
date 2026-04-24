@@ -4,31 +4,30 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use App\Controllers\BaseController;
 use Slim\Views\Twig;
-
 use App\Utils\Helpers;
 use App\Models\Seguridad\UsuariosModel;
 use App\Models\Reclutamiento\EmpresasModel;
 use App\Models\Catalogos\TiposUsuariosModel;
 class UsuarioController extends BaseController{
 
-    public function usuariosView(Request $request, Response $response, $args){
-        $empresas = EmpresasModel::where('activo', 1)->get();
-        $tipos_usuarios = TiposUsuariosModel::where('activo', 1)->get();
-        $template_vars = [
-            'empresas' => $empresas,
-            'tipos_usuarios' => $tipos_usuarios
-        ];/*
-        session_start();
-        $usuario = $_SESSION['usuario'] ?? [];
-        if(empty($usuario)){
-            $template_vars['nombre_usuario'] = 'Invitado';
-            //El return debe redireccionar, no renderisar
-            //return Twig::fromRequest($request)->render($response, 'seguridad/login.twig', $template_vars);
-        }else{
-            $template_vars['nombre_usuario'] = $usuario['nombre_usuario'] ?? 'Usuario sin nombre';
+    CONST ID_MENU = 16;
+
+    public function usuariosView(Request $request, Response $response, $args)
+    {
+        // Asignar las variables de plantilla
+        $template_vars = $this->asignacionVariablesPlantilla();
+        $template_vars['empresas'] = EmpresasModel::where('activo', 1)->get();
+        $template_vars['tipos_usuarios'] = TiposUsuariosModel::where('activo', 1)->get();
+        $template_vars['titulo_modulo'] = 'Gestor de Usuarios';
+        // Definir plantilla por defecto
+        $template_render = "error/accesoDenegado.twig";
+        // Verificar si el usuario tiene permisos
+        if ($this->validarPermiso(1, Self::ID_MENU)) {
+            $template_render = "modulos/seguridad/usuarios.twig";
         }
-        session_destroy();*/
-        return Twig::fromRequest($request)->render($response, '/modulos/reclutamiento/usuarios.twig', $template_vars);
+
+        // Renderizar la plantilla
+        return Twig::fromRequest($request)->render($response, $template_render, $template_vars);
     }
 
     public function obtenerUsuarios(Request $request, Response $response, $args) {
@@ -43,7 +42,7 @@ class UsuarioController extends BaseController{
             $res['data'] = $usuarios;
             $res['mensaje'] = (count($usuarios) > 0) ? 'Datos encontrados.' : 'Sin datos encontrados.';
             
-        }catch(Exception $e){
+        }catch(\Exception $e){
             $mensaje = 'Error en línea: ' . $e->getLine(). ' '. $e->getMessage();
             $res['estatus'] = 0;
             $res['mensaje'] = $mensaje;
@@ -89,7 +88,7 @@ class UsuarioController extends BaseController{
             }
             
             
-        }catch(Exception $e){
+        }catch(\Exception $e){
             $mensaje = 'Error en línea: ' . $e->getLine(). ' '. $e->getMessage();
             $res['estatus'] = 0;
             $res['mensaje'] = $mensaje;
@@ -169,7 +168,7 @@ class UsuarioController extends BaseController{
                 $res['mensajes_error'] = $helpers->parsePgArray($respuesta_peticion->errores);
             }
 
-        }catch(Exception $e){
+        }catch(\Exception $e){
             $message = 'Error en línea: ' . $e->getLine(). ' '. $e->getMessage();
             $res['estatus'] = false;
             $res['mensaje'] = 'Error';
@@ -225,7 +224,7 @@ class UsuarioController extends BaseController{
                     }
                 }
             }
-        }catch(Exception $e){
+        }catch(\Exception $e){
             $message = 'Error en línea: ' . $e->getLine(). ' '. $e->getMessage();
             $res['estatus'] = false;
             $res['mensaje'] = 'Error';
@@ -246,7 +245,7 @@ class UsuarioController extends BaseController{
                 'mensajes_error' => [],
                 'data' => []
             ];
-        }catch(Exception $e){
+        }catch(\Exception $e){
             $message = 'Error en línea: ' . $e->getLine(). ' '. $e->getMessage();
             $res['estatus'] = false;
             $res['mensaje'] = 'Error';

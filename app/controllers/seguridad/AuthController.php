@@ -36,7 +36,9 @@ class AuthController extends BaseController {
 
         if($estatus){
             //Intento de busqueda del usuario apartir del correo
-            $usuario = UsuariosModel::where('correo_electronico', $correo_electronico)->first();
+            $usuario = UsuariosModel::where('correo_electronico', $correo_electronico)
+                ->where('activo', 1)
+                ->first();
             $template_vars = [];
             //Se retorna nullo manda mensaje de error y cambia el estatus a falso para no seguir el proceso
             if($usuario == null){

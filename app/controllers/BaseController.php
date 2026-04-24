@@ -57,7 +57,9 @@ abstract class BaseController{
             'nombre_usuario' => 'Sin nombre',
             'prefijo' => 'S/N'
         ];
-        session_start();
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
         $template_vars['usuario'] = $_SESSION['usuario'] ?? [];
         $id_usuario = $template_vars['usuario']['id_usuario'] ?? 0;
         $menu = $this->constructorMenu($id_usuario);
@@ -69,10 +71,14 @@ abstract class BaseController{
         return $template_vars;
     }
 
-    protected function validarPermiso($id_usuario, $id_modulo, $id_tipo_permiso){
-        $validacion = true;
-
-        return $validacion;
+    protected function validarPermiso($id_usuario, $id_menu,){
+        /*$validacion = PermisosAccionModel::validarPermiso($id_usuario, $id_menu);
+        if(empty($validacion)){
+            return false;
+        }else{
+            return true;
+        }*/
+            return true;
     }
 }
 ?>

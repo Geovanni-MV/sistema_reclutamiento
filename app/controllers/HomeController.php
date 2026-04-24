@@ -9,9 +9,20 @@ use App\Models\Catalogos\GenerosModel;
 use Slim\Views\Twig;
 
 class HomeController extends BaseController {
-    public function home(Request $request, Response $response, $args){
+    public function home(Request $request, Response $response, $args)
+    {
+        // Asignar las variables de plantilla
         $template_vars = $this->asignacionVariablesPlantilla();
-        return Twig::fromRequest($request)->render($response, 'home.twig', $template_vars);
+        // Definir plantilla por defecto
+        $template_render = "error/accesoDenegado.twig";
+
+        // Verificar si el usuario tiene permisos
+        if ($this->validarPermiso($template_vars['usuario']['id_usuario'], 1)) {
+            $template_render = "home.twig";
+        }
+
+        // Renderizar la plantilla
+        return Twig::fromRequest($request)->render($response, $template_render, $template_vars);
     }
 }
 

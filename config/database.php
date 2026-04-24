@@ -3,15 +3,15 @@
 return [
     'driver' => 'pgsql', // mysql | pgsql | sqlite
 
-    'host' => 'localhost',
+    'host' => 'db.bmkvuegkqaxkmqzktjuy.supabase.co',
     'port' => 5432,
 
-    'database' => 'reclutamiento',
+    'database' => 'postgres',
     'username' => 'postgres',
-    'password' => 'demo',
-
+    'password' => 'e2CzM4RqQ4*+_A!',
     'charset' => 'utf8',
-    'schema' => ['seguridad', 'reclutamiento', 'catalogos', 'public']
+    'schema' => ['seguridad', 'reclutamiento', 'catalogos', 'public'],
+
 ];
 
 ?>

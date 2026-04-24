@@ -4,6 +4,7 @@ use Slim\Routing\RouteCollectorProxy;
 
 //Middlewares
 use App\Middlewares\AuthMiddleware;
+use App\Middlewares\PermisosMiddleware;
 
 use App\Controllers\HomeController;
 //Controladores del esquema de reclutamiento
@@ -34,7 +35,7 @@ $app->group('/dashboard', function(RouteCollectorProxy $group){
         $schemaGroup->get('/genero', GeneroController::class . ":renderModule")->setName('view.genero');
     });
     $group->group('/seguridad', function(RouteCollectorProxy $schemaGroup){
-        $schemaGroup->get('/usuarios', UsuarioController::class . ":usuariosView")->setName('dashboard.seguridad.usuarios');
+        $schemaGroup->get('/usuarios', UsuarioController::class . ":usuariosView")->setName('dashboard.seguridad.usuarios')->add(new PermisosMiddleware(UsuarioController::ID_MENU));
     });
 })->add(new AuthMiddleware());
 
