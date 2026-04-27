@@ -14,12 +14,17 @@ class UsuarioController extends BaseController{
 
     public function usuariosView(Request $request, Response $response, $args)
     {
-        // Asignar las variables de plantilla
-        $template_vars = $this->asignacionVariablesPlantilla();
-        $template_vars['empresas'] = EmpresasModel::where('activo', 1)->get();
-        $template_vars['tipos_usuarios'] = TiposUsuariosModel::where('activo', 1)->get();
         $template_vars['titulo_modulo'] = 'Gestor de Usuarios';
         // Definir plantilla por defecto
+        $template_vars['empresas'] = EmpresasModel::where('activo', 1)->get();
+        
+        $template_vars['tipos_usuarios'] = TiposUsuariosModel::where('activo', 1)->get();
+
+        $usuario = $this->asignacionVariablesPlantilla();
+        $tempalte_vars['usuario'] = $usuario['usuario'];
+        /*
+        Permisos pendientes
+        // Definir plantilla por defecto 
         $template_render = "error/accesoDenegado.twig";
         // Verificar si el usuario tiene permisos
         if ($this->validarPermiso(1, Self::ID_MENU)) {
@@ -27,7 +32,8 @@ class UsuarioController extends BaseController{
         }
 
         // Renderizar la plantilla
-        return Twig::fromRequest($request)->render($response, $template_render, $template_vars);
+        return Twig::fromRequest($request)->render($response, $template_render, $template_vars);*/
+        return Twig::fromRequest($request)->render($response, "modulos/seguridad/usuarios.twig", $template_vars);
     }
 
     public function obtenerUsuarios(Request $request, Response $response, $args) {
@@ -128,13 +134,10 @@ class UsuarioController extends BaseController{
             $clave = (isset($datos['clave'])) ? password_hash(trim($datos['clave']), PASSWORD_DEFAULT) : '';
             //Validacion de campos vacíos
             if(!is_numeric($id_usuario)){
-                array_push($res['mensajes_error'], 'El id del usuario debe ser numerico.');
-            }
-            if(!is_numeric($id_empresa)){
-                array_push($res['mensajes_error'], 'El id de la empresa debe ser numerico.');
+                array_push($res['mensajes_error'], 'El id del usuario debe ser numérico.');
             }
             if(!is_numeric($id_tipo_usuario)){
-                array_push($res['mensajes_error'], 'El id del tipo de usuario debe ser numerico.');
+                array_push($res['mensajes_error'], 'El id del tipo de usuario debe ser numérico.');
             }
             if(empty($nombres)){
                 array_push($res['mensajes_error'], 'El nombre es requerido.');
@@ -195,10 +198,10 @@ class UsuarioController extends BaseController{
             $id_usuario = (!empty($datos['id_usuario'])) ? $datos['id_usuario'] :  0;
             $cambio_estatus = strval($datos['estatus_cambio']) ?? "";
             if(!is_numeric($id_usuario)){
-                array_push($res['mensajes_error'], 'El id del usuario debe ser numerico');
+                array_push($res['mensajes_error'], 'El id del usuario debe ser numérico');
             }
             if(!is_numeric($cambio_estatus)){
-                array_push($res['mensajes_error'], 'El cambio de estatus debe ser numerico');
+                array_push($res['mensajes_error'], 'El cambio de estatus debe ser numérico');
             }else{
                 if($cambio_estatus != 1 && $cambio_estatus != 0){
                     array_push($res['mensajes_error'], 'El estatus no es valido, se usa formato de 1 y/o 0.');

@@ -75,7 +75,7 @@ BEGIN
 		RETURN;
 	END IF;
 
-	-- 🔹 INSERT / UPDATE
+	-- INSERT / UPDATE
 	IF p_id_usuario = 0 THEN
 		INSERT INTO seguridad.usuarios(
 			nombres, 
@@ -123,4 +123,59 @@ BEGIN
 END;
 $$;
 
-            
+/*
+Funcion para el registro de empresas
+*/
+CREATE OR REPLACE FUNCTION reclutamiento.registrar_actualizar_empresa(
+  p_id_empresa INT DEFAULT 0,
+  p_nombre_empresa VARCHAR(150) default ''
+)
+RETURNS TABLE(
+  estatus boolean,
+  mensaje text,
+  errores text[]
+)
+LANGUAGE plpgsql
+AS $$
+DECLARE
+	v_errores text[] := '{}';
+	v_mensaje text := 'pendiente';
+BEGIN
+
+	IF(trim(p_nombre_empresa)) = '' THEN
+		v_errores := array_append(v_errores, 'Los nombres son requeridos.');
+	END IF;
+
+	IF EXISTS(SELECT 1 FROM reclutamiento.empresas where LOWER(nombre_empresa) = lower(trim(p_nombre_empresa)) AND id_empresa <> p_id_empresa AND activo = 1 ) THEN
+		v_errores := array_append(v_errores, 'El nombre de la empresa ya ah sido registrada.');
+	END IF;
+
+	-- SI HAY ERRORES
+	IF coalesce(array_length(v_errores, 1), 0) > 0 THEN
+		v_mensaje := 'No fue posible guardar los datos.';
+		RETURN QUERY SELECT false, v_mensaje, v_errores;
+		RETURN;
+	END IF;
+
+	--INSERT / UPDATE
+	IF p_id_empresa = 0 THEN
+		INSERT INTO reclutamiento.empresas(nombre_empresa) 
+		VALUES(trim(p_nombre_empresa));
+		RETURN QUERY 
+		SELECT true, 'Empresa registrada con éxito.', ARRAY[]::text[];
+	ELSE
+		IF EXISTS(SELECT 1 FROM reclutamiento.empresas where id_empresa = p_id_empresa AND activo = 1) THEN
+			UPDATE reclutamiento.empresas 
+				SET
+					nombre_empresa = trim(p_nombre_empresa)
+				WHERE id_empresa = p_id_empresa;
+			RETURN QUERY SELECT true, 'Empresa actualizada con éxito.', ARRAY[]::TEXT[];
+		ELSE
+			v_mensaje := 'No fue posible guardar los datos.';
+			v_errores := array_append(v_errores, 'La empresa no fue encontrada.');
+
+			RETURN QUERY SELECT false, v_mensaje, v_errores;
+		END IF;
+	END IF;
+END;
+$$;

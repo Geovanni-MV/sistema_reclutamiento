@@ -4,9 +4,9 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use App\Helpers\ResponseHelper;
 use App\Controllers\BaseController;
-use App\Models\Reclutamiento\EmpresasModel;
 use Slim\Views\Twig;
 use App\Utils\Helpers;
+use App\Models\Reclutamiento\EmpresasModel;
 
 class EmpresaController extends BaseController{
 
@@ -23,7 +23,7 @@ class EmpresaController extends BaseController{
             $template_vars['nombre_usuario'] = $usuario['nombre_usuario'] ?? 'Usuario sin nombre';
         }
         session_destroy();*/
-        return Twig::fromRequest($request)->render($response, '/modulos/reclutamiento/usuarios.twig', $template_vars);
+        return Twig::fromRequest($request)->render($response, '/modulos/reclutamiento/empresas.twig', $template_vars);
     }
 
     public function obtenerEmpresas(Request $request, Response $response, $args) {
@@ -38,7 +38,7 @@ class EmpresaController extends BaseController{
             $res['data'] = $empresas;
             $res['mensaje'] = (count($empresas) > 0) ? 'Datos encontrados.' : 'Sin datos encontrados.';
             
-        }catch(Exception $e){
+        }catch(\Exception $e){
             $mensaje = 'Error en línea: ' . $e->getLine(). ' '. $e->getMessage();
             $res['estatus'] = 0;
             $res['mensaje'] = $mensaje;
@@ -48,8 +48,9 @@ class EmpresaController extends BaseController{
         }
         return $this->jsonResponse($response, $res);
     }
-    /**
-     * Realiza la busqueda de cualquier  tipo de usuario(activo o inacivo)
+
+     /**
+     * Realiza la busqueda de cualquier tipo de empresa(activo o inacivo)
      */
     public function obtenerEmpresa(Request $request, Response $response, $args) {
         try{
@@ -64,7 +65,7 @@ class EmpresaController extends BaseController{
             if(!isset($datos['id_empresa'])){
                 array_push($res['mensajes_error'], 'Falta el id de la empresa.');
             }else{
-                if(!is_numeric($datos['d_empresa'])){
+                if(!is_numeric($datos['id_empresa'])){
                     array_push($res['mensajes_error'], 'El id de la empresa no es de tipo numérico.');
                 }
             }
@@ -73,8 +74,8 @@ class EmpresaController extends BaseController{
                 $res['mensaje'] = 'Error en la peticion';
             }else{
                 
-                $usuario = EmpresasModel::where('id_empresa', $datos['id_empresa'])->first();
-                $res['data'] = $usuario ?? [];
+                $empresa = EmpresasModel::where('id_empresa', $datos['id_empresa'])->first();
+                $res['data'] = $empresa ?? [];
                 if($res['data']){
                     $res['mensaje'] = 'Datos encontrados.';
                 }else{
@@ -84,7 +85,7 @@ class EmpresaController extends BaseController{
             }
             
             
-        }catch(Exception $e){
+        }catch(\Exception $e){
             $mensaje = 'Error en línea: ' . $e->getLine(). ' '. $e->getMessage();
             $res['estatus'] = 0;
             $res['mensaje'] = $mensaje;
@@ -94,7 +95,7 @@ class EmpresaController extends BaseController{
         }
         return $this->jsonResponse($response, $res);
     }
-    /*
+
     public function guardarDatos(Request $request, Response $response, $args){
         try{
             $res = [
@@ -105,51 +106,16 @@ class EmpresaController extends BaseController{
             ];
             $helpers = new Helpers();
             $datos = json_decode($request->getBody()->getContents(), true);
-
             //Datos Formato
-            //Id usuario
-            $id_usuario = (isset($datos['id_usuario'])) ? trim($datos['id_usuario']) : 0;
-            //Nombres
-            $nombres = (isset($datos['nombres'])) ? trim($datos['nombres']) : '';
-            //Apellidos
-            $apellidos = (isset($datos['apellidos'])) ? trim($datos['apellidos']) : '';
-            //Telefono
-            $telefono = (isset($datos['telefono'])) ? $helpers->deleteSpace($datos['telefono']) : '';
-            //Correo electronico
-            $correo_electronico = (isset($datos['correo_electronico'])) ? trim($datos['correo_electronico']) : '';
-            //Id empresa
+            //Id Empresa
             $id_empresa = (isset($datos['id_empresa'])) ? trim($datos['id_empresa']) : 0;
-            //Id tipo usuario
-            $id_tipo_usuario = (isset($datos['id_tipo_usuario'])) ? trim($datos['id_tipo_usuario']) : 0;
-            //Clave
-            $clave = (isset($datos['clave'])) ? password_hash(trim($datos['clave']), PASSWORD_DEFAULT) : '';
-            //Validacion de campos vacíos
-            if(!is_numeric($id_usuario)){
-                array_push($res['mensajes_error'], 'El id del usuario debe ser numerico.');
-            }
+            //Nombre empresa
+            $nombre_empresa = (isset($datos['nombre_empresa'])) ? trim($datos['nombre_empresa']) : '';
             if(!is_numeric($id_empresa)){
-                array_push($res['mensajes_error'], 'El id de la empresa debe ser numerico.');
+                array_push($res['mensajes_error'], 'El id de la empresa debe ser numérico.');
             }
-            if(!is_numeric($id_tipo_usuario)){
-                array_push($res['mensajes_error'], 'El id del tipo de usuario debe ser numerico.');
-            }
-            if(empty($nombres)){
-                array_push($res['mensajes_error'], 'El nombre es requerido.');
-            }
-            if(empty($apellidos)){
-                array_push($res['mensajes_error'], 'El apellido es requerido.');
-            }
-            if(empty($telefono)){
-                array_push($res['mensajes_error'], 'El teléfono es requerido.');
-            }
-            if(empty($correo_electronico)){
-                array_push($res['mensajes_error'], 'El correo electronico es requerido.');
-            }
-            if($id_tipo_usuario == 0){
-                array_push($res['mensajes_error'], 'El tipo de usuario es requerido.');
-            }
-            if(empty($clave)){
-                array_push($res['mensajes_error'], 'La clave/contraseña es requerida.');
+            if(empty($nombre_empresa)){
+                array_push($res['mensajes_error'], 'El nombre de la empresa es requerido.');
             }
             //Si mensajes_error tiene indices generar estatus false
             if(count($res['mensajes_error']) > 0){
@@ -158,14 +124,13 @@ class EmpresaController extends BaseController{
             }
             //Si el estatus es true genera la peticion a la bd
             if($res['estatus']){
-                $respuesta_peticion = UsuariosModel::registrar_actualizar_usuario($id_usuario, $nombres, $apellidos, $telefono, $correo_electronico, $id_empresa, $id_tipo_usuario, $clave);
+                $respuesta_peticion = EmpresasModel::registrarActualizarEmpresa($id_empresa, $nombre_empresa);
                 //Se genera la respuesta de acuerdo al return de la funcion en postgresql
                 $res['estatus'] = $respuesta_peticion->estatus;
                 $res['mensaje'] = $respuesta_peticion->mensaje;
                 $res['mensajes_error'] = $helpers->parsePgArray($respuesta_peticion->errores);
             }
-
-        }catch(Exception $e){
+        }catch(\Exception $e){
             $message = 'Error en línea: ' . $e->getLine(). ' '. $e->getMessage();
             $res['estatus'] = false;
             $res['mensaje'] = 'Error';
@@ -174,13 +139,9 @@ class EmpresaController extends BaseController{
             return $this->jsonResponse($response, $res, 500);
         }
         return $this->jsonResponse($response, $res);
-    }*/
-    /**
-     * Pendiente
-     */
-    /*
+    }
+
     public function cambiarEstatus(Request $request, Response $response, $args){
-        
         try{
             $res = [
                 'estatus' => true,
@@ -189,17 +150,18 @@ class EmpresaController extends BaseController{
                 'data' => []
             ];
             $datos = json_decode($request->getBody()->getContents(), true);
-            //die(json_encode($datos));
-            $id_usuario = (!empty($datos['id_usuario'])) ? $datos['id_usuario'] :  0;
-            $cambio_estatus  = $datos['estatus_cambio'] ?? '';
-            die($cambio_estatus);
-            if(!is_numeric($id_usuario)){
-                array_push($res['mensajes_error'], 'El id del usuario debe ser numerico');
+            $id_empresa = (!empty($datos['id_empresa'])) ? $datos['id_empresa'] :  0;
+            $cambio_estatus = strval($datos['estatus_cambio']) ?? "";
+            if(!is_numeric($id_empresa)){
+                array_push($res['mensajes_error'], 'El id de la empresa debe ser numérico');
             }
-            if(!is_bool($cambio_estatus)){
-                array_push($res['mensajes_error'], 'El cambio de estatus debe ser bool');
+            if(!is_numeric($cambio_estatus)){
+                array_push($res['mensajes_error'], 'El cambio de estatus debe ser numérico');
+            }else{
+                if($cambio_estatus != 1 && $cambio_estatus != 0){
+                    array_push($res['mensajes_error'], 'El estatus no es valido, se usa formato de 1 y/o 0.');
+                }
             }
-
             //Si mensajes_error tiene indices generar estatus false
             if(count($res['mensajes_error']) > 0){
                 $res['estatus'] = false;
@@ -207,10 +169,11 @@ class EmpresaController extends BaseController{
             }
             //Si el estatus es true genera la peticion a la bd
             if($res['estatus']){
-                $usuario_cambio_estatus = UsuariosModel::get('id_usuario', $id_usuario)->get();
-                if(!empty($usuario_cambio_estatus)){
-                    $usuario_cambio_estatus->activo = $cambio_estatus;
-                    if($usuario_cambio->save()){
+                $empresa_cambio_estatus = EmpresasModel::where('id_empresa', $id_empresa)->first();
+                if(!empty($empresa_cambio_estatus)){
+                    $empresa_cambio_estatus->activo = $cambio_estatus;
+                    $empresa_cambio_estatus->fecha_actualizacion = date('Y-m-d H:i:s');
+                    if($empresa_cambio_estatus->save()){
                         $res['estatus'] = true;
                         $res['mensaje'] = 'Se cambio el estatus exitosamente.';
                     }else{
@@ -219,7 +182,7 @@ class EmpresaController extends BaseController{
                     }
                 }
             }
-        }catch(Exception $e){
+        }catch(\Exception $e){
             $message = 'Error en línea: ' . $e->getLine(). ' '. $e->getMessage();
             $res['estatus'] = false;
             $res['mensaje'] = 'Error';
@@ -228,7 +191,89 @@ class EmpresaController extends BaseController{
             return $this->jsonResponse($response, $res, 500);
         }
         return $this->jsonResponse($response, $res);
-    }*/
+    }
+
+    public function subirLogo(Request $request, Response $response, $args){
+        try{
+            $res = [
+                'estatus' => true,
+                'mensaje' => 'Pendiente',
+                'mensajes_error' => [],
+                'data' => []
+            ];
+            $datos = $request->getParsedBody();
+            $id_empresa = (isset($datos['id_empresa'])) ? $datos['id_empresa'] : 0;
+
+            if(!is_number($id_empresa)){
+                array_push($res['mensajes_error'], 'El id de la empresa debe ser numérico.');
+                return $this->jsonResponse($response, $res);
+            }
+            
+            $empresa = EmpresasModel::where('id_empresa', $id_empresa)->first();
+            if(empty($empresa)){
+                array_push($res['mensajes_error'], 'La empresa no fue encontrada.');
+                return $this->jsonResponse($response, $res);
+            }
+
+            $archivos = $request->getUploadedFiles();
+            if (!isset($archivos['logo'])) {
+                array_push($res['mensajes_error'], 'No se recibió ningún logo');
+                return $this->jsonResponse($response, $res);
+            }
+            $logo = $archivos['logo'];
+            if ($logo->getError() !== UPLOAD_ERR_OK) {
+                array_push($res['mensajes_error'], 'Error al subir el archivo');
+                return $this->jsonResponse($response, $res);
+            }
+            $tiposPermitidos = ['image/png', 'image/jpeg', 'image/webp'];
+
+            if (!in_array($logo->getClientMediaType(), $tiposPermitidos)) {
+                array_push($res['mensajes_error'], 'Formato no permitido. Usa PNG, JPG o WEBP');
+                return $this->jsonResponse($response, $res);
+            }
+
+            $extension = pathinfo($logo->getClientFilename(), PATHINFO_EXTENSION);
+
+            $nombreArchivo = 'empresa_' . $id_empresa . '_logo_' . time() . '.' . $extension;
+
+            $rutaCarpeta = __DIR__ . '/../../../public/uploads/empresas/logos/';
+            $rutaFinal = $rutaCarpeta . $nombreArchivo;
+
+            if (!is_dir($rutaCarpeta)) {
+                mkdir($rutaCarpeta, 0775, true);
+            }
+
+            $logo->moveTo($rutaFinal);
+
+            // Opcional: borrar logo anterior
+            if (!empty($empresa->img_logo_url)) {
+                $rutaAnterior = __DIR__ . '/../../../public' . $empresa->img_logo_url;
+
+                if (file_exists($rutaAnterior)) {
+                    unlink($rutaAnterior);
+                }
+            }
+
+            $empresa->img_logo_url = '/uploads/empresas/logos/' . $nombreArchivo;
+            $empresa->save();
+
+            return $this->jsonResponse($response, [
+                'estatus' => true,
+                'mensaje' => 'Logo actualizado correctamente',
+                'logo_empresa' => $empresa->logo_empresa
+            ]);
+
+            die(json_encode($datos));
+        }catch(\Exception $e){
+            $message = 'Error en línea: ' . $e->getLine(). ' '. $e->getMessage();
+            $res['estatus'] = false;
+            $res['mensaje'] = 'Error';
+            array_push($res['mensajes_error'], $message);
+            $res['data'] = [];
+            return $this->jsonResponse($response, $res, 500);
+        }
+        return $this->jsonResponse($response, $res, 500);
+    }
 
     /*  INICIALIZACIÓN DE FUNCIÓN
 

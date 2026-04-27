@@ -8,12 +8,13 @@ use Slim\Psr7\Response as SlimResponse;
 use App\Models\Seguridad\PermisosAccionModel;
 
 class PermisosMiddleware{
-    protected string $permiso;
+    protected string $id_menu;
+    protected string $id_tipo_accion;
 
-    public function __construct(int $permiso)
+    public function __construct(int $id_menu, int $id_tipo_accion)
     {
-        //die($permiso);
-        $this->permiso = $permiso;
+        $this->id_menu = $id_menu;
+        $this->id_tipo_accion = $id_tipo_accion;
     }
 
     public function __invoke(Request $request, Handler $handler): Response
@@ -23,17 +24,13 @@ class PermisosMiddleware{
             if (session_status() !== PHP_SESSION_ACTIVE) {
                 session_start();
             }
-            $validacion = PermisosAccionModel::validarPermiso($_SESSION['id_usuario'], $id_menu);
+            //Validacion de permiso
+            $validacion = PermisosAccionModel::validarPermiso($_SESSION['usuario']['id_usuario'], $this->id_menu, $this->id_tipo_accion);
             if(empty($validacion)){
-                return false;
-            }else{
-                return true;
-            }
-
-            if (!in_array($this->permiso, $permisos_usuario)) {
                 $response = new SlimResponse();
-                $response->getBody()->write('No tienes permisos para acceder a este recurso.');
-                return $response->withStatus(403);
+                return $response
+                    ->withHeader('Location', '/login')
+                    ->withStatus(302);
             }
         }
         return $handler->handle($request);

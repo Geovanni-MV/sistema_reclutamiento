@@ -72,9 +72,7 @@ CREATE TABLE reclutamiento.vacantes_localidades(
 CREATE TABLE reclutamiento.empresas(
 	id_empresa BIGSERIAL PRIMARY KEY,
 	nombre_empresa VARCHAR(150) NOT NULL,
-	nombre_contacto VARCHAR(150) NOT NULL,
-	telefono_whatsapp_contacto VARCHAR(15) NOT NULL,
-	correo_electronico_contacto VARCHAR(150) DEFAULT NULL,
+	img_logo_url TEXT NOT NULL,
 	preguntas_empresa JSON DEFAULT NULL,
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
@@ -153,6 +151,30 @@ CREATE TABLE catalogos.tipos_usuarios(
 );/* DATOS DE EJEMPLO PARA TIPOS DE USUARIOS
 insert into catalogos.tipos_usuarios(nombre_tipo_usuario)
 values('Administrador'), ('Reclutador'), ('Cliente')*/
+INSERT INTO catalogos.tipos_inputs
+(nombre_tipo_input, valor_tipo_input)
+VALUES
+('Texto corto', 'text'),
+('Texto largo', 'textarea'),
+('Número', 'number'),
+('Fecha', 'date'),
+('Correo electrónico', 'email'),
+('Teléfono', 'tel'),
+('Lista desplegable', 'select'),
+('Opción única', 'radio'),
+('Casillas múltiples', 'checkbox'),
+('Archivo', 'file'),
+('Sí / No', 'boolean');
+--Tabla: Tipos de inputs(actualmente datos kernel sin modulo de registro/actualizacion de datos)
+CREATE TABLE catalogos.tipos_inputs(
+  id_tipo_input BIGSERIAL PRIMARY KEY,
+  nombre_tipo_input VARCHAR(50) NOT NULL,
+  valor_tipo_input VARCHAR(50) NOT NULL UNIQUE,
+  fecha_registro TIMESTAMP DEFAULT NOW(),
+  fecha_actualizacion TIMESTAMP DEFAULT NULL,
+  activo SMALLINT DEFAULT 1
+);
+--Registro de datos kernel para la tabla de tipos de inputs
 -----------------------------------------
 -----TABLAS DEL ESQUEMA DE SEGURIDAD-----
 -----------------------------------------

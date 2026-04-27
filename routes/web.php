@@ -8,7 +8,8 @@ use App\Middlewares\PermisosMiddleware;
 
 use App\Controllers\HomeController;
 //Controladores del esquema de reclutamiento
-
+use App\Controllers\Reclutamiento\VacanteController;
+use App\Controllers\Reclutamiento\EmpresaController;
 //Controladores del esquema de catalogos
 use App\Controllers\Catalogos\GeneroController;
 //Controladores del esquema de seguridad/configuracion
@@ -22,6 +23,10 @@ $app->group('/dashboard', function(RouteCollectorProxy $group){
     $group->get('/home', HomeController::class . ":home")->setName('dashboard.home');
     //Esquema de reclutamiento
     $group->group('/reclutamiento', function(RouteCollectorProxy $schemaGroup){
+        //Modulo Vacantes
+        $schemaGroup->get('/vacantes', VacanteController::class . ":vacantesView")->setName('view.vacantes');
+        //Modulo Empresas
+        $schemaGroup->get('/empresas', EmpresaController::class . ":empresasView")->setName('view.empresas');
         //Modulo de Genero
         /*
         $schemaGroup->get('/candidatos', GeneroController::class . ":renderModule")->setName('view.genero');
@@ -34,8 +39,9 @@ $app->group('/dashboard', function(RouteCollectorProxy $group){
         //Modulo  de 
         $schemaGroup->get('/genero', GeneroController::class . ":renderModule")->setName('view.genero');
     });
+    
     $group->group('/seguridad', function(RouteCollectorProxy $schemaGroup){
-        $schemaGroup->get('/usuarios', UsuarioController::class . ":usuariosView")->setName('dashboard.seguridad.usuarios')->add(new PermisosMiddleware(UsuarioController::ID_MENU));
+        $schemaGroup->get('/usuarios', UsuarioController::class . ":usuariosView")->setName('dashboard.seguridad.usuarios');
     });
 })->add(new AuthMiddleware());
 

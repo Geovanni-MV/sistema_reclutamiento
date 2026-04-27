@@ -3,6 +3,7 @@ use Slim\Routing\RouteCollectorProxy;
 use App\Controllers\Reclutamiento\EmpresaController;
 use App\Controllers\Seguridad\UsuarioController;
 use App\Controllers\Catalogos\GeneroController;
+use App\Controllers\Reclutamiento\VacanteController;
 /*
 $app->group("/api", function($group){
     $group->get('/usuarios', function ($request, $response, array $args) {
@@ -25,6 +26,19 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
         $entityGroup->post('/cambiarestatus', UsuarioController::class . ':cambiarEstatus')->setName('usuarios.cambiarestatus');
     });
     /**
+     * Peticiones para entidad de Vacantes
+    */
+    $apiGroup->group('/vacantes', function(RouteCollectorProxy $entityGroup){
+        $entityGroup->get('/obtenervacantes', VacanteController::class . ':obtenerVacantes')->setName('vacantes.obtenervacantes');
+
+        $entityGroup->get('/obtenervacante', VacanteController::class . ':obtenerVacante')->setName('vacantes.obtenervacante');
+
+        $entityGroup->post('/guardardatos', VacanteController::class . ':guardarDatos')->setName('vacante.guardardatos');
+
+        $entityGroup->post('/cambiarestatus', VacanteController::class . ':cambiarEstatus')->setName('vacante.cambiarestatus');
+
+    });
+    /**
      * Peticiones para entidad de Empresas
     */
     $apiGroup->group('/empresas', function(RouteCollectorProxy $entityGroup){
@@ -35,6 +49,8 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
         $entityGroup->post('/guardardatos', EmpresaController::class . ':guardarDatos')->setName('empresa.guardardatos');
 
         $entityGroup->post('/cambiarestatus', EmpresaController::class . ':cambiarEstatus')->setName('empresa.cambiarestatus');
+
+        $entityGroup->post('/subirlogo', EmpresaController::class . ':subirLogo')->setName('empresa.subirlogo');
     });
     /**
      * Peticiones para entidad de Tipos Usuarios
