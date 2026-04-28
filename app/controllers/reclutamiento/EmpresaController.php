@@ -34,7 +34,7 @@ class EmpresaController extends BaseController{
                 'mensajes_error' => [],
                 'data' => []
             ];
-            $empresas = EmpresasModel::all();
+            $empresas = EmpresasModel::orderBy('id_empresa', 'ASC')->get();
             $res['data'] = $empresas;
             $res['mensaje'] = (count($empresas) > 0) ? 'Datos encontrados.' : 'Sin datos encontrados.';
             
@@ -201,10 +201,11 @@ class EmpresaController extends BaseController{
                 'mensajes_error' => [],
                 'data' => []
             ];
+            
             $datos = $request->getParsedBody();
             $id_empresa = (isset($datos['id_empresa'])) ? $datos['id_empresa'] : 0;
-
-            if(!is_number($id_empresa)){
+            
+            if(!is_numeric($id_empresa)){
                 array_push($res['mensajes_error'], 'El id de la empresa debe ser numérico.');
                 return $this->jsonResponse($response, $res);
             }
@@ -214,8 +215,10 @@ class EmpresaController extends BaseController{
                 array_push($res['mensajes_error'], 'La empresa no fue encontrada.');
                 return $this->jsonResponse($response, $res);
             }
-
+            $nom_empresa_carpeta_format = strtolower(trim(str_replace(' ', '_', $empresa->nombre_empresa)));
+            
             $archivos = $request->getUploadedFiles();
+            die(json_encode($archivos));
             if (!isset($archivos['logo'])) {
                 array_push($res['mensajes_error'], 'No se recibió ningún logo');
                 return $this->jsonResponse($response, $res);
@@ -236,7 +239,8 @@ class EmpresaController extends BaseController{
 
             $nombreArchivo = 'empresa_' . $id_empresa . '_logo_' . time() . '.' . $extension;
 
-            $rutaCarpeta = __DIR__ . '/../../../public/uploads/empresas/logos/';
+            $rutaCarpeta = __DIR__ . '/../../../public/uploads/empresas/'.$nom_empresa_carpeta_format.'/logos/';
+            die($nom_empresa_carpeta_format);
             $rutaFinal = $rutaCarpeta . $nombreArchivo;
 
             if (!is_dir($rutaCarpeta)) {

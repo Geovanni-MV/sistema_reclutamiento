@@ -1,7 +1,7 @@
 {% extends 'componentes/layoutModules.twig' %}
 
 
-{% block titulo %} Usuarios {% endblock %}
+{% block titulo %} Empresas {% endblock %}
 
 
 {% block head %}{% endblock %}
@@ -13,18 +13,18 @@
     
     <div class="d-flex justify-content-between align-items-center">
         <h1 class="m-0">{{ titulo_modulo }}</h1>
-        <button id="nuevo_usuario" class="btn btn-primary">Ingresar Empresa</button>
+        <button id="nueva_empresa" class="btn btn-warning"><i class="bi bi-plus-circle me-2"></i>Ingresar Empresa</button>
     </div>
 
     <div class="table-responsive">
       <table id="tablaEmpresas" class="table table-hover w-100 border"></table>
     </div>
 
-    <div class="modal fade" id="modal_empresa_formulario" tabindex="-1" aria-labelledby="usuario_formularioLabel" aria-hidden="true">
+    <div class="modal fade" id="modal_empresa_formulario" tabindex="-1" aria-labelledby="empresa_formularioLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="usuario_formularioLabel">Formulario de Usuario</h5>
+                    <h5 class="modal-title" id="empresa_formularioLabel">Formulario de Empresa</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
 
@@ -32,62 +32,68 @@
                     <form id="empresa_formulario">
                         <div class="row g-3">
                             <div class="col-md-6">
-                                <label for="nombres" class="form-label">Nombres</label>
-                                <input type="text" class="form-control" id="nombres" name="nombres" placeholder="Ingrese los nombres" >
-                            </div>
-
-                            <div class="col-md-6">
-                                <label for="apellidos" class="form-label">Apellidos</label>
-                                <input type="text" class="form-control" id="apellidos" name="apellidos" placeholder="Ingrese los apellidos">
-                            </div>
-
-                            <div class="col-md-6">
-                                <label for="telefono" class="form-label">Teléfono</label>
-                                <input type="number" class="form-control" id="telefono" name="telefono" placeholder="Ingrese el teléfono">
-                            </div>
-
-                            <div class="col-md-6">
-                                <label for="correo_electronico" class="form-label">Correo</label>
-                                <input type="text" class="form-control" id="correo_electronico" name="correo_electronico" placeholder="Ingrese el correo">
-                            </div>
-                            <div id="input_clave" class="col-md-6">
-                                <label for="clave" class="form-label">Contraseña</label>
-                                <input type="password" class="form-control" id="clave" name="clave" placeholder="Ingrese la contraseña">
-                            </div>
-
-                            <div class="col-md-6">
-                                <label for="empresa" class="form-label">Empresa</label>
-                                <select class="form-select" id="empresa" name="empresa">
-                                    <option value="" selected disabled>Seleccione una empresa</option>
-                                    {% for empresa in empresas %}
-                                      <option value="{{empresa.id_empresa}}">{{empresa.nombre_empresa}}</option>
-
-                                    {% endfor %}
-                                </select>
-                            </div>
-
-                            <div class="col-md-6">
-                                <label for="tipo_usuario" class="form-label">Tipo de Usuario</label>
-                                <select class="form-select" id="tipo_usuario" name="tipo_usuario">
-                                    <option value="" selected disabled>Seleccione un tipo de usuario</option>
-                                    {% for tipo_usuario in tipos_usuarios %}
-                                      <option value="{{tipo_usuario.id_tipo_usuario}}">{{tipo_usuario.nombre_tipo_usuario}}</option>
-
-                                    {% endfor %}
-                                </select>
+                                <label for="nombre_empresa" class="form-label">Nombre de la Empresa</label>
+                                <input type="text" class="form-control" id="nombre_empresa" name="nombre_empresa" placeholder="Ingrese el nombre de la empresa" >
                             </div>
                             <input type="hidden" id="id_empresa" value="0"></input>
                         </div>
                     </form>
                 </div>
 
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-                    <button type="submit" form="empresa_formulario" class="btn btn-primary">Guardar cambios</button>
+                <div class="modal-footer bg-light">
+                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                  <button type="submit" form="preguntas_personalizadas_form" class="btn btn-success px-4">
+                    <i class="bi bi-check-circle me-1"></i>Guardar cambios y finalizar
+                  </button>
                 </div>
             </div>
         </div>
     </div>
+    
+    <div class="modal fade" id="modal_formulario_preguntas_personalizadas" tabindex="-1" aria-labelledby="preguntasPersonalizadasLabel" aria-hidden="true">
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+
+          <div class="modal-header bg-light">
+            <h5 class="modal-title" id="preguntasPersonalizadasLabel">
+              <i class="bi bi-ui-checks me-2"></i> Configuración de Preguntas
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+
+          <div class="modal-body bg-body-secondary">
+            <form id="preguntas_personalizadas_form">
+              
+            </form>
+
+            <hr class="my-4">
+
+            <div class="px-2">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="mb-0">
+                  <i class="bi bi-list-ul me-2"></i>Preguntas configuradas
+                </h6>
+                
+                <button type="button" id="agregar_pregunta_personalizada" class="btn btn-primary">
+                  <i class="bi bi-plus-lg me-1"></i> Añadir pregunta a la lista
+                </button>
+              </div>
+              <div id="lista_pregunta">
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer bg-light">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" form="preguntas_personalizadas_form" class="btn btn-success px-4">
+              <i class="bi bi-check-circle me-1"></i>Guardar cambios y finalizar
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
     <div id="overlay-carga" class="overlay-carga d-none">
       <div class="text-center">
           <div class="spinner-border text-light" role="status" aria-hidden="true"></div>
@@ -139,7 +145,7 @@ const configuracion = {
         scrollX: true,
         autoWidth: true,
         info: true,
-        ordering: true,
+        ordering: false,
         order: [[0, 'asc']],
         columns: [
           { title: "Id", data: "id_empresa", width: "70px", className: "text-center" },
@@ -152,7 +158,7 @@ const configuracion = {
         ],
         columnDefs: [
           {
-            targets: [7,8],
+            targets: [3,4],
             className: "text-start",
             render: function (data, type, row, meta) {
               let fecha = "";
@@ -163,7 +169,7 @@ const configuracion = {
             }
           },
           {
-            targets: 9,
+            targets: 5,
             className: "text-center",
             render: function (data, type, row, meta) {
               const is_check = (data == 1) ? "checked" : "";
@@ -185,7 +191,7 @@ const configuracion = {
             }
           },
           {
-            targets: 10,
+            targets: 6,
             className: "text-center",
             orderable: false,
             searchable: false,
@@ -194,8 +200,13 @@ const configuracion = {
                 <button class="btn btn-link p-0 text-decoration-none text-primary actualizar-datos" data-id_empresa="${data}" data-toggle="tooltip" data-placement="top" title="Cambiar datos">
                   <i class="bi bi-pencil-square me-1"></i>
                 </button>
-                <button class="btn btn-link p-0 text-decoration-none text-danger" data-id_empresa="${data}" data-toggle="tooltip" data-placement="top" title="Cambiar contraseña">
-                  <i class="bi bi-key me-1"></i>
+
+                <button class="btn btn-link p-0 text-decoration-none text-primary preguntas-personalizadas" data-id_empresa="${data}" data-toggle="tooltip" data-placement="top" title="Preguntas personalizadas">
+                  <i class="bi bi-ui-checks me-1"></i>
+                </button>
+
+                <button class="btn btn-link p-0 text-decoration-none text-primary" data-id_empresa="${data}" data-toggle="tooltip" data-placement="top" title="Subir logo de empresa">
+                  <i class="bi bi-upload me-1"></i>
                 </button>
               `;
             }
@@ -229,13 +240,148 @@ const configuracion = {
     modalId: "#modal_empresa_formulario",
     formularioEmpresaId : "#empresa_formulario"
   },
+  formularioPreguntas : {
+    modalId: "#modal_formulario_preguntas_personalizadas",
+    formularioEmpresaId : "#preguntas_personalizadas_form",
+    
+    elementosHtmlDinamicos : {
+      editorPreguntaContent : function(datos, id_pregunta){
+          return `<div class="border rounded p-3 bg-white shadow-sm mb-4" id="pregunta_${id_pregunta}">
+                
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <h6 class="mb-0 text-primary">
+                    <i class="bi bi-pencil-square me-1"></i>
+                    Editor de Pregunta
+                  </h6>
+                  <button type="reset" class="btn btn-link p-0 text-decoration-none text-danger" data-bs-toggle="tooltip" title="Eliminar" onclick="eliminarElemento('pregunta_${id_pregunta}')">
+                    <i class="bi bi-eraser-fill me-1" ></i> Eliminar
+                  </button>
+                </div>
+
+                <div class="row g-3">
+                  <div class="col-md-12">
+                    <label for="titulo_${id_pregunta}" class="form-label fw-bold">Pregunta</label>
+                    <input type="text" class="form-control" id="titulo_${id_pregunta}" name="titulo_${id_pregunta}" placeholder="Ej. ¿Cuántos años de experiencia tienes?">
+                  </div>
+
+                  <div class="col-md-6">
+                    <label for="tipo_campo_${id_pregunta}" class="form-label fw-bold">Tipo de respuesta</label>
+                    <select class="form-select tipo_campo" id="tipo_campo_${id_pregunta}" name="tipo_campo_${id_pregunta}">
+                      <option value="">Seleccione una opción</option>
+                      <option value="text">Texto corto</option>
+                      <option value="textarea">Texto largo</option>
+                      <option value="number">Número</option>
+                      <option value="date">Fecha</option>
+                      <option value="select">Lista desplegable</option>
+                      <option value="radio">Opción única</option>
+                      <option value="checkbox">Varias opciones</option>
+                    </select>
+                  </div>
+
+                  <div class="col-md-6">
+                    <label for="placeholder_${id_pregunta}" class="form-label fw-bold">Ejemplo de respuesta (Placeholder)</label>
+                    <input type="text" class="form-control" id="placeholder_${id_pregunta}" name="placeholder_${id_pregunta}" placeholder="Ej. 2 años en atención al cliente">
+                  </div>
+
+                  <div class="col-md-4">
+                    <label for="condicion" class="form-label fw-bold">Lógica de filtrado</label>
+                    <select class="form-select" id="condicion" name="condicion">
+                      <option value="">Sin condición</option>
+                      <option value="igual">Igual a</option>
+                      <option value="mayor_que">Mayor que</option>
+                      <option value="contiene">Contiene</option>
+                    </select>
+                  </div>
+
+                  <div class="col-md-4">
+                    <label for="valor_condicion" class="form-label fw-bold">Valor esperado</label>
+                    <input type="text" class="form-control" id="valor_condicion" name="valor_condicion" placeholder="Ej. 2 o Ventas" >
+                  </div>
+
+                  <div class="col-md-4 d-flex align-items-end">
+                    <div class="form-check form-switch mb-2">
+                      <input class="form-check-input" type="checkbox" role="switch" id="requerido" name="requerido">
+                      <label class="form-check-label" for="requerido">Respuesta obligatoria</label>
+                    </div>
+                  </div>
+
+                  <div class="col-md-12">
+                    <div class="border rounded p-3 bg-light">
+                      <div class="d-flex justify-content-between align-items-center mb-2">
+                        <label class="form-label mb-0 fw-bold">Opciones de respuesta</label>
+                        <button type="button" class="btn btn-sm btn-primary">
+                          <i class="bi bi-plus-circle me-1"></i> Agregar opción
+                        </button>
+                      </div>
+
+                      <div id="contenedor_opciones">
+                        <div class="input-group mb-2">
+                          <input type="text" class="form-control" placeholder="Ej. Sí">
+                          <button class="btn btn-outline-danger" type="button"><i class="bi bi-trash"></i></button>
+                        </div>
+                      </div>
+                      <small class="text-muted italic">Solo aplica para listas, opción única o casillas.</small>
+                    </div>
+                  </div>
+                </div>
+              </div>`
+      },
+      opcionesRespuestaContent : function(datos){
+        return `<div class="col-md-12">
+                    <div class="border rounded p-3 bg-light">
+                      <div class="d-flex justify-content-between align-items-center mb-2">
+                        <label class="form-label mb-0 fw-bold">Opciones de respuesta</label>
+                        <button type="button" class="btn btn-sm btn-primary">
+                          <i class="bi bi-plus-circle me-1"></i> Agregar opción
+                        </button>
+                      </div>
+                      <div id="contenedor_opciones">
+                      </div>
+                      <small class="text-muted italic">Solo aplica para listas, opción única o casillas.</small>
+                    </div>
+                  </div>`;
+      },
+      campoOpcionesRespuesta : function(datos){
+        const valor_opcion = "Valor predeterminado"
+        return `<div class="input-group mb-2">
+                  <input type="text" class="form-control" placeholder="Ej. Sí" value="${valor_opcion}">
+                  <button class="btn btn-outline-danger" type="button"><i class="bi bi-trash"></i></button>
+                </div>`;
+      },
+      preguntasConfiguradasContent : function(datos, id_pregunta){
+        const tipo_campo = "Texto";
+        const titulo_campo = "¿Cuántos años de experiencia tienes?";
+        const requerido = "Si";
+        const condicional = "Mayor a 2";
+        return `<div class="vstack gap-2 mt-2" id="${id_pregunta}">
+                  <div class="card shadow-sm">
+                    <div class="card-body py-2">
+                      <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                          <span class="badge bg-info text-dark me-2">${tipo_campo}</span>
+                          <strong>${titulo_campo}</strong>
+                          <div class="small text-muted">Requerido: ${requerido} | Condición: ${condicional}</div>
+                        </div>
+                        <div class="btn-group">
+                          <button type="button" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></button>
+                          <button type="button" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>`;
+      },
+      contadorPreguntas : 0,
+      contadorOpciones : 0
+    }
+  },
   peticionesHttp:{
     getEmpresas: async function () {
       try {
         configuracion.spinnerUi.mostrarOverlay();
         const data = await $.ajax({
           method: "GET",
-          url: "{{ url_for('empresa.obenerempresas') }}"
+          url: "{{ url_for('empresas.obtenerempresas') }}"
         });
 
         return data;
@@ -255,7 +401,7 @@ const configuracion = {
 
         const data = await $.ajax({
           method: "GET",
-          url: "{{ url_for('empresa.obtenerempresa') }}",
+          url: "{{ url_for('empresas.obtenerempresa') }}",
           data: {id_empresa : id_empresa}
         });
         return data;
@@ -273,7 +419,7 @@ const configuracion = {
       try {
         const data = await $.ajax({
           method: "POST",
-          url: "{{ url_for('empresa.guardardatos') }}",
+          url: "{{ url_for('empresas.guardardatos') }}",
           contentType: "application/json",
           dataType: "json",
           data: JSON.stringify(payload)
@@ -292,7 +438,7 @@ const configuracion = {
       try {
         const data = await $.ajax({
           method: "POST",
-          url: "{{ url_for('empresa.cambiarestatus') }}",
+          url: "{{ url_for('empresas.cambiarestatus') }}",
           contentType: "application/json",
           dataType: "json",
           data: JSON.stringify(payload)
@@ -333,15 +479,17 @@ const configuracion = {
   
 };
 
+function eliminarElemento(id_elemento){
+  $("#" + id_elemento).remove();
+}
 
 
 $(document).ready(function () {
   configuracion.dataTable.inicializacionTabla();
-  $("#nuevo_usuario").on('click',function(){
-    console.log('agregar nuevo usuario');
+  $("#nueva_empresa").on('click',function(){
+    console.log('agregar nuevo empresa');
     $(configuracion.formularioEmpresa.formularioEmpresaId)[0].reset();
     $(configuracion.formularioEmpresa.formularioEmpresaId + " #id_empresa").val(0);
-    $(configuracion.formularioEmpresa.formularioEmpresaId + " #input_clave").removeClass('d-none');
     $(configuracion.formularioEmpresa.modalId).modal('show');
   });
 
@@ -349,37 +497,43 @@ $(document).ready(function () {
     let id_empresa = $(this).data('id_empresa');
     console.log('agregar actualizar empresa: '+ id_empresa);
     $(configuracion.formularioEmpresa.formularioEmpresaId + " #input_clave").addClass('d-none');
-    configuracion.peticionesHttp.getUsuario(id_empresa).then(function(data){
+    configuracion.peticionesHttp.getEmpresa(id_empresa).then(function(data){
       const datos = data.data;
       $(configuracion.formularioEmpresa.formularioEmpresaId + " #id_empresa").val(datos.id_empresa);
-      $(configuracion.formularioEmpresa.formularioEmpresaId + " #nombres").val(datos.nombres);
-      $(configuracion.formularioEmpresa.formularioEmpresaId + " #apellidos").val(datos.apellidos);
-      $(configuracion.formularioEmpresa.formularioEmpresaId + " #telefono").val(datos.telefono);
-      $(configuracion.formularioEmpresa.formularioEmpresaId + " #correo_electronico").val(datos.correo_electronico);
-      $(configuracion.formularioEmpresa.formularioEmpresaId + " #empresa").val(datos.id_empresa);
-      $(configuracion.formularioEmpresa.formularioEmpresaId + " #tipo_usuario").val(datos.id_tipo_usuario);
+      $(configuracion.formularioEmpresa.formularioEmpresaId + " #nombre_empresa").val(datos.nombre_empresa);
       console.log(data);
       $(configuracion.formularioEmpresa.modalId).modal('show');
     });
-    
+  });
+  $(document).on('click',configuracion.dataTable.idTabla + ' .preguntas-personalizadas', function(){
+    console.log('preguntas personalizadas');
+    $(configuracion.formularioPreguntas.modalId).modal('show');
+    /*
+    let id_empresa = $(this).data('id_empresa');
+    console.log('agregar actualizar empresa: '+ id_empresa);
+    $(configuracion.formularioEmpresa.formularioEmpresaId + " #input_clave").addClass('d-none');
+    configuracion.peticionesHttp.getEmpresa(id_empresa).then(function(data){
+      const datos = data.data;
+      $(configuracion.formularioEmpresa.formularioEmpresaId + " #id_empresa").val(datos.id_empresa);
+      $(configuracion.formularioEmpresa.formularioEmpresaId + " #nombre_empresa").val(datos.nombre_empresa);
+      console.log(data);
+      
+    });*/
+  });
 
-    
+  $("#agregar_pregunta_personalizada").on('click', function(){
+    configuracion.formularioPreguntas.elementosHtmlDinamicos.contadorPreguntas ++;
+    $("#preguntas_personalizadas_form").append(configuracion.formularioPreguntas.elementosHtmlDinamicos.editorPreguntaContent('', configuracion.formularioPreguntas.elementosHtmlDinamicos.contadorPreguntas));
   });
 
   $(configuracion.formularioEmpresa.formularioEmpresaId).submit(function(e){
     e.preventDefault();
-    console.log("onclick envio_datos_usuario");
+    console.log("onclick envio_datos_empresa");
     const payload = {
       id_empresa: $(configuracion.formularioEmpresa.formularioEmpresaId + " #id_empresa").val(),
-      nombres: $(configuracion.formularioEmpresa.formularioEmpresaId + " #nombres").val(),
-      apellidos: $(configuracion.formularioEmpresa.formularioEmpresaId + " #apellidos").val(),
-      telefono: $(configuracion.formularioEmpresa.formularioEmpresaId + " #telefono").val(),
-      correo_electronico: $(configuracion.formularioEmpresa.formularioEmpresaId + " #correo_electronico").val(),
-      clave: $(configuracion.formularioEmpresa.formularioEmpresaId + " #clave").val(),
-      id_empresa: $(configuracion.formularioEmpresa.formularioEmpresaId + " #empresa").val(),
-      id_tipo_usuario: $(configuracion.formularioEmpresa.formularioEmpresaId + " #tipo_usuario").val()
+      nombre_empresa: $(configuracion.formularioEmpresa.formularioEmpresaId + " #nombre_empresa").val()
     };
-    configuracion.peticionesHttp.postGuardarUsuario(payload).then(function(data){
+    configuracion.peticionesHttp.postGuardarEmpresa(payload).then(function(data){
       if(data.estatus){
         $(configuracion.formularioEmpresa.formularioEmpresaId)[0].reset();
         $(configuracion.formularioEmpresa.modalId).modal('hide');

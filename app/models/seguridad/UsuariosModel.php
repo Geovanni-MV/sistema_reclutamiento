@@ -39,6 +39,7 @@ class UsuariosModel extends Model {
                 'tu.nombre_tipo_usuario',
                 'e.nombre_empresa'
             )
+            ->orderBy('id_empresa', 'ASC')
             ->get();
     }
     public static function usuarioPorCorreo($correo_electronico)

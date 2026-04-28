@@ -78,6 +78,40 @@ CREATE TABLE reclutamiento.empresas(
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
 	activo SMALLINT NOT NULL DEFAULT 1
 );
+--Preguntas personalizadas para empresas
+CREATE TABLE reclutamiento.preguntas_personalizadas_empresas(
+	id_pregunta_personalizada BIGSERIAL PRIMARY KEY,
+	id_empresa BIGINT NOT NULL,
+	orden INT NOT NULL DEFAULT 1,
+	titulo_pregunta VARCHAR(150) NOT NULL,
+	descripcion TEXT DEFAULT NULL,
+	id_tipo_respuesta INT DEFAULT NULL,
+	placeholder VARCHAR(150) DEFAULT NULL,
+	condicional VARCHAR(150) DEFAULT NULL,
+	valor_esperado_condicional VARCHAR(150) DEFAULT NULL,
+	respuesta_requerida BOOL DEFAULT NULL,
+	opciones_respuesta JSONB DEFAULT NULL,
+	fecha_registro TIMESTAMP DEFAULT NOW(),
+	fecha_actualizacion TIMESTAMP DEFAULT NULL,
+	activo SMALLINT NOT NULL DEFAULT 1
+);
+--Preguntas personalizadas para vacantes
+CREATE TABLE reclutamiento.preguntas_personalizadas_vacantes(
+	id_pregunta_personalizada BIGSERIAL PRIMARY KEY,
+	id_vacante BIGINT NOT NULL,
+	orden INT NOT NULL DEFAULT 1,
+	titulo_pregunta VARCHAR(150) NOT NULL,
+	descripcion TEXT DEFAULT NULL,
+	id_tipo_respuesta INT DEFAULT NULL,
+	placeholder VARCHAR(150) DEFAULT NULL,
+	condicional VARCHAR(150) DEFAULT NULL,
+	valor_esperado_condicional VARCHAR(150) DEFAULT NULL,
+	respuesta_requerida BOOL DEFAULT NULL,
+	opciones_respuesta JSONB DEFAULT NULL,
+	fecha_registro TIMESTAMP DEFAULT NOW(),
+	fecha_actualizacion TIMESTAMP DEFAULT NULL,
+	activo SMALLINT NOT NULL DEFAULT 1
+);
 ---------------------------------------------
 -----TABLAS DEL ESQUEMA DE CATALOGOS---------
 ---------------------------------------------

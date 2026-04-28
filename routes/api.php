@@ -44,13 +44,13 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
     $apiGroup->group('/empresas', function(RouteCollectorProxy $entityGroup){
         $entityGroup->get('/obtenerempresas', EmpresaController::class . ':obtenerEmpresas')->setName('empresas.obtenerempresas');
 
-        $entityGroup->get('/obtenerempresa', EmpresaController::class . ':obtenerEmpresa')->setName('empresa.obtenerempresa');
+        $entityGroup->get('/obtenerempresa', EmpresaController::class . ':obtenerEmpresa')->setName('empresas.obtenerempresa');
 
-        $entityGroup->post('/guardardatos', EmpresaController::class . ':guardarDatos')->setName('empresa.guardardatos');
+        $entityGroup->post('/guardardatos', EmpresaController::class . ':guardarDatos')->setName('empresas.guardardatos');
 
-        $entityGroup->post('/cambiarestatus', EmpresaController::class . ':cambiarEstatus')->setName('empresa.cambiarestatus');
+        $entityGroup->post('/cambiarestatus', EmpresaController::class . ':cambiarEstatus')->setName('empresas.cambiarestatus');
 
-        $entityGroup->post('/subirlogo', EmpresaController::class . ':subirLogo')->setName('empresa.subirlogo');
+        $entityGroup->post('/subirlogo', EmpresaController::class . ':subirLogo')->setName('empresas.subirlogo');
     });
     /**
      * Peticiones para entidad de Tipos Usuarios
