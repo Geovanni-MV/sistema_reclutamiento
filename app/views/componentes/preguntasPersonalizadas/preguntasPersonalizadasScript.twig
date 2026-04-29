@@ -1,0 +1,221 @@
+<script>
+const PREGUNTASPERSONALIZADAS = {
+    modalId: "#modal_formulario_preguntas_personalizadas",
+    formularioPreguntasId : "#preguntas_personalizadas_form",
+    ELEMENTOSDINAMICOS :{
+        editorPreguntaContent : function(datos, id_pregunta){
+          return `<div class="border rounded p-3 bg-white shadow-sm mb-4" id="pregunta_${id_pregunta}">
+                
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <h6 class="mb-0 text-primary">
+                    <i class="bi bi-pencil-square me-1"></i>
+                    Editor de Pregunta
+                  </h6>
+                  <button type="reset" class="btn btn-link p-0 text-decoration-none text-danger" data-bs-toggle="tooltip" title="Eliminar" onclick="eliminarElemento('pregunta_${id_pregunta}')">
+                    <i class="bi bi-eraser-fill me-1" ></i> Eliminar
+                  </button>
+                </div>
+
+                <div class="row g-3">
+                  <div class="col-md-12">
+                    <label for="titulo_${id_pregunta}" class="form-label fw-bold">Pregunta</label>
+                    <input type="text" class="form-control" id="titulo_${id_pregunta}" name="titulo_${id_pregunta}" placeholder="Ej. ¿Cuántos años de experiencia tienes?">
+                  </div>
+                  <div class="col-md-12">
+                      <label for="descripcion_${id_pregunta}" class="form-label fw-bold">Descripción</label>
+                      <textarea 
+                          class="form-control" 
+                          id="descripcion_${id_pregunta}" 
+                          name="descripcion_${id_pregunta}" 
+                          rows="3"
+                          placeholder="Ej. Describe con más detalle la pregunta..."
+                      ></textarea>
+                  </div>
+
+                  <div class="col-md-3">
+                    <label for="tipo_campo_${id_pregunta}" class="form-label fw-bold">Tipo de respuesta</label>
+                    <select class="form-select tipo-campo" data-id_pregunta="${id_pregunta}" id="tipo_campo_${id_pregunta}" name="tipo_campo_${id_pregunta}">
+                      <option value="">Seleccione una opción</option>
+                      <option value="text">Texto corto</option>
+                      <option value="textarea">Texto largo</option>
+                      <option value="number">Número</option>
+                      <option value="date">Fecha</option>
+                      <option value="select">Lista desplegable</option>
+                      <option value="radio">Opción única</option>
+                      <option value="checkbox">Varias opciones</option>
+                    </select>
+                  </div>
+                  <div class="col-md-3">
+                    <label for="seccion_${id_pregunta}" class="form-label fw-bold">Sección</label>
+                    <select class="form-select seccion" id="seccion_${id_pregunta}" name="seccion_${id_pregunta}">
+                      <option value="">Seleccione una Sección</option>
+                      <option value="1">1. Datos de Entrevista</option>
+                      <option value="2">2. Experiencia Laboral</option>
+                      <option value="3">3. Datos Personales</option>
+                      <option value="4">4. Documentación y Otros</option>
+                    </select>
+                  </div>
+
+                  <div class="col-md-6">
+                    <label for="placeholder_${id_pregunta}" class="form-label fw-bold">Ejemplo de respuesta (Placeholder)</label>
+                    <input type="text" class="form-control" id="placeholder_${id_pregunta}" name="placeholder_${id_pregunta}" placeholder="Ej. 2 años en atención al cliente">
+                  </div>
+
+                  <div class="col-md-4">
+                    <label for="condicion_${id_pregunta}" class="form-label fw-bold">Lógica de filtrado</label>
+                    <select class="form-select" id="condicion_${id_pregunta}" name="condicion_${id_pregunta}">
+                      <option value="">Sin condición</option>
+                      <option value="igual">Igual a</option>
+                      <option value="mayor_que">Mayor que</option>
+                      <option value="contiene">Contiene</option>
+                    </select>
+                  </div>
+
+                  <div class="col-md-4">
+                    <label for="valor_condicion_${id_pregunta}" class="form-label fw-bold">Valor esperado</label>
+                    <input type="text" class="form-control" id="valor_condicion_${id_pregunta}" name="valor_condicion_${id_pregunta}" placeholder="Ej. 2 o Ventas" >
+                  </div>
+
+                  <div class="col-md-4 d-flex align-items-end">
+                    <div class="form-check form-switch mb-2">
+                      <input class="form-check-input" type="checkbox" role="switch" id="requerido_${id_pregunta}" name="requerido_${id_pregunta}">
+                      <label class="form-check-label" for="requerido_${id_pregunta}">Respuesta obligatoria</label>
+                    </div>
+                  </div>
+
+                  <div class="col-md-12 opciones_respuesta_content d-none">
+                    <div class="border rounded p-3 bg-light">
+                      <div class="d-flex justify-content-between align-items-center mb-2">
+                        <label class="form-label mb-0 fw-bold">Opciones de respuesta</label>
+                        <button type="button" class="btn btn-sm btn-primary agregar_opcion" data-id_pregunta="${id_pregunta}">
+                          <i class="bi bi-plus-circle me-1"></i> Agregar opción
+                        </button>
+                      </div>
+
+                      <div id="contenedor_opciones_${id_pregunta}">
+                        
+                      </div>
+                      <small class="text-muted italic">Solo aplica para listas, opción única o casillas.</small>
+                    </div>
+                  </div>
+                </div>
+              </div>`
+        },
+        campoOpcionesRespuesta : function(id_pregunta, id_opcion){
+            const valor_opcion = "Valor predeterminado";
+            return `<div id="opcion_respuesta_${id_pregunta}_${id_opcion}" class="input-group mb-2">
+                      <input id="input_select_text_${id_pregunta}_${id_opcion}" type="text" class="form-control" placeholder="Ej. Sí">
+                      <button class="btn btn-outline-danger eliminar_opcion_pregunta" type="button"  data-id_opcion_respuesta="${id_pregunta}_${id_opcion}"><i class="bi bi-trash"></i></button>
+                    </div>`;
+        },
+        preguntasConfiguradasContent : function(datos, id_pregunta){
+            const tipo_campo = "Texto";
+            const titulo_campo = "¿Cuántos años de experiencia tienes?";
+            const requerido = "Si";
+            const condicional = "Mayor a 2";
+            return `<div class="vstack gap-2 mt-2" id="${id_pregunta}">
+                    <div class="card shadow-sm">
+                        <div class="card-body py-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                            <span class="badge bg-info text-dark me-2">${tipo_campo}</span>
+                            <strong>${titulo_campo}</strong>
+                            <div class="small text-muted">Requerido: ${requerido} | Condición: ${condicional}</div>
+                            </div>
+                            <div class="btn-group">
+                            <button type="button" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></button>
+                            <button type="button" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+                    </div>`;
+        },
+        contadorPreguntas : 0,
+        contadorOpcionesPorPregunta : [],
+        buscarContadorOpcionPorPregunta : function(id_referencia){
+          const array = PREGUNTASPERSONALIZADAS.ELEMENTOSDINAMICOS.contadorOpcionesPorPregunta
+          return array.find(item => item['contadorPreguntaReferencia'] == id_referencia) || null;
+        },
+        integrarContadorOpcionPorPregunta: function(id_referencia) {
+          const nuevoContador = {
+            contadorPreguntaReferencia: id_referencia,
+            contadorOpcionesPorPregunta: 0
+          };
+
+          PREGUNTASPERSONALIZADAS.ELEMENTOSDINAMICOS.contadorOpcionesPorPregunta.push(nuevoContador);
+
+          return nuevoContador;
+        },
+        actualizarContadorOpcionPorPregunta: function(id_referencia) {
+          const index = PREGUNTASPERSONALIZADAS.ELEMENTOSDINAMICOS.contadorOpcionesPorPregunta
+            .findIndex(item => item.contadorPreguntaReferencia == id_referencia);
+
+          if (index === -1) {
+            const nuevo_indice ={
+              contadorPreguntaReferencia: id_referencia,
+              contadorOpcionesPorPregunta: 1
+            };
+            PREGUNTASPERSONALIZADAS.ELEMENTOSDINAMICOS.contadorOpcionesPorPregunta.push(nuevo_indice);
+            return nuevo_indice;
+          }
+
+          PREGUNTASPERSONALIZADAS.ELEMENTOSDINAMICOS
+            .contadorOpcionesPorPregunta[index]
+            .contadorOpcionesPorPregunta += 1;
+
+          return PREGUNTASPERSONALIZADAS.ELEMENTOSDINAMICOS
+            .contadorOpcionesPorPregunta[index];
+        }
+    },
+    obtenerDatosParaEnvio : async function(){
+      const total_preguntas = PREGUNTASPERSONALIZADAS.ELEMENTOSDINAMICOS.contadorPreguntas;
+      let respuestas = [];
+      for(let i = 0; i <= total_preguntas ; i ++){
+        const content_pregunta = '#pregunta_' + i;
+        if($(content_pregunta).length !== 0){
+          const titulo = $(content_pregunta + ' #titulo_' + i).val() || null;
+          const descripcion_pregunta = $(content_pregunta + ' #descripcion_' + i).val() || null;
+          const tipo_campo = $(content_pregunta + ' #tipo_campo_' + i).val() || null;
+          const seccion = $(content_pregunta + ' #seccion_' + i).val() || null;
+          const placeholder = $(content_pregunta + ' #placeholder_' + i).val() || null;
+          const condicion = $(content_pregunta + ' #condicion_' + i).val() || null;
+          const valor_condicion = $(content_pregunta + ' #valor_condicion_' + i).val() || null;
+          const requerido = $(content_pregunta + ' #requerido_' + i).is(':checked');
+
+          let opciones_pregunta = [];
+          
+          if(tipo_campo == "select" || tipo_campo == "radio" || tipo_campo == "checkbox"){
+            
+            const total_opciones = PREGUNTASPERSONALIZADAS.ELEMENTOSDINAMICOS.buscarContadorOpcionPorPregunta(i);
+            for(let e = 0; e <= total_opciones.contadorOpcionesPorPregunta ; e++ ){
+              const contenedor_opcion = "#contenedor_opciones_"+i
+              
+              if($(contenedor_opcion).children().length !== 0){
+                const opcion = `#input_select_text_${i}_${e}`;
+                if($(opcion).length !== 0){
+                  const opcion_dato = $(contenedor_opcion+" "+opcion).val() || null;
+                  opciones_pregunta.push(opcion_dato);
+                }
+              }
+            }
+          }
+          const respuesta = {
+            titulo : titulo,
+            descripcion_pregunta : descripcion_pregunta,
+            tipo_campo : tipo_campo,
+            seccion : seccion,
+            placeholder : placeholder,
+            condicion :  condicion,
+            valor_condicion : valor_condicion,
+            requerido : requerido,
+            opciones_pregunta : opciones_pregunta
+          };
+          respuestas.push(respuesta);
+        }
+        
+      }
+      console.log(respuestas);
+    }
+}
+</script>
