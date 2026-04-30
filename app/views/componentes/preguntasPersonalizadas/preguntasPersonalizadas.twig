@@ -22,7 +22,7 @@
                   <i class="bi bi-list-ul me-2"></i>Preguntas configuradas
                 </h6>
                 
-                <button type="button" id="agregar_pregunta_personalizada" class="btn btn-primary">
+                <button type="button" id="agregar_pregunta_personalizada" class="btn btn-primary" onclick="CONF_PREG_PERSO.FUNCIONES.agrePregPerso()">
                   <i class="bi bi-plus-lg me-1"></i> Añadir pregunta a la lista
                 </button>
               </div>
@@ -33,7 +33,7 @@
 
           <div class="modal-footer bg-light">
             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-            <button type="submit" form="preguntas_personalizadas_form" class="btn btn-success px-4">
+            <button type="button" class="btn btn-success px-4" onclick="CONF_PREG_PERSO.FUNCIONES.obtenerDatosParaEnvio()">
               <i class="bi bi-check-circle me-1"></i>Guardar cambios y finalizar
             </button>
           </div>

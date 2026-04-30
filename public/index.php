@@ -35,6 +35,7 @@ $capsule = new Capsule;
 $capsule->addConnection([
     'driver'    => $dbConfig['driver'],
     'host'      => $dbConfig['host'],
+    'port'      => $dbConfig['port'],
     'database'  => $dbConfig['database'],
     'username'  => $dbConfig['username'],
     'password'  => $dbConfig['password'],

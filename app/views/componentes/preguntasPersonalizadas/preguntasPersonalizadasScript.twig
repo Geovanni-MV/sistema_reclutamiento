@@ -1,9 +1,10 @@
 <script>
-const PREGUNTASPERSONALIZADAS = {
+const CONF_PREG_PERSO = {
     modalId: "#modal_formulario_preguntas_personalizadas",
     formularioPreguntasId : "#preguntas_personalizadas_form",
-    ELEMENTOSDINAMICOS :{
-        editorPreguntaContent : function(datos, id_pregunta){
+    idEmpresaPregPerso : null,
+    ELEMEN_DINA :{
+        editPregCont : function(datos, id_pregunta){
           return `<div class="border rounded p-3 bg-white shadow-sm mb-4" id="pregunta_${id_pregunta}">
                 
                 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -34,7 +35,7 @@ const PREGUNTASPERSONALIZADAS = {
 
                   <div class="col-md-3">
                     <label for="tipo_campo_${id_pregunta}" class="form-label fw-bold">Tipo de respuesta</label>
-                    <select class="form-select tipo-campo" data-id_pregunta="${id_pregunta}" id="tipo_campo_${id_pregunta}" name="tipo_campo_${id_pregunta}">
+                    <select class="form-select tipo-campo" data-id_pregunta="${id_pregunta}" id="tipo_campo_${id_pregunta}" name="tipo_campo_${id_pregunta}" onchange="CONF_PREG_PERSO.FUNCIONES.tipoCampoCambio(${id_pregunta}, this.value)">
                       <option value="">Seleccione una opción</option>
                       <option value="text">Texto corto</option>
                       <option value="textarea">Texto largo</option>
@@ -87,7 +88,7 @@ const PREGUNTASPERSONALIZADAS = {
                     <div class="border rounded p-3 bg-light">
                       <div class="d-flex justify-content-between align-items-center mb-2">
                         <label class="form-label mb-0 fw-bold">Opciones de respuesta</label>
-                        <button type="button" class="btn btn-sm btn-primary agregar_opcion" data-id_pregunta="${id_pregunta}">
+                        <button type="button" class="btn btn-sm btn-primary agregar_opcion" data-id_pregunta="${id_pregunta}" onclick="CONF_PREG_PERSO.FUNCIONES.agregarOpcion(${id_pregunta})">
                           <i class="bi bi-plus-circle me-1"></i> Agregar opción
                         </button>
                       </div>
@@ -101,14 +102,14 @@ const PREGUNTASPERSONALIZADAS = {
                 </div>
               </div>`
         },
-        campoOpcionesRespuesta : function(id_pregunta, id_opcion){
+        campOpcRes : function(id_pregunta, id_opcion){
             const valor_opcion = "Valor predeterminado";
             return `<div id="opcion_respuesta_${id_pregunta}_${id_opcion}" class="input-group mb-2">
                       <input id="input_select_text_${id_pregunta}_${id_opcion}" type="text" class="form-control" placeholder="Ej. Sí">
-                      <button class="btn btn-outline-danger eliminar_opcion_pregunta" type="button"  data-id_opcion_respuesta="${id_pregunta}_${id_opcion}"><i class="bi bi-trash"></i></button>
+                      <button class="btn btn-outline-danger eliminar_opcion_pregunta" type="button" onclick="CONF_PREG_PERSO.FUNCIONES.eliminarOpcionPreg(${id_pregunta}, ${id_opcion})" data-id_opcion_respuesta="${id_pregunta}_${id_opcion}"><i class="bi bi-trash"></i></button>
                     </div>`;
         },
-        preguntasConfiguradasContent : function(datos, id_pregunta){
+        pregConfContent : function(datos, id_pregunta){
             const tipo_campo = "Texto";
             const titulo_campo = "¿Cuántos años de experiencia tienes?";
             const requerido = "Si";
@@ -132,90 +133,116 @@ const PREGUNTASPERSONALIZADAS = {
                     </div>`;
         },
         contadorPreguntas : 0,
-        contadorOpcionesPorPregunta : [],
-        buscarContadorOpcionPorPregunta : function(id_referencia){
-          const array = PREGUNTASPERSONALIZADAS.ELEMENTOSDINAMICOS.contadorOpcionesPorPregunta
+        contOpcXPreg : [],
+        buscarContOpcXPreg : function(id_referencia){
+          const array = CONF_PREG_PERSO.ELEMEN_DINA.contOpcXPreg
           return array.find(item => item['contadorPreguntaReferencia'] == id_referencia) || null;
         },
-        integrarContadorOpcionPorPregunta: function(id_referencia) {
-          const nuevoContador = {
-            contadorPreguntaReferencia: id_referencia,
-            contadorOpcionesPorPregunta: 0
-          };
-
-          PREGUNTASPERSONALIZADAS.ELEMENTOSDINAMICOS.contadorOpcionesPorPregunta.push(nuevoContador);
-
-          return nuevoContador;
-        },
-        actualizarContadorOpcionPorPregunta: function(id_referencia) {
-          const index = PREGUNTASPERSONALIZADAS.ELEMENTOSDINAMICOS.contadorOpcionesPorPregunta
+        actContOpcXPreg: function(id_referencia) {
+          const index = CONF_PREG_PERSO.ELEMEN_DINA.contOpcXPreg
             .findIndex(item => item.contadorPreguntaReferencia == id_referencia);
 
           if (index === -1) {
             const nuevo_indice ={
               contadorPreguntaReferencia: id_referencia,
-              contadorOpcionesPorPregunta: 1
+              contOpcXPreg: 1
             };
-            PREGUNTASPERSONALIZADAS.ELEMENTOSDINAMICOS.contadorOpcionesPorPregunta.push(nuevo_indice);
+            CONF_PREG_PERSO.ELEMEN_DINA.contOpcXPreg.push(nuevo_indice);
             return nuevo_indice;
           }
 
-          PREGUNTASPERSONALIZADAS.ELEMENTOSDINAMICOS
-            .contadorOpcionesPorPregunta[index]
-            .contadorOpcionesPorPregunta += 1;
+          CONF_PREG_PERSO.ELEMEN_DINA
+            .contOpcXPreg[index]
+            .contOpcXPreg += 1;
 
-          return PREGUNTASPERSONALIZADAS.ELEMENTOSDINAMICOS
-            .contadorOpcionesPorPregunta[index];
+          return CONF_PREG_PERSO.ELEMEN_DINA
+            .contOpcXPreg[index];
         }
     },
-    obtenerDatosParaEnvio : async function(){
-      const total_preguntas = PREGUNTASPERSONALIZADAS.ELEMENTOSDINAMICOS.contadorPreguntas;
-      let respuestas = [];
-      for(let i = 0; i <= total_preguntas ; i ++){
-        const content_pregunta = '#pregunta_' + i;
-        if($(content_pregunta).length !== 0){
-          const titulo = $(content_pregunta + ' #titulo_' + i).val() || null;
-          const descripcion_pregunta = $(content_pregunta + ' #descripcion_' + i).val() || null;
-          const tipo_campo = $(content_pregunta + ' #tipo_campo_' + i).val() || null;
-          const seccion = $(content_pregunta + ' #seccion_' + i).val() || null;
-          const placeholder = $(content_pregunta + ' #placeholder_' + i).val() || null;
-          const condicion = $(content_pregunta + ' #condicion_' + i).val() || null;
-          const valor_condicion = $(content_pregunta + ' #valor_condicion_' + i).val() || null;
-          const requerido = $(content_pregunta + ' #requerido_' + i).is(':checked');
+    
+    FUNCIONES : {
+      mostrarModal : function(id_empresa){
+        CONF_PREG_PERSO.idEmpresaPregPerso = id_empresa;
+        $(CONF_PREG_PERSO.modalId).modal('show');
+      },
+      agrePregPerso : function(){
+        CONF_PREG_PERSO.ELEMEN_DINA.contadorPreguntas ++;
+        $("#preguntas_personalizadas_form").append(CONF_PREG_PERSO.ELEMEN_DINA.editPregCont('', CONF_PREG_PERSO.ELEMEN_DINA.contadorPreguntas));
+      },
+      tipoCampoCambio : function(id_pregunta, valor){
+        console.log(valor);
+        console.log(id_pregunta);
+        if(valor == "select" || valor == "radio" || valor == "checkbox"){
+          $('#pregunta_'+id_pregunta+' .opciones_respuesta_content').removeClass('d-none');
+        }else{
+          $('#pregunta_'+id_pregunta+' .opciones_respuesta_content').addClass('d-none');
+          $('#pregunta_'+id_pregunta+' #contenedor_opciones').empty();
+        }
+      },
+      agregarOpcion :function(id_pregunta){
+        let contador_opcion = CONF_PREG_PERSO.ELEMEN_DINA.actContOpcXPreg(id_pregunta);
 
-          let opciones_pregunta = [];
-          
-          if(tipo_campo == "select" || tipo_campo == "radio" || tipo_campo == "checkbox"){
+        const id_opcion = contador_opcion.contOpcXPreg;
+        $("#contenedor_opciones_" + id_pregunta).append(CONF_PREG_PERSO.ELEMEN_DINA.campOpcRes(id_pregunta, id_opcion));
+      },
+      eliminarOpcionPreg : function(id_pregunta, id_opcion){
+        const id_opcion_respuesta = `opcion_respuesta_${id_pregunta}_${id_opcion}`;
+        $('#'+id_opcion_respuesta).remove();
+      },
+      obtenerDatosParaEnvio : async function(){
+        const total_preguntas = CONF_PREG_PERSO.ELEMEN_DINA.contadorPreguntas;
+        const id_empresa = CONF_PREG_PERSO.idEmpresaPregPerso
+        let preguntas = {
+          id_empresa : id_empresa,
+          preguntas : []
+        };
+        for(let i = 0; i <= total_preguntas ; i ++){
+          const content_pregunta = '#pregunta_' + i;
+          if($(content_pregunta).length !== 0){
+            const titulo = $(content_pregunta + ' #titulo_' + i).val() || null;
+            const descripcion_pregunta = $(content_pregunta + ' #descripcion_' + i).val() || null;
+            const tipo_campo = $(content_pregunta + ' #tipo_campo_' + i).val() || null;
+            const seccion = $(content_pregunta + ' #seccion_' + i).val() || null;
+            const placeholder = $(content_pregunta + ' #placeholder_' + i).val() || null;
+            const condicion = $(content_pregunta + ' #condicion_' + i).val() || null;
+            const valor_condicion = $(content_pregunta + ' #valor_condicion_' + i).val() || null;
+            const requerido = $(content_pregunta + ' #requerido_' + i).is(':checked');
+
+            let opciones_pregunta = [];
             
-            const total_opciones = PREGUNTASPERSONALIZADAS.ELEMENTOSDINAMICOS.buscarContadorOpcionPorPregunta(i);
-            for(let e = 0; e <= total_opciones.contadorOpcionesPorPregunta ; e++ ){
-              const contenedor_opcion = "#contenedor_opciones_"+i
+            if(tipo_campo == "select" || tipo_campo == "radio" || tipo_campo == "checkbox"){
               
-              if($(contenedor_opcion).children().length !== 0){
-                const opcion = `#input_select_text_${i}_${e}`;
-                if($(opcion).length !== 0){
-                  const opcion_dato = $(contenedor_opcion+" "+opcion).val() || null;
-                  opciones_pregunta.push(opcion_dato);
+              const total_opciones = CONF_PREG_PERSO.ELEMEN_DINA.buscarContOpcXPreg(i);
+              for(let e = 0; e <= total_opciones.contOpcXPreg ; e++ ){
+                const contenedor_opcion = "#contenedor_opciones_"+i
+                
+                if($(contenedor_opcion).children().length !== 0){
+                  const opcion = `#input_select_text_${i}_${e}`;
+                  if($(opcion).length !== 0){
+                    const opcion_dato = $(contenedor_opcion+" "+opcion).val() || null;
+                    opciones_pregunta.push(opcion_dato);
+                  }
                 }
               }
             }
+            const pregunta = {
+              titulo : titulo,
+              descripcion_pregunta : descripcion_pregunta,
+              tipo_campo : tipo_campo,
+              seccion : seccion,
+              placeholder : placeholder,
+              condicion :  condicion,
+              valor_condicion : valor_condicion,
+              requerido : requerido,
+              opciones_pregunta : opciones_pregunta
+            };
+            preguntas.preguntas.push(pregunta);
           }
-          const respuesta = {
-            titulo : titulo,
-            descripcion_pregunta : descripcion_pregunta,
-            tipo_campo : tipo_campo,
-            seccion : seccion,
-            placeholder : placeholder,
-            condicion :  condicion,
-            valor_condicion : valor_condicion,
-            requerido : requerido,
-            opciones_pregunta : opciones_pregunta
-          };
-          respuestas.push(respuesta);
+          
         }
-        
+        console.log(preguntas);
       }
-      console.log(respuestas);
+
     }
 }
 </script>

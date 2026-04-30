@@ -370,9 +370,10 @@ $(document).ready(function () {
   /**
   FUNCIONES DE CONFIGURACION DE PREGUNTAS
   */
-  $(document).on('click',configuracion.dataTable.idTabla + ' .preguntas-personalizadas', function(){
+  $(document).on('click', configuracion.dataTable.idTabla + ' .preguntas-personalizadas', function(){
     console.log('preguntas personalizadas');
-    $(PREGUNTASPERSONALIZADAS.modalId).modal('show');
+    let id_empresa = $(this).data('id_empresa');
+    CONF_PREG_PERSO.FUNCIONES.mostrarModal(id_empresa);
     /*
     let id_empresa = $(this).data('id_empresa');
     console.log('agregar actualizar empresa: '+ id_empresa);
@@ -385,47 +386,6 @@ $(document).ready(function () {
       
     });*/
   });
-
-  $("#agregar_pregunta_personalizada").on('click', function(){
-    PREGUNTASPERSONALIZADAS.ELEMENTOSDINAMICOS.contadorPreguntas ++;
-    $("#preguntas_personalizadas_form").append(PREGUNTASPERSONALIZADAS.ELEMENTOSDINAMICOS.editorPreguntaContent('', PREGUNTASPERSONALIZADAS.ELEMENTOSDINAMICOS.contadorPreguntas));
-  });
-
-  $(document).on('change', '.tipo-campo', function () {
-    const id_pregunta = $(this).data('id_pregunta');
-    const valor = $(this).val();
-    console.log(valor);
-    console.log(id_pregunta);
-    if(valor == "select" || valor == "radio" || valor == "checkbox"){
-      $('#pregunta_'+id_pregunta+' .opciones_respuesta_content').removeClass('d-none');
-    }else{
-      $('#pregunta_'+id_pregunta+' .opciones_respuesta_content').addClass('d-none');
-      $('#pregunta_'+id_pregunta+' #contenedor_opciones').empty();
-    }
-  });
-
-  $(document).on('click', '.agregar_opcion', function(e) {
-    e.preventDefault();
-
-    const id_pregunta = $(this).data('id_pregunta');
-
-    let contador_opcion = PREGUNTASPERSONALIZADAS.ELEMENTOSDINAMICOS.actualizarContadorOpcionPorPregunta(id_pregunta);
-
-    const id_opcion = contador_opcion.contadorOpcionesPorPregunta;
-    $("#contenedor_opciones_" + id_pregunta).append(PREGUNTASPERSONALIZADAS.ELEMENTOSDINAMICOS.campoOpcionesRespuesta(id_pregunta, id_opcion));
-  });
-
-  $(document).on('click', '.eliminar_opcion_pregunta', function(){
-    const id_opcion_respuesta = 'opcion_respuesta_'+$(this).data('id_opcion_respuesta');
-    console.log(id_opcion_respuesta);
-    $('#'+id_opcion_respuesta).remove();
-  });
-
-  $(PREGUNTASPERSONALIZADAS.formularioPreguntasId).submit(function(e){
-    e.preventDefault();
-    PREGUNTASPERSONALIZADAS.obtenerDatosParaEnvio();
-  });
-
   $(function () {
     $('[data-toggle="tooltip"]').tooltip()
   });
