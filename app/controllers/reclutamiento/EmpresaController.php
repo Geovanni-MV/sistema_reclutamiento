@@ -7,6 +7,7 @@ use App\Controllers\BaseController;
 use Slim\Views\Twig;
 use App\Utils\Helpers;
 use App\Models\Reclutamiento\EmpresasModel;
+use App\Models\Reclutamiento\PreguntasPersonalizadasEmpresaModel as PregPersoEmpModel;
 
 class EmpresaController extends BaseController{
 
@@ -300,8 +301,124 @@ class EmpresaController extends BaseController{
         return $this->jsonResponse($response, $res);
     }
     */
-    
-    
+    public function obtenerPregPerso(Request $request, Response $response, $args) {
+        try{
+            $res = [
+                'estatus' => true,
+                'mensaje' => 'Pendiente',
+                'mensajes_error' => [],
+                'data' => []
+            ];
+            
+            $datos = $request->getQueryParams();
+            if(!isset($datos['id_empresa'])){
+                array_push($res['mensajes_error'], 'Falta el id de la empresa.');
+            }else{
+                if(!is_numeric($datos['id_empresa'])){
+                    array_push($res['mensajes_error'], 'El id de la empresa no es de tipo numérico.');
+                }
+            }
+            if(count($res['mensajes_error']) > 0){
+                $res['estatus'] = false;
+                $res['mensaje'] = 'Error en la peticion';
+            }else{
+                $empresa = PregPersoEmpModel::consultarPregPersoXEmpresa($datos['id_empresa']);
+                $res['data'] = $empresa ?? [];
+                if($res['data']){
+                    $res['mensaje'] = 'Datos encontrados.';
+                }else{
+                    $res['mensaje'] = 'Sin datos encontrados.';
+                }
+            }
+            
+            
+        }catch(\Exception $e){
+            $mensaje = 'Error en línea: ' . $e->getLine(). ' '. $e->getMessage();
+            $res['estatus'] = 0;
+            $res['mensaje'] = $mensaje;
+            $res['data'] = [];
+
+            return $this->jsonResponse($response, $res, 500);
+        }
+        return $this->jsonResponse($response, $res);
+    }
+
+    public function registrarPreguntas(Request $request, Response $response, $args) {
+        try{
+            $res = [
+                'estatus' => 1,
+                'mensaje' => 'Pendiente',
+                'mensajes_error' => [],
+                'data' => []
+            ];
+            $datos = json_decode($request->getBody()->getContents(), true);
+
+            $id_empresa = (isset($datos['id_empresa'])) ? $datos['id_empresa'] : 0;
+
+            $preguntas = (isset($datos['preguntas'])) ? $datos['preguntas'] : [];
+
+            if(empty($preguntas)){
+                array_push($res['mensajes_error'], 'Las preguntas no se obtuvieron.');
+            }
+            if($id_empresa == 0){
+                array_push($res['mensajes_error'], 'Falta el id de la empresa.');
+            }else{
+                if(!is_numeric($id_empresa)){
+                    array_push($res['mensajes_error'], 'El id de la empresa debe ser numérico.');
+                }
+            }
+            if(count($res['mensajes_error']) > 0){
+                $res['estatus'] = false;
+                $res['mensaje'] = 'Faltan datos.';
+            }
+
+            if($res['estatus'] == 1){
+                $errores = [];
+                foreach($respuestas as $pregunta => $index){
+                    $orden = (isset($respuesta['orden'])) ? $respuesta['orden'] : 0;
+
+                    $titulo_pregunta = (isset($respuesta['titulo_pregunta'])) ? $respuesta['titulo_pregunta'] : "";
+                    $descripcion = (isset($respuesta['descripcion'])) ? $respuesta['descripcion'] : "";
+                    $id_tpo_respuesta = (isset($respuesta['id_tpo_respuesta'])) ? $respuesta['id_tpo_respuesta'] : 0;
+                    $placeholder = (isset($respuesta['placeholder'])) ? $respuesta['placeholder'] : "";
+                    $condicional = (isset($respuesta['condicional'])) ? $respuesta['condicional'] : "";
+                    $valor_esperado_condicional = (isset($respuesta['valor_esperado_condicional'])) ? $respuesta['valor_esperado_condicional'] : "";
+                    $respuesta_requerida = (isset($respuesta['respuesta_requerida'])) ? $respuesta['respuesta_requerida'] : null;
+
+                    if($titulo_pregunta == "" ){
+                        array_push($res['mensajes_error'], 'El titulo de la pregunta es requerida.');
+                    }
+                    if($id_tpo_respuesta == 0 ){
+                        array_push($res['mensajes_error'], 'El titulo de la pregunta es requerida.');
+                    }
+                    if($titulo_pregunta == "" ){
+                        array_push($res['mensajes_error'], 'El titulo de la pregunta es requerida.');
+                    }
+                    if($titulo_pregunta == "" ){
+                        array_push($res['mensajes_error'], 'El titulo de la pregunta es requerida.');
+                    }
+                    if($titulo_pregunta == "" ){
+                        array_push($res['mensajes_error'], 'El titulo de la pregunta es requerida.');
+                    }
+
+
+
+                }
+                $orden = (isset($datos['orden'])) ? $datos['preguntas'] : 0;
+                $orden = (isset($datos['orden'])) ? $datos['preguntas'] : 0;
+            }
+
+
+        }catch(Exception $e){
+            $message = 'Error en línea: ' . $e->getLine(). ' '. $e->getMessage();
+            $res['estatus'] = false;
+            $res['mensaje'] = 'Error';
+            array_push($res['mensajes_error'], $message);
+            $res['data'] = [];
+            return $this->jsonResponse($response, $res, 500);
+        }
+        return $this->jsonResponse($response, $res);
+    }
 
 
     

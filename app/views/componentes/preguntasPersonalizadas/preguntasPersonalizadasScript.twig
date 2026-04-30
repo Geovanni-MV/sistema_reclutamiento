@@ -3,6 +3,7 @@ const CONF_PREG_PERSO = {
     modalId: "#modal_formulario_preguntas_personalizadas",
     formularioPreguntasId : "#preguntas_personalizadas_form",
     idEmpresaPregPerso : null,
+    preguntasCache : null,
     ELEMEN_DINA :{
         editPregCont : function(datos, id_pregunta){
           return `<div class="border rounded p-3 bg-white shadow-sm mb-4" id="pregunta_${id_pregunta}">
@@ -12,7 +13,7 @@ const CONF_PREG_PERSO = {
                     <i class="bi bi-pencil-square me-1"></i>
                     Editor de Pregunta
                   </h6>
-                  <button type="reset" class="btn btn-link p-0 text-decoration-none text-danger" data-bs-toggle="tooltip" title="Eliminar" onclick="eliminarElemento('pregunta_${id_pregunta}')">
+                  <button type="reset" class="btn btn-link p-0 text-decoration-none text-danger" data-bs-toggle="tooltip" title="Eliminar" onclick="CONF_PREG_PERSO.FUNCIONES.eliminarPregunta('${id_pregunta}')">
                     <i class="bi bi-eraser-fill me-1" ></i> Eliminar
                   </button>
                 </div>
@@ -110,26 +111,27 @@ const CONF_PREG_PERSO = {
                     </div>`;
         },
         pregConfContent : function(datos, id_pregunta){
-            const tipo_campo = "Texto";
-            const titulo_campo = "¿Cuántos años de experiencia tienes?";
-            const requerido = "Si";
-            const condicional = "Mayor a 2";
-            return `<div class="vstack gap-2 mt-2" id="${id_pregunta}">
-                    <div class="card shadow-sm">
-                        <div class="card-body py-2">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <div>
-                            <span class="badge bg-info text-dark me-2">${tipo_campo}</span>
-                            <strong>${titulo_campo}</strong>
-                            <div class="small text-muted">Requerido: ${requerido} | Condición: ${condicional}</div>
-                            </div>
-                            <div class="btn-group">
-                            <button type="button" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></button>
-                            <button type="button" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
-                            </div>
-                        </div>
-                        </div>
-                    </div>
+            console.log(datos);
+            const tipo_campo = datos.nombre_tipo_campo || "Sin tipo de campo";
+            const titulo_campo = datos.titulo_pregunta || "Sin título";
+            const requerido = (datos.respuesta_requerida) ? 'Obligatoria' : 'No Obligatoria' ;
+            const condicional = datos.condicional || "Sin condicional" + ' ' +datos.valor_esperado_condicional || "Sin valor esperado" ;
+            return `<div class="vstack gap-2 mt-2" id="lista_preg_${id_pregunta}">
+                      <div class="card shadow-sm">
+                          <div class="card-body py-2">
+                          <div class="d-flex justify-content-between align-items-center">
+                              <div>
+                              <span class="badge bg-info text-dark me-2">${tipo_campo}</span>
+                              <strong>${titulo_campo}</strong>
+                              <div class="small text-muted">Pregunta: ${requerido} | Condición: ${condicional}</div>
+                              </div>
+                              <div class="btn-group">
+                              <button type="button" class="btn btn-sm btn-outline-secondary" onclick="CONF_PREG_PERSO.FUNCIONES.editarPregunta(${id_pregunta})"><i class="bi bi-pencil" ></i></button>
+                              <button type="button" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                              </div>
+                          </div>
+                          </div>
+                      </div>
                     </div>`;
         },
         contadorPreguntas : 0,
@@ -159,11 +161,29 @@ const CONF_PREG_PERSO = {
             .contOpcXPreg[index];
         }
     },
-    
     FUNCIONES : {
-      mostrarModal : function(id_empresa){
+      mostrarModal : async function(id_empresa){
         CONF_PREG_PERSO.idEmpresaPregPerso = id_empresa;
+        const data = await CONF_PREG_PERSO.FUNCIONES.obtenerPregPersoXEmpresa(id_empresa);
+        await CONF_PREG_PERSO.FUNCIONES.prepararModal(data.data);
+        console.log(CONF_PREG_PERSO.preguntasCache);
+        console.log(data);
         $(CONF_PREG_PERSO.modalId).modal('show');
+      },
+      prepararModal : async function(preguntas){
+        preguntas.forEach(pregunta =>{
+          CONF_PREG_PERSO.ELEMEN_DINA.contadorPreguntas++;
+          
+          $("#lista_pregunta").append(CONF_PREG_PERSO.ELEMEN_DINA.pregConfContent(pregunta, CONF_PREG_PERSO.ELEMEN_DINA.contadorPreguntas))
+        });
+        return true;
+      },
+      cerrarModal : function(){
+        $(CONF_PREG_PERSO.modalId).modal('hide');
+        $(CONF_PREG_PERSO.formularioPreguntasId).empty();
+        CONF_PREG_PERSO.idEmpresaPregPerso = null;
+        CONF_PREG_PERSO.ELEMEN_DINA.contadorPreguntas = 0;
+        CONF_PREG_PERSO.ELEMEN_DINA.contOpcXPreg = [];
       },
       agrePregPerso : function(){
         CONF_PREG_PERSO.ELEMEN_DINA.contadorPreguntas ++;
@@ -188,6 +208,13 @@ const CONF_PREG_PERSO = {
       eliminarOpcionPreg : function(id_pregunta, id_opcion){
         const id_opcion_respuesta = `opcion_respuesta_${id_pregunta}_${id_opcion}`;
         $('#'+id_opcion_respuesta).remove();
+        
+      },
+      eliminarPregunta : function(id_pregunta){
+        if($("#lista_preg_"+id_pregunta).length){
+          $("#lista_preg_"+id_pregunta).removeClass("d-none");
+        }
+        $("#pregunta_"+id_pregunta).remove();
       },
       obtenerDatosParaEnvio : async function(){
         const total_preguntas = CONF_PREG_PERSO.ELEMEN_DINA.contadorPreguntas;
@@ -241,8 +268,33 @@ const CONF_PREG_PERSO = {
           
         }
         console.log(preguntas);
+      },
+      obtenerPregPersoXEmpresa : async function(id_empresa){
+        try{
+          const data = await $.ajax({
+            method: "GET",
+            url: "{{ url_for('empresas.obtenerpregperso') }}",
+            data: {id_empresa : id_empresa}
+          });
+          CONF_PREG_PERSO.preguntasCache = data.data;
+          return data;
+        } catch (error) {
+          alert("Algo salio mal");
+          console.error(error);
+          throw error;
+        } finally {
+          console.log("Siempre se Ejecuta");
+        }
+      },
+      buscarPreguntaCache : async function(id_pregunta){
+        return CONF_PREG_PERSO.preguntasCache.find((pregunta)=>(pregunta.id_pregunta_personalizada == id_pregunta));
+      },
+      editarPregunta : async function(id_pregunta){
+        const pregunta = await CONF_PREG_PERSO.FUNCIONES.buscarPreguntaCache(id_pregunta);
+        $(CONF_PREG_PERSO.formularioPreguntasId).append(CONF_PREG_PERSO.ELEMEN_DINA.editPregCont(pregunta, id_pregunta));
+        $("#lista_preg_"+id_pregunta).addClass('d-none');
+        console.log(pregunta);
       }
-
     }
 }
 </script>

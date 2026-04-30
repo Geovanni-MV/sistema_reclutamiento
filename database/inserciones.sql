@@ -81,3 +81,64 @@ WHERE
 	stp.activo = 1 AND
 	stp.id_tipo_permiso = 1
 	*/
+--Ejemplo de insercion para la tabla de preguntas personalizadas por empresa
+INSERT INTO reclutamiento.preguntas_personalizadas_empresas(
+	id_empresa,
+	orden,
+	titulo_pregunta,
+	descripcion,
+	id_tipo_respuesta,
+	placeholder,
+	condicional,
+	valor_esperado_condicional,
+	respuesta_requerida,
+	opciones_respuesta
+) VALUES
+(
+	1,
+	1,
+	'¿Cuántos años tienes?',
+	'Solo para mayores de 18 años',
+	1,
+	'Ingresa tu edad',
+	'Mayor que',
+	'18',
+	true,
+	'{}'::jsonb
+),
+(
+	1,
+	2,
+	'¿En qué municipio vives?',
+	'Indica tu municipio actual de residencia',
+	1,
+	'Ej. Monterrey',
+	NULL,
+	NULL,
+	true,
+	'{}'::jsonb
+),
+(
+	1,
+	3,
+	'¿Tienes disponibilidad para rotar turnos?',
+	'Selecciona una opción',
+	2,
+	NULL,
+	'Igual a',
+	'Sí',
+	true,
+	'{"opciones": ["Sí","No"]}'::jsonb
+),
+(
+	1,
+	4,
+	'¿Cuentas con experiencia previa en el puesto?',
+	'Describe brevemente tu experiencia laboral relacionada',
+	3,
+	'Ej. Tengo 2 años de experiencia en atención a clientes',
+	NULL,
+	NULL,
+	false,
+	'{}'::jsonb
+);

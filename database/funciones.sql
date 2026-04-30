@@ -179,3 +179,94 @@ BEGIN
 	END IF;
 END;
 $$;
+
+
+CREATE OR REPLACE FUNCTION reclutamiento.registrar_actualizar_preguntas_perso_x_empresa(
+    p_id_empresa INT DEFAULT 0,
+    p_preguntas JSONB[] DEFAULT '{}'
+)
+RETURNS TABLE(
+    estatus BOOLEAN,
+    mensaje TEXT,
+    errores TEXT[]
+)
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_errores TEXT[] := '{}';
+    v_mensaje TEXT := 'Proceso completado';
+    v_estatus BOOLEAN := TRUE;
+    v_pregunta JSONB;
+    -- Cambiamos JSON[] por JSONB para evitar conflictos de casteo
+    v_opciones_respuesta JSONB; 
+BEGIN
+    -- 1. Validaciones Iniciales
+    IF p_id_empresa = 0 OR p_id_empresa IS NULL THEN
+        v_errores := array_append(v_errores, 'El id de la empresa es requerido');
+        v_estatus := FALSE;
+    END IF;
+    
+    IF array_length(p_preguntas, 1) IS NULL OR array_length(p_preguntas, 1) = 0 THEN
+        v_errores := array_append(v_errores, 'No se recibieron datos de preguntas');
+        v_estatus := FALSE;
+    END IF;
+
+    -- 2. Procesamiento
+    IF v_estatus THEN
+        FOREACH v_pregunta IN ARRAY p_preguntas
+        LOOP
+            -- Extraemos las opciones como JSONB directamente
+            -- Usamos -> (retorna objeto/array) en lugar de ->> (retorna texto)
+            v_opciones_respuesta := v_pregunta->'opciones_respuesta';
+
+            IF v_pregunta->>'id_pregunta_personalizada' IS NULL OR v_pregunta->>'id_pregunta_personalizada' = '0' THEN
+                -- INSERCIÓN
+                INSERT INTO reclutamiento.preguntas_personalizadas_empresas(
+                    id_empresa,
+                    orden,
+                    titulo_pregunta,
+                    descripcion,
+                    id_tipo_respuesta,
+                    placeholder,
+                    condicional,
+                    valor_esperado_condicional,
+                    respuesta_requerida,
+                    opciones_respuesta
+                )
+                VALUES (
+                    p_id_empresa,
+                    (v_pregunta->>'orden')::INT,
+                    v_pregunta->>'titulo_pregunta',
+                    v_pregunta->>'descripcion',
+                    (v_pregunta->>'id_tipo_respuesta')::INT,
+                    v_pregunta->>'placeholder',
+                    v_pregunta->>'condicional',
+                    v_pregunta->>'valor_esperado_condicional',
+                    (v_pregunta->>'respuesta_requerida')::BOOLEAN,
+                    v_opciones_respuesta
+                );
+            ELSE
+                -- ACTUALIZACIÓN
+                UPDATE reclutamiento.preguntas_personalizadas_empresas
+                SET
+                    id_empresa = p_id_empresa,
+                    orden = (v_pregunta->>'orden')::INT,
+                    titulo_pregunta = v_pregunta->>'titulo_pregunta',
+                    descripcion = v_pregunta->>'descripcion',
+                    id_tipo_respuesta = (v_pregunta->>'id_tipo_respuesta')::INT,
+                    placeholder = v_pregunta->>'placeholder',
+                    condicional = v_pregunta->>'condicional',
+                    valor_esperado_condicional = v_pregunta->>'valor_esperado_condicional',
+                    respuesta_requerida = (v_pregunta->>'respuesta_requerida')::BOOLEAN,
+                    opciones_respuesta = v_opciones_respuesta,
+                    fecha_actualizacion = NOW()
+                WHERE id_pregunta_personalizada = (v_pregunta->>'id_pregunta_personalizada')::BIGINT;
+            END IF;
+        END LOOP;
+    ELSE
+        v_mensaje := 'Error en la validación de datos';
+    END IF;
+
+    RETURN QUERY SELECT v_estatus, v_mensaje, v_errores;
+END;
+$$;

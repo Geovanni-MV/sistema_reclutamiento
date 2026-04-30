@@ -112,6 +112,26 @@ CREATE TABLE reclutamiento.preguntas_personalizadas_vacantes(
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
 	activo SMALLINT NOT NULL DEFAULT 1
 );
+CREATE TABLE reclutamiento.tipos_campos(
+	id_tipo_campo BIGSERIAL PRIMARY KEY,
+	nombre_tipo_campo varchar(150) default '',
+	tipo_campo_html varchar(150) default '',
+	fecha_registro timestamp default NOW(),
+	fecha_actualizacion timestamp default null,
+	activo smallint default 1
+);
+--Datos Kernel
+
+insert into reclutamiento.tipos_campos(
+	nombre_tipo_campo,
+	tipo_campo_html
+)VALUES('Texto corto', 'text'),
+('Texto largo', 'textarea'),
+('Número', 'number'),
+('Fecha', 'date'),
+('Lista desplegable', 'select'),
+('Opción única', 'radio'),
+('Opcion multiple', 'checkbox')
 ---------------------------------------------
 -----TABLAS DEL ESQUEMA DE CATALOGOS---------
 ---------------------------------------------

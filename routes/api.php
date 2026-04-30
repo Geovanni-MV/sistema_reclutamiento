@@ -42,15 +42,20 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
      * Peticiones para entidad de Empresas
     */
     $apiGroup->group('/empresas', function(RouteCollectorProxy $entityGroup){
+
         $entityGroup->get('/obtenerempresas', EmpresaController::class . ':obtenerEmpresas')->setName('empresas.obtenerempresas');
 
         $entityGroup->get('/obtenerempresa', EmpresaController::class . ':obtenerEmpresa')->setName('empresas.obtenerempresa');
+
+        $entityGroup->get('/obtenerpregperso', EmpresaController::class . ':obtenerPregPerso')->setName('empresas.obtenerpregperso');
 
         $entityGroup->post('/guardardatos', EmpresaController::class . ':guardarDatos')->setName('empresas.guardardatos');
 
         $entityGroup->post('/cambiarestatus', EmpresaController::class . ':cambiarEstatus')->setName('empresas.cambiarestatus');
 
         $entityGroup->post('/subirlogo', EmpresaController::class . ':subirLogo')->setName('empresas.subirlogo');
+
+        $entityGroup->post('/registrarpreguntas', EmpresaController::class . ':registrarPreguntas')->setName('empresas.registrarpreguntas');
     });
     /**
      * Peticiones para entidad de Tipos Usuarios
