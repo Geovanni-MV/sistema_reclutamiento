@@ -343,6 +343,7 @@ class EmpresaController extends BaseController{
         return $this->jsonResponse($response, $res);
     }
 
+    /*
     public function registrarPreguntas(Request $request, Response $response, $args) {
         try{
             $res = [
@@ -351,10 +352,11 @@ class EmpresaController extends BaseController{
                 'mensajes_error' => [],
                 'data' => []
             ];
+            $helper = new Helpers();
             $datos = json_decode($request->getBody()->getContents(), true);
-
+            $preguntas_format = [];
+            $opciones_format = [];
             $id_empresa = (isset($datos['id_empresa'])) ? $datos['id_empresa'] : 0;
-
             $preguntas = (isset($datos['preguntas'])) ? $datos['preguntas'] : [];
 
             if(empty($preguntas)){
@@ -372,43 +374,97 @@ class EmpresaController extends BaseController{
                 $res['mensaje'] = 'Faltan datos.';
             }
 
-            if($res['estatus'] == 1){
-                $errores = [];
-                foreach($respuestas as $pregunta => $index){
-                    $orden = (isset($respuesta['orden'])) ? $respuesta['orden'] : 0;
+            if ($res['estatus'] == 1) {
 
-                    $titulo_pregunta = (isset($respuesta['titulo_pregunta'])) ? $respuesta['titulo_pregunta'] : "";
-                    $descripcion = (isset($respuesta['descripcion'])) ? $respuesta['descripcion'] : "";
-                    $id_tpo_respuesta = (isset($respuesta['id_tpo_respuesta'])) ? $respuesta['id_tpo_respuesta'] : 0;
-                    $placeholder = (isset($respuesta['placeholder'])) ? $respuesta['placeholder'] : "";
-                    $condicional = (isset($respuesta['condicional'])) ? $respuesta['condicional'] : "";
-                    $valor_esperado_condicional = (isset($respuesta['valor_esperado_condicional'])) ? $respuesta['valor_esperado_condicional'] : "";
-                    $respuesta_requerida = (isset($respuesta['respuesta_requerida'])) ? $respuesta['respuesta_requerida'] : null;
+                foreach ($preguntas as $respuesta) {
 
-                    if($titulo_pregunta == "" ){
-                        array_push($res['mensajes_error'], 'El titulo de la pregunta es requerida.');
-                    }
-                    if($id_tpo_respuesta == 0 ){
-                        array_push($res['mensajes_error'], 'El titulo de la pregunta es requerida.');
-                    }
-                    if($titulo_pregunta == "" ){
-                        array_push($res['mensajes_error'], 'El titulo de la pregunta es requerida.');
-                    }
-                    if($titulo_pregunta == "" ){
-                        array_push($res['mensajes_error'], 'El titulo de la pregunta es requerida.');
-                    }
-                    if($titulo_pregunta == "" ){
-                        array_push($res['mensajes_error'], 'El titulo de la pregunta es requerida.');
+                    $opciones_format = [];
+
+                    $titulo_pregunta = trim($respuesta['titulo_pregunta'] ?? '');
+                    $descripcion = trim($respuesta['descripcion'] ?? '');
+                    $placeholder = trim($respuesta['placeholder'] ?? '');
+                    $condicional = trim($respuesta['condicional'] ?? 0);
+                    $valor_esperado_condicional = trim($respuesta['valor_esperado_condicional'] ?? '');
+                    $respuesta_requerida = $respuesta['respuesta_requerida'] ?? false;
+                    $id_tipo_respuesta = $respuesta['id_tipo_respuesta'] ?? 0;
+                    $opciones_respuesta = $respuesta['opciones_respuesta'] ?? [];
+
+                    if ($titulo_pregunta === '') {
+                        $res['mensajes_error'][] = 'El título de la pregunta es requerido.';
                     }
 
+                    if (empty($id_tipo_respuesta)) {
+                        $res['mensajes_error'][] = 'El tipo de pregunta es requerido.';
+                        continue;
+                    }
 
+                    if (!is_numeric($id_tipo_respuesta)) {
+                        $res['mensajes_error'][] = 'El tipo de respuesta debe ser numérico.';
+                        continue;
+                    }
 
+                    $id_tipo_respuesta = (int) $id_tipo_respuesta;
+
+                    if (in_array($id_tipo_respuesta, [5, 6, 7], true)) {
+
+                        if (empty($opciones_respuesta) || !is_array($opciones_respuesta)) {
+                            $res['mensajes_error'][] = 'No se encontraron opciones para respuesta.';
+                            continue;
+                        }
+
+                        foreach ($opciones_respuesta as $opcion) {
+                            $texto = trim($opcion['texto'] ?? '');
+                            $valor = $texto !== '' ? $helper->generarValorOpcion($texto) : '';
+
+                            if ($texto === '') {
+                                $res['mensajes_error'][] = 'El texto de la opción es requerido.';
+                            }
+
+                            if ($valor === '') {
+                                $res['mensajes_error'][] = 'El valor de la opción es requerido.';
+                            }
+
+                            $opciones_format[] = [
+                                'texto' => $texto,
+                                'valor' => $valor
+                            ];
+                        }
+                    }
+
+                    $preguntas_format[] = [
+                        'titulo_pregunta' => $titulo_pregunta,
+                        'id_tipo_respuesta' => $id_tipo_respuesta,
+                        'opciones_respuesta' => $opciones_format
+                    ];
                 }
-                $orden = (isset($datos['orden'])) ? $datos['preguntas'] : 0;
-                $orden = (isset($datos['orden'])) ? $datos['preguntas'] : 0;
+
+                if (!empty($res['mensajes_error'])) {
+                    $res['estatus'] = 0;
+                    $res['mensaje'] = 'Error en la validación de preguntas.';
+                } else {
+                    $res['mensaje'] = 'Preguntas validadas correctamente.';
+                    $res['data'] = $preguntas_format;
+                }
             }
+        }catch(Exception $e){
+            $message = 'Error en línea: ' . $e->getLine(). ' '. $e->getMessage();
+            $res['estatus'] = false;
+            $res['mensaje'] = 'Error';
+            array_push($res['mensajes_error'], $message);
+            $res['data'] = [];
+            return $this->jsonResponse($response, $res, 500);
+        }
+        return $this->jsonResponse($response, $res);
+    }*/
 
-
+    public function registrarPreguntas(Request $request, Response $response, $args) {
+        try{
+            $res = [
+                'estatus' => 1,
+                'mensaje' => 'Pendiente',
+                'mensajes_error' => [],
+                'data' => []
+            ];
         }catch(Exception $e){
             $message = 'Error en línea: ' . $e->getLine(). ' '. $e->getMessage();
             $res['estatus'] = false;
@@ -419,8 +475,5 @@ class EmpresaController extends BaseController{
         }
         return $this->jsonResponse($response, $res);
     }
-
-
-    
 }
 ?>

@@ -1,0 +1,167 @@
+CREATE SCHEMA reclutamiento;
+---------------------------------------------
+-----TABLAS DEL ESQUEMA DE RECLUTAMIENTO-----
+---------------------------------------------
+--Tabla: Candidatos
+CREATE TABLE reclutamiento.candidatos (
+    id_candidato BIGSERIAL PRIMARY KEY,
+    nombres_candidato VARCHAR(150) NOT NULL,
+    apellidos_candidato VARCHAR(150) NOT NULL,
+    telefono VARCHAR(15) NOT NULL,
+    correo_electronico VARCHAR(150) DEFAULT NULL,
+    fecha_nacimiento DATE NOT NULL,
+    edad int NOT NULL,
+    id_genero int NOT NULL,
+    id_estado_civil int NOT NULL,
+    id_escolaridad int NOT NULL,
+    id_localidad int NOT NULL,
+	colonia varchar(150) NOT NULL,
+	empresa_ultimo_trabajo varchar(150) DEFAULT NULL,
+	id_tiempo_ultimo_trabajo int DEFAULT NULL,
+	sueldo_mes_ultimo_trabajo decimal(10, 2),
+	carta_recomendacion varchar(150) DEFAULT NULL,
+	carta_laboral varchar(150) DEFAULT NULL,
+	id_estatus_rfc int NOT NULL,
+	id_estatus_nss int NOT NULL,
+    fecha_registro TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    fecha_actualizacion TIMESTAMP DEFAULT NULL,
+    activo SMALLINT NOT NULL DEFAULT 1
+);
+
+
+--Tabla: Postulaciones
+CREATE TABLE  reclutamiento.postulaciones (
+	id_postulacion BIGSERIAL PRIMARY KEY,
+	id_candidato INT NOT NULL,
+	id_vacante INT NOT NULL,
+	respuestas_personalizadas JSONB DEFAULT NULL,
+	id_ultimo_estatus INT NOT NULL,
+	fecha_entrevista DATE NOT NULL,
+	fecha_registro TIMESTAMP DEFAULT NOW(),
+	fecha_actualizacion TIMESTAMP DEFAULT NULL,
+	activo SMALLINT NOT NULL DEFAULT 1
+);
+
+--Tabla: Vacantes
+CREATE TABLE reclutamiento.vacantes(
+	id_vacante BIGSERIAL PRIMARY KEY,
+	id_empresa INT NOT NULL,
+	nombre_vacante VARCHAR(150) NOT NULL,
+	descripcion TEXT NOT NULL,
+	dias_entrevista TEXT[] NOT NULL,
+	horario_entrevista VARCHAR(150) NOT NULL,
+	plazas INT NOT NULL,
+	fecha_registro TIMESTAMP DEFAULT NOW(),
+	fecha_actualizacion TIMESTAMP DEFAULT NULL,
+	activo SMALLINT NOT NULL DEFAULT 1
+);
+--Tabla de Localidades disponibles a vacantes
+CREATE TABLE reclutamiento.vacantes_localidades(
+	id_vacante_localidad BIGSERIAL PRIMARY KEY,
+	id_vacante INT NOT NULL,
+	id_localidad INT NOT NULL,
+	fecha_registro TIMESTAMP DEFAULT NOW(),
+	fecha_actualizacion TIMESTAMP DEFAULT NULL,
+	activo SMALLINT NOT NULL DEFAULT 1
+);
+--Tabla: Empresas
+CREATE TABLE reclutamiento.empresas(
+	id_empresa BIGSERIAL PRIMARY KEY,
+	nombre_empresa VARCHAR(150) NOT NULL,
+	img_logo_url TEXT NOT NULL,
+	fecha_registro TIMESTAMP DEFAULT NOW(),
+	fecha_actualizacion TIMESTAMP DEFAULT NULL,
+	activo SMALLINT NOT NULL DEFAULT 1
+);
+--Preguntas personalizadas para empresas
+CREATE TABLE reclutamiento.preguntas_personalizadas_empresas(
+	id_pregunta_personalizada BIGSERIAL PRIMARY KEY,
+	id_empresa BIGINT NOT NULL,
+	titulo_pregunta VARCHAR(150) NOT NULL,
+	descripcion TEXT DEFAULT NULL,
+	placeholder VARCHAR(150) DEFAULT NULL,
+	id_tipo_campo INT DEFAULT NULL,
+	id_condicional INT DEFAULT NULL,
+	valor_esperado_condicional VARCHAR(150) DEFAULT NULL,
+	respuesta_requerida BOOL DEFAULT NULL,
+	orden INT NOT NULL DEFAULT 1,
+	fecha_registro TIMESTAMP DEFAULT NOW(),
+	fecha_actualizacion TIMESTAMP DEFAULT NULL,
+	activo SMALLINT NOT NULL DEFAULT 1
+);
+--Preguntas personalizadas para vacantes
+CREATE TABLE reclutamiento.preguntas_personalizadas_vacantes(
+	id_pregunta_personalizada BIGSERIAL PRIMARY KEY,
+	id_vacante BIGINT NOT NULL,
+	titulo_pregunta VARCHAR(150) NOT NULL,
+	descripcion TEXT DEFAULT NULL,
+	placeholder VARCHAR(150) DEFAULT NULL,
+	id_tipo_campo INT DEFAULT NULL,
+	id_condicional INT DEFAULT NULL,
+	valor_esperado_condicional VARCHAR(150) DEFAULT NULL,
+	respuesta_requerida BOOL DEFAULT NULL, 
+	orden INT NOT NULL DEFAULT 1,
+	fecha_registro TIMESTAMP DEFAULT NOW(),
+	fecha_actualizacion TIMESTAMP DEFAULT NULL,
+	activo SMALLINT NOT NULL DEFAULT 1
+);
+--Tipos de condicionales(Datos Kernel)
+CREATE TABLE reclutamiento.tipos_condicionales(
+	id_tipo_condicional BIGSERIAL PRIMARY KEY,
+	nombre_condicional VARCHAR(150) DEFAULT  '',
+	operador_logica VARCHAR(150) DEFAULT '',
+	fecha_registro TIMESRAMP DEFAULT NOW(),
+	fecha_actualizacion TIMESTAMP DEFAULT NULL,
+	activo SMALLINT NOT NULL DEFAULT 1
+);
+INSERT INTO reclutamiento.tipos_condicionales(nombre_condicional, operador_logica)
+VALUES
+('Igual a', '='),
+('Distinto de', '<>'),
+('Mayor que', '>'),
+('Mayor o igual que', '>='),
+('Menor que', '<'),
+('Menor o igual que', '<=');
+--Tipos de campos(Datos kernel)
+CREATE TABLE reclutamiento.tipos_campos(
+	id_tipo_campo BIGSERIAL PRIMARY KEY,
+	nombre_tipo_campo varchar(150) default '',
+	tipo_campo_html varchar(150) default '',
+	fecha_registro timestamp default NOW(),
+	fecha_actualizacion timestamp default null,
+	activo smallint default 1
+);
+--Datos Kernel
+
+insert into reclutamiento.tipos_campos(
+	nombre_tipo_campo,
+	tipo_campo_html
+)VALUES('Texto corto', 'text'),
+('Texto largo', 'textarea'),
+('Número', 'number'),
+('Fecha', 'date'),
+('Lista desplegable', 'select'),
+('Opción única', 'radio'),
+('Opcion multiple', 'checkbox')
+--Opciones por pregunta de empresa
+CREATE TABLE reclutamiento.opciones_respuesta_preguntas_empresa(
+	id_opcion_respuesta BIGSERIAL PRIMARY KEY,
+	id_pregunta_personalizada INT NOT NULL DEFAULT 0,
+	nombre_opcion VARCHAR(150) DEFAULT '',
+	valor VARCHAR(150) DEFAULT '',
+	orden INT DEFAULT 0,
+	fecha_registro TIMESTAMP DEFAULT NOW(),
+	fecha_actualizacion TIMESTAMP DEFAULT NULL,
+	activo SMALLINT DEFAULT 1
+);
+--Opciones por pregunta de vacante
+CREATE TABLE reclutamiento.opciones_respuesta_preguntas_vacante(
+	id_opcion_respuesta BIGSERIAL PRIMARY KEY,
+	id_pregunta_personalizada INT NOT NULL DEFAULT 0,
+	nombre_opcion VARCHAR(150) DEFAULT '',
+	valor VARCHAR(150) DEFAULT '',
+	orden INT DEFAULT 0,
+	fecha_registro TIMESTAMP DEFAULT NOW(),
+	fecha_actualizacion TIMESTAMP DEFAULT NULL,
+	activo SMALLINT DEFAULT 1
+);
