@@ -310,6 +310,7 @@ function eliminarElemento(id_elemento){
 
 $(document).ready(function () {
   configuracion.dataTable.inicializacionTabla();
+  CONF_PREG_PERSO.inicializacion();
   $("#nueva_empresa").on('click',function(){
     console.log('agregar nuevo empresa');
     $(configuracion.formularioEmpresa.formularioEmpresaId)[0].reset();

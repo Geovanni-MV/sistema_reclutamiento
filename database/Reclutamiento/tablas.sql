@@ -145,7 +145,7 @@ insert into reclutamiento.tipos_campos(
 ('Opcion multiple', 'checkbox');
 --Opciones por pregunta de empresa
 CREATE TABLE reclutamiento.opciones_respuesta_preguntas_empresa(
-	id_opcion_respuesta BIGSERIAL PRIMARY KEY,
+	id_opcion_respuesta_empresa BIGSERIAL PRIMARY KEY,
 	id_pregunta_personalizada INT NOT NULL DEFAULT 0,
 	nombre_opcion VARCHAR(150) DEFAULT '',
 	valor VARCHAR(150) DEFAULT '',
@@ -156,7 +156,7 @@ CREATE TABLE reclutamiento.opciones_respuesta_preguntas_empresa(
 );
 --Opciones por pregunta de vacante
 CREATE TABLE reclutamiento.opciones_respuesta_preguntas_vacante(
-	id_opcion_respuesta BIGSERIAL PRIMARY KEY,
+	id_opcion_respuesta_vacante BIGSERIAL PRIMARY KEY,
 	id_pregunta_personalizada INT NOT NULL DEFAULT 0,
 	nombre_opcion VARCHAR(150) DEFAULT '',
 	valor VARCHAR(150) DEFAULT '',

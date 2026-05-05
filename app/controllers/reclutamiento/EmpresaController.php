@@ -7,7 +7,8 @@ use App\Controllers\BaseController;
 use Slim\Views\Twig;
 use App\Utils\Helpers;
 use App\Models\Reclutamiento\EmpresasModel;
-use App\Models\Reclutamiento\PreguntasPersonalizadasEmpresaModel as PregPersoEmpModel;
+use App\Models\Reclutamiento\PreguntasPersonalizadasEmpresaModel;
+use App\Models\Reclutamiento\OpcionesRespuestaPreguntasEmpresaModel;
 use Illuminate\Database\Capsule\Manager as DB;
 
 class EmpresaController extends BaseController{
@@ -323,7 +324,7 @@ class EmpresaController extends BaseController{
                 $res['estatus'] = false;
                 $res['mensaje'] = 'Error en la peticion';
             }else{
-                $empresa = PregPersoEmpModel::consultarPregPersoXEmpresa($datos['id_empresa']);
+                $empresa = PreguntasPersonalizadasEmpresaModel::consultarPregPersoXEmpresa($datos['id_empresa']);
                 $res['data'] = $empresa ?? [];
                 if($res['data']){
                     $res['mensaje'] = 'Datos encontrados.';
@@ -459,70 +460,145 @@ class EmpresaController extends BaseController{
     }*/
 
     public function registrarPreguntas(Request $request, Response $response, $args) {
-        try{
-            $res = [
-                'estatus' => 1,
-                'mensaje' => 'Pendiente',
-                'mensajes_error' => [],
-                'data' => []
-            ];
+        $res = [
+            'estatus' => 1,
+            'mensaje' => 'Pendiente',
+            'mensajes_error' => [],
+            'data' => []
+        ];
 
+        try {
             $datos = json_decode($request->getBody()->getContents(), true);
-            $preguntas = $datos['preguntas'];
-            $total_datos_registrados = count($preguntas);
-            $id_empresa = (isset($datos['id_empresa'])) ? $datos['id_empresa'] : 0;
-            $errores = [];
-            foreach($preguntas as $index => $pregunta){
-                $ultimo_orden = PregPersoEmpModel::where('id_empresa', $pregunta['id_empresa'])
-                    ->orderBy('orden', 'DESC')
-                    ->select('orden')
-                    ->first();
-
-                $errores['pregunta_'.$index] = [];
-
-                $titulo_pregunta = (isset($pregunta['titulo_empresa'])) ? trim($pregunta['titulo_pregunta']) : '';
-                $descripcion = (isset($pregunta['descripcion'])) ? trim($pregunta['descripcion']) : '';
-                $placeholder = (isset($pregunta['placeholder'])) ? trim($pregunta['placeholder']) : '';
-                $id_tipo_campo = (isset($pregunta['id_tipo_campo'])) ? $pregunta['id_tipo_campo'] : 0;
-                $id_condicional = (isset($pregunta['id_condicional'])) ? $pregunta['id_condicional'] : 0;
-                $valor_esperado = (isset($pregunta['valor_esperado'])) ? trim($pregunta['valor_esperado']) : '';
-                $respuesta_requerida = (isset($pregunta['respuesta_requerida'])) ? trim($pregunta['respuesta_requerida']) : FALSE;
-
-                if(empty($titulo_pregunta)){
-                    array_push($errores['pregunta'.$index], 'El titulo de la pregunta es requerida');
-                }
-
-                if(empty($id_tipo_campo)){
-                    array_push($errores['pregunta'.$index], 'El tipo de campo es requerido');
-                }
-
-                $proximo_orden = (isset($ultimo_orden['orden'])) ?$ultimo_orden['orden'] + 1 : 1;
-                $pregunta = PregPersoEmpModel::create([
-                    'id_empresa' => $datos['id_empresa'],
-                    'titulo_pregunta' => $titulo_pregunta,
-                    'descripcion' => $descripcion,
-                    'placeholder' => $placeholder,
-                    'id_tipo_campo' => $id_tipo_campo,
-                    'id_condicional'=> $id_condicional,
-                    'valor_esperado'=> $valor_esperado,
-                    'respuesta_requerida'=> $respuesta_requerida,
-                    'orden' => $proximo_orden
-                 ]);
-
+            
+            if (!isset($datos['preguntas']) || !is_array($datos['preguntas'])) {
+                throw new \Exception("El formato de los datos es incorrecto o no se enviaron preguntas.");
             }
 
-            DB::BeginTransaction();
+            $preguntas = $datos['preguntas'];
+            $id_empresa = $datos['id_empresa'] ?? 0;
+            $datos_insertados = 0;
+            $helpers = new Helpers();
+            // Validamos que el ID de empresa sea válido antes de iniciar
+            if ($id_empresa <= 0) {
+                $res['estatus'] = 0;
+                $res['mensaje'] = 'El ID de la empresa es inválido.';
+                return $this->jsonResponse($response, $res, 400);
+            }
 
+            DB::beginTransaction();
+
+            foreach ($preguntas as $index => $pregunta) {
+                $indice_error = "pregunta_indice_" . $index;
+                $errores_pregunta = [];
+                $opciones_insertadas = 0;
+                // 1. Mapeo de datos con los nombres exactos de tu SQL
+                $data_pregunta = [
+                    'id_empresa'                 => $id_empresa,
+                    'titulo_pregunta'            => isset($pregunta['titulo_pregunta']) ? trim($pregunta['titulo_pregunta']) : '',
+                    'descripcion'                => isset($pregunta['descripcion']) ? trim($pregunta['descripcion']) : null,
+                    'placeholder'                => isset($pregunta['placeholder']) ? trim($pregunta['placeholder']) : null,
+                    'id_tipo_campo'              => isset($pregunta['id_tipo_campo']) ? (int)$pregunta['id_tipo_campo'] : 0,
+                    'id_condicional'             => isset($pregunta['id_condicional']) ? (int)$pregunta['id_condicional'] : null,
+                    'valor_esperado_condicional' => isset($pregunta['valor_esperado']) ? trim($pregunta['valor_esperado']) : null,
+                    'respuesta_requerida'        => filter_var($pregunta['respuesta_requerida'] ?? false, FILTER_VALIDATE_BOOLEAN),
+                    'activo'                     => 1
+                ];
+
+                // 2. Validaciones locales
+                if (empty($data_pregunta['titulo_pregunta'])) {
+                    $errores_pregunta[] = 'El título de la pregunta es requerido';
+                }
+                if ($data_pregunta['id_tipo_campo'] <= 0) {
+                    $errores_pregunta[] = 'El tipo de campo es requerido o no tiene un formato válido';
+                }
+
+                // Si hay errores de validación en este elemento
+                if (count($errores_pregunta) > 0) {
+                    $res['estatus'] = 0;
+                    $res['mensajes_error'][$indice_error] = $errores_pregunta;
+                    continue; // Saltamos al siguiente para acumular todos los errores
+                }
+
+                // 3. Lógica de Inserción (solo si hasta ahora todo va bien)
+                if ($res['estatus'] == 1) {
+                    $id_pregunta_perso = $pregunta['id_pregunta_perso'] ?? 0;
+
+                    // Solo insertamos si es nueva (id_pregunta_perso == 0)
+                    if ($id_pregunta_perso == 0) {
+                        // Obtenemos el último orden para esta empresa específica
+                        $ultimo_orden = PreguntasPersonalizadasEmpresaModel::where('id_empresa', $id_empresa)
+                            ->max('orden');
+                        $data_pregunta['orden'] = $ultimo_orden ? $ultimo_orden + 1 : 1;
+
+                        // Ejecutamos el Create
+                        $guardado = PreguntasPersonalizadasEmpresaModel::create($data_pregunta);
+                        if(in_array($guardado['id_tipo_campo'], [5,6,7])){
+                            $opciones_respuesta = (isset($pregunta['opciones_respuesta'])) ? $pregunta['opciones_respuesta'] : [];
+                            if(empty($opciones_respuesta)){
+                                $errores_pregunta[] = 'Las opciones para el tipo de campo se requieren';
+                            }else{
+                                foreach($opciones_respuesta as $index_opcion => $opcion){
+                                    $id_opcion_respuesta_empresa = (isset($opcion['id_opcion_respuesta_empresa'])) ? $opcion['id_opcion_respuesta_empresa'] : 0;
+                                    $opcion_data = [];
+                                    $opcion_data = [
+                                        'id_pregunta_personalizada'=>$guardado['id_pregunta_personalizada'],
+                                        'nombre_opcion' => (isset($opcion['texto'])) ? trim($opcion['texto']) : '',
+                                        'valor' => (isset($opcion['texto'])) ? $helpers->generarValorOpcion((trim($opcion['texto']))) : ''
+                                    ];
+                                    
+                                    if(empty($opcion_data['nombre_opcion'])){
+                                        $errores_pregunta[] = 'La opcion: '.$index_opcion.' no cuenta con texto';
+                                    }
+                                    if(empty($opcion_data['valor'])){
+                                        $errores_pregunta[] = 'La opcion: '.$index_opcion.' no cuenta con valor';
+                                    }
+                                    if (count($errores_pregunta) > 0) {
+                                        $res['estatus'] = 0;
+                                        $res['mensajes_error'][$indice_error] = $errores_pregunta;
+                                        continue; // Saltamos al siguiente para acumular todos los errores
+                                    }
+
+                                    if($res['estatus'] == 1){
+                                        if($id_opcion_respuesta_empresa == 0){
+                                            $ultimo_orden_opcion = OpcionesRespuestaPreguntasEmpresaModel::where('id_pregunta_personalizada', $opcion_data['id_pregunta_personalizada'])
+                                                ->max('orden');
+                                            $opcion_data['orden'] = $ultimo_orden_opcion ? $ultimo_orden_opcion + 1 : 1;
+                                            $opcion_guardado = OpcionesRespuestaPreguntasEmpresaModel::create($opcion_data);
+                                            $opciones_insertadas++;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        $datos_insertados++;
+                    }
+                }
+            }
+
+            // 4. Verificación final de la transacción
+            if ($res['estatus'] == 1) {
+                DB::commit();
+                $res['mensaje'] = 'Datos registrados correctamente. Total: ' . $datos_insertados. ', con '.$opciones_insertadas.' opciones insertadas';
+                $res['data'] = ['total_insertados' => $datos_insertados];
+            } else {
+                DB::rollBack();
+                $res['mensaje'] = 'Error de validación. No se guardó ningún cambio.';
+            }
+
+        } catch (\Throwable $e) {
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
             
-            
-        }catch(Exception $e){
-            $message = 'Error en línea: ' . $e->getLine(). ' '. $e->getMessage();
-            $res['estatus'] = false;
-            $res['mensaje'] = 'Error';
-            array_push($res['mensajes_error'], $message);
-            $res['data'] = [];
+            $res['estatus'] = 0;
+            $res['mensaje'] = 'Error interno en el servidor';
+            $res['mensajes_error'] = [
+                'detalle' => $e->getMessage(),
+                'linea'   => $e->getLine()
+            ];
             return $this->jsonResponse($response, $res, 500);
         }
+
         return $this->jsonResponse($response, $res);
     }
 }

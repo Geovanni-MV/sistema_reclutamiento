@@ -4,8 +4,11 @@ const CONF_PREG_PERSO = {
     formularioPreguntasId : "#preguntas_personalizadas_form",
     idEmpresaPregPerso : null,
     preguntasCache : null,
+    tiposRespuestaCache : null,
+    logicaFiltradoCache : null,
     ELEMEN_DINA :{
-        editPregCont : function(datos, id_pregunta){
+        editPregCont : async function(id_pregunta){
+          console.log(datos);
           return `<div class="border rounded p-3 bg-white shadow-sm mb-4" id="pregunta_${id_pregunta}">
                 
                 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -164,7 +167,7 @@ const CONF_PREG_PERSO = {
     FUNCIONES : {
       mostrarModal : async function(id_empresa){
         CONF_PREG_PERSO.idEmpresaPregPerso = id_empresa;
-        const data = await CONF_PREG_PERSO.FUNCIONES.obtenerPregPersoXEmpresa(id_empresa);
+        const data = await CONF_PREG_PERSO.PETICIONES_HTTP.getPreguntasPersonalizadasPorEmpresa(id_empresa);
         await CONF_PREG_PERSO.FUNCIONES.prepararModal(data.data);
         console.log(CONF_PREG_PERSO.preguntasCache);
         console.log(data);
@@ -269,32 +272,82 @@ const CONF_PREG_PERSO = {
         }
         console.log(preguntas);
       },
-      obtenerPregPersoXEmpresa : async function(id_empresa){
-        try{
-          const data = await $.ajax({
-            method: "GET",
-            url: "{{ url_for('empresas.obtenerpregperso') }}",
-            data: {id_empresa : id_empresa}
-          });
-          CONF_PREG_PERSO.preguntasCache = data.data;
-          return data;
-        } catch (error) {
-          alert("Algo salio mal");
-          console.error(error);
-          throw error;
-        } finally {
-          console.log("Siempre se Ejecuta");
-        }
-      },
+
       buscarPreguntaCache : async function(id_pregunta){
         return CONF_PREG_PERSO.preguntasCache.find((pregunta)=>(pregunta.id_pregunta_personalizada == id_pregunta));
       },
       editarPregunta : async function(id_pregunta){
         const pregunta = await CONF_PREG_PERSO.FUNCIONES.buscarPreguntaCache(id_pregunta);
-        $(CONF_PREG_PERSO.formularioPreguntasId).append(CONF_PREG_PERSO.ELEMEN_DINA.editPregCont(pregunta, id_pregunta));
+        const html_edit_preg_cont = await CONF_PREG_PERSO.ELEMEN_DINA.editPregCont(id_pregunta)
+        $(CONF_PREG_PERSO.formularioPreguntasId).append(html_edit_preg_cont);
         $("#lista_preg_"+id_pregunta).addClass('d-none');
         console.log(pregunta);
       }
+    },
+    PETICIONES_HTTP : {
+      getPreguntasPersonalizadasPorEmpresa: async function(id_empresa){
+        try{
+          const data = await $.ajax({
+            method: "GET",
+            url: "{{ url_for('empresas.obtenerpregperso') }}?id_empresa=" + id_empresa,
+          });
+
+          CONF_PREG_PERSO.preguntasCache = data.data;
+          console.log(CONF_PREG_PERSO.preguntasCache);
+          return data;
+
+        }catch(error){
+          alert("Algo salió mal");
+          console.error(error);
+          throw error;
+        }finally{
+          console.log("Siempre se ejecuta");
+        }
+      },
+      getTiposCampos: async function(){
+        try{
+          const data = await $.ajax({
+            method: "GET",
+            url: "{{ url_for('tiposcampos.obtenertiposcamposactivos') }}",
+          });
+
+          CONF_PREG_PERSO.tiposRespuestaCache = data.data;
+          console.log(CONF_PREG_PERSO.tiposRespuestaCache);
+          return data;
+
+        }catch(error){
+          alert("Algo salió mal");
+          console.error(error);
+          throw error;
+        }finally{
+          console.log("Siempre se ejecuta");
+        }
+      },
+      getTiposCondicionales: async function(){
+        try{
+          const data = await $.ajax({
+            method: "GET",
+            url: "{{ url_for('tiposcampos.obtenertiposcondicionalesactivas') }}",
+          });
+
+          CONF_PREG_PERSO.logicaFiltradoCache = data.data;
+          console.log(CONF_PREG_PERSO.logicaFiltradoCache);
+          return data;
+
+        }catch(error){
+          alert("Algo salió mal");
+          console.error(error);
+          throw error;
+        }finally{
+          console.log("Siempre se ejecuta");
+        }
+      }
+    },
+    inicializacion : async function(){
+      CONF_PREG_PERSO.PETICIONES_HTTP.getTiposCampos();
+      CONF_PREG_PERSO.PETICIONES_HTTP.getTiposCondicionales();
+
     }
+
 }
 </script>

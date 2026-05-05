@@ -4,6 +4,8 @@ use App\Controllers\Reclutamiento\EmpresaController;
 use App\Controllers\Seguridad\UsuarioController;
 use App\Controllers\Catalogos\GeneroController;
 use App\Controllers\Reclutamiento\VacanteController;
+use App\Controllers\Reclutamiento\TipoCampoController;
+use App\Controllers\Reclutamiento\TipoCondicionalController;
 /*
 $app->group("/api", function($group){
     $group->get('/usuarios', function ($request, $response, array $args) {
@@ -56,6 +58,22 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
         $entityGroup->post('/subirlogo', EmpresaController::class . ':subirLogo')->setName('empresas.subirlogo');
 
         $entityGroup->post('/registrarpreguntas', EmpresaController::class . ':registrarPreguntas')->setName('empresas.registrarpreguntas');
+    });
+    /**
+     * Peticiones para entidad de Tipos de Campos
+    */
+    $apiGroup->group('/tiposcampos', function(RouteCollectorProxy $entityGroup){
+
+        $entityGroup->get('/obtenertiposcamposactivos', TipoCampoController::class . ':obtenerTiposCamposActivos')->setName('tiposcampos.obtenertiposcamposactivos');
+
+    });
+    /**
+     * Peticiones para entidad de Tipos de Condicionales
+    */
+    $apiGroup->group('/tiposcondicionales', function(RouteCollectorProxy $entityGroup){
+
+        $entityGroup->get('/obtenertiposcondicionalesactivas', TipoCondicionalController::class . ':obtenerTiposCondicionalesActivos')->setName('tiposcampos.obtenertiposcondicionalesactivas');
+
     });
     /**
      * Peticiones para entidad de Tipos Usuarios
