@@ -110,7 +110,7 @@ CREATE TABLE reclutamiento.tipos_condicionales(
 	id_tipo_condicional BIGSERIAL PRIMARY KEY,
 	nombre_condicional VARCHAR(150) DEFAULT  '',
 	operador_logica VARCHAR(150) DEFAULT '',
-	fecha_registro TIMESRAMP DEFAULT NOW(),
+	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
 	activo SMALLINT NOT NULL DEFAULT 1
 );
@@ -142,7 +142,7 @@ insert into reclutamiento.tipos_campos(
 ('Fecha', 'date'),
 ('Lista desplegable', 'select'),
 ('Opción única', 'radio'),
-('Opcion multiple', 'checkbox')
+('Opcion multiple', 'checkbox');
 --Opciones por pregunta de empresa
 CREATE TABLE reclutamiento.opciones_respuesta_preguntas_empresa(
 	id_opcion_respuesta BIGSERIAL PRIMARY KEY,

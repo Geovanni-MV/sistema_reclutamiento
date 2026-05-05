@@ -1,4 +1,4 @@
-{% extends 'componentes/layoutModules.twig' %}
+{% extends 'Componentes/LayoutModulos.twig' %}
 
 
 {% block titulo %} Empresas {% endblock %}
@@ -50,7 +50,7 @@
         </div>
     </div>
     
-    {% include '/componentes/preguntasPersonalizadas/preguntasPersonalizadas.twig' %}
+    {% include '/Componentes/PreguntasPersonalizadas/PreguntasPersonalizadas.twig' %}
 
     <div id="overlay-carga" class="overlay-carga d-none">
       <div class="text-center">
@@ -62,7 +62,7 @@
 
 
 {% block scripts %}
-{% include '/componentes/preguntasPersonalizadas/preguntasPersonalizadasScript.twig' %}
+{% include '/Componentes/PreguntasPersonalizadas/PreguntasPersonalizadasScript.twig' %}
 <script src="https://cdn.datatables.net/2.0.8/js/dataTables.js"></script>
 <script src="https://cdn.datatables.net/2.0.8/js/dataTables.bootstrap5.js"></script>
 <script>

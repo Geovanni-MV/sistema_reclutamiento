@@ -8,6 +8,7 @@ use Slim\Views\Twig;
 use App\Utils\Helpers;
 use App\Models\Reclutamiento\EmpresasModel;
 use App\Models\Reclutamiento\PreguntasPersonalizadasEmpresaModel as PregPersoEmpModel;
+use Illuminate\Database\Capsule\Manager as DB;
 
 class EmpresaController extends BaseController{
 
@@ -465,6 +466,55 @@ class EmpresaController extends BaseController{
                 'mensajes_error' => [],
                 'data' => []
             ];
+
+            $datos = json_decode($request->getBody()->getContents(), true);
+            $preguntas = $datos['preguntas'];
+            $total_datos_registrados = count($preguntas);
+            $id_empresa = (isset($datos['id_empresa'])) ? $datos['id_empresa'] : 0;
+            $errores = [];
+            foreach($preguntas as $index => $pregunta){
+                $ultimo_orden = PregPersoEmpModel::where('id_empresa', $pregunta['id_empresa'])
+                    ->orderBy('orden', 'DESC')
+                    ->select('orden')
+                    ->first();
+
+                $errores['pregunta_'.$index] = [];
+
+                $titulo_pregunta = (isset($pregunta['titulo_empresa'])) ? trim($pregunta['titulo_pregunta']) : '';
+                $descripcion = (isset($pregunta['descripcion'])) ? trim($pregunta['descripcion']) : '';
+                $placeholder = (isset($pregunta['placeholder'])) ? trim($pregunta['placeholder']) : '';
+                $id_tipo_campo = (isset($pregunta['id_tipo_campo'])) ? $pregunta['id_tipo_campo'] : 0;
+                $id_condicional = (isset($pregunta['id_condicional'])) ? $pregunta['id_condicional'] : 0;
+                $valor_esperado = (isset($pregunta['valor_esperado'])) ? trim($pregunta['valor_esperado']) : '';
+                $respuesta_requerida = (isset($pregunta['respuesta_requerida'])) ? trim($pregunta['respuesta_requerida']) : FALSE;
+
+                if(empty($titulo_pregunta)){
+                    array_push($errores['pregunta'.$index], 'El titulo de la pregunta es requerida');
+                }
+
+                if(empty($id_tipo_campo)){
+                    array_push($errores['pregunta'.$index], 'El tipo de campo es requerido');
+                }
+
+                $proximo_orden = (isset($ultimo_orden['orden'])) ?$ultimo_orden['orden'] + 1 : 1;
+                $pregunta = PregPersoEmpModel::create([
+                    'id_empresa' => $datos['id_empresa'],
+                    'titulo_pregunta' => $titulo_pregunta,
+                    'descripcion' => $descripcion,
+                    'placeholder' => $placeholder,
+                    'id_tipo_campo' => $id_tipo_campo,
+                    'id_condicional'=> $id_condicional,
+                    'valor_esperado'=> $valor_esperado,
+                    'respuesta_requerida'=> $respuesta_requerida,
+                    'orden' => $proximo_orden
+                 ]);
+
+            }
+
+            DB::BeginTransaction();
+
+            
+            
         }catch(Exception $e){
             $message = 'Error en línea: ' . $e->getLine(). ' '. $e->getMessage();
             $res['estatus'] = false;

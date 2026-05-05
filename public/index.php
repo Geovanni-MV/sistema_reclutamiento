@@ -11,9 +11,9 @@ use Slim\Routing\RouteCollectorProxy;
 require __DIR__ . '/../vendor/autoload.php';
 
 
-require __DIR__ . '/../config/variables_globales.php';
-$appConfig = require __DIR__ . '/../config/app.php';
-$dbConfig  = require __DIR__ . '/../config/database.php';
+require __DIR__ . '/../Config/VariablesGlobales.php';
+$appConfig = require __DIR__ . '/../Config/App.php';
+$dbConfig  = require __DIR__ . '/../Config/Database.php';
 
 date_default_timezone_set($appConfig['timezone']);
 
@@ -24,7 +24,7 @@ $errorMiddleware = $app->addErrorMiddleware(
     true,
     true
 );
-$twig = Twig::create(__DIR__ . '/../app/views', [
+$twig = Twig::create(__DIR__ . '/../App/Views', [
     'cache' => false
 ]);
 
@@ -47,9 +47,9 @@ $capsule->addConnection([
 $capsule->setAsGlobal();
 $capsule->bootEloquent();
 
-require __DIR__ . "/../routes/web.php";
+require __DIR__ . "/../Routes/Web.php";
 
-require __DIR__ . "/../routes/api.php";
+require __DIR__ . "/../Routes/Api.php";
 
 $app->get('/', function (Request $request, Response $response) {
     $response->getBody()->write('Index');
