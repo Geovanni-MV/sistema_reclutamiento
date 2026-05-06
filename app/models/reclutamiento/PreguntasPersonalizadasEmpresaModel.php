@@ -21,6 +21,7 @@ class PreguntasPersonalizadasEmpresaModel extends Model {
         'orden',
         'activo'
     ];
+    public $timestamps = false;
 
     public function opciones_respuesta()
     {

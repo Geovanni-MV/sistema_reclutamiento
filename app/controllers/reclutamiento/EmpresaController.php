@@ -469,7 +469,6 @@ class EmpresaController extends BaseController{
 
         try {
             $datos = json_decode($request->getBody()->getContents(), true);
-            
             if (!isset($datos['preguntas']) || !is_array($datos['preguntas'])) {
                 throw new \Exception("El formato de los datos es incorrecto o no se enviaron preguntas.");
             }
@@ -492,16 +491,18 @@ class EmpresaController extends BaseController{
                 $errores_pregunta = [];
                 $opciones_insertadas = 0;
                 // 1. Mapeo de datos con los nombres exactos de tu SQL
+                
+                $id_pregunta_personalizada = isset($pregunta['id_pregunta_personalizada']) ? $pregunta['id_pregunta_personalizada'] : 0;
                 $data_pregunta = [
-                    'id_empresa'                 => $id_empresa,
-                    'titulo_pregunta'            => isset($pregunta['titulo_pregunta']) ? trim($pregunta['titulo_pregunta']) : '',
-                    'descripcion'                => isset($pregunta['descripcion']) ? trim($pregunta['descripcion']) : null,
-                    'placeholder'                => isset($pregunta['placeholder']) ? trim($pregunta['placeholder']) : null,
-                    'id_tipo_campo'              => isset($pregunta['id_tipo_campo']) ? (int)$pregunta['id_tipo_campo'] : 0,
-                    'id_condicional'             => isset($pregunta['id_condicional']) ? (int)$pregunta['id_condicional'] : null,
+                    'id_empresa' => $id_empresa,
+                    'titulo_pregunta' => isset($pregunta['titulo_pregunta']) ? trim($pregunta['titulo_pregunta']) : '',
+                    'descripcion' => isset($pregunta['descripcion']) ? trim($pregunta['descripcion']) : null,
+                    'placeholder' => isset($pregunta['placeholder']) ? trim($pregunta['placeholder']) : null,
+                    'id_tipo_campo' => isset($pregunta['id_tipo_campo']) ? (int)$pregunta['id_tipo_campo'] : 0,
+                    'id_condicional' => isset($pregunta['id_condicional']) ? (int)$pregunta['id_condicional'] : null,
                     'valor_esperado_condicional' => isset($pregunta['valor_esperado']) ? trim($pregunta['valor_esperado']) : null,
-                    'respuesta_requerida'        => filter_var($pregunta['respuesta_requerida'] ?? false, FILTER_VALIDATE_BOOLEAN),
-                    'activo'                     => 1
+                    'respuesta_requerida' => filter_var($pregunta['respuesta_requerida'] ?? false, FILTER_VALIDATE_BOOLEAN),
+                    'activo' => 1
                 ];
 
                 // 2. Validaciones locales
@@ -510,6 +511,9 @@ class EmpresaController extends BaseController{
                 }
                 if ($data_pregunta['id_tipo_campo'] <= 0) {
                     $errores_pregunta[] = 'El tipo de campo es requerido o no tiene un formato válido';
+                }
+                if(!is_numeric($id_pregunta_personalizada)){
+                    $errores_pregunta[] = 'El id de la pregunta personalizada debe ser numerico';
                 }
 
                 // Si hay errores de validación en este elemento
@@ -521,10 +525,9 @@ class EmpresaController extends BaseController{
 
                 // 3. Lógica de Inserción (solo si hasta ahora todo va bien)
                 if ($res['estatus'] == 1) {
-                    $id_pregunta_perso = $pregunta['id_pregunta_perso'] ?? 0;
-
+                    $guardado = array(); 
                     // Solo insertamos si es nueva (id_pregunta_perso == 0)
-                    if ($id_pregunta_perso == 0) {
+                    if ($id_pregunta_personalizada == 0) {
                         // Obtenemos el último orden para esta empresa específica
                         $ultimo_orden = PreguntasPersonalizadasEmpresaModel::where('id_empresa', $id_empresa)
                             ->max('orden');
@@ -532,16 +535,29 @@ class EmpresaController extends BaseController{
 
                         // Ejecutamos el Create
                         $guardado = PreguntasPersonalizadasEmpresaModel::create($data_pregunta);
+                        
+                        $datos_insertados++;
+                    } else {
+                        PreguntasPersonalizadasEmpresaModel::where('id_pregunta_personalizada',$id_pregunta_personalizada)
+                            ->update($data_pregunta);
+                        
+                        $guardado = PreguntasPersonalizadasEmpresaModel::where('id_pregunta_personalizada',$id_pregunta_personalizada)
+                            ->first();
+                    }
+                    if(!empty($guardado)){
+                        
                         if(in_array($guardado['id_tipo_campo'], [5,6,7])){
                             $opciones_respuesta = (isset($pregunta['opciones_respuesta'])) ? $pregunta['opciones_respuesta'] : [];
+
                             if(empty($opciones_respuesta)){
                                 $errores_pregunta[] = 'Las opciones para el tipo de campo se requieren';
                             }else{
                                 foreach($opciones_respuesta as $index_opcion => $opcion){
                                     $id_opcion_respuesta_empresa = (isset($opcion['id_opcion_respuesta_empresa'])) ? $opcion['id_opcion_respuesta_empresa'] : 0;
+
                                     $opcion_data = [];
                                     $opcion_data = [
-                                        'id_pregunta_personalizada'=>$guardado['id_pregunta_personalizada'],
+                                        'id_pregunta_personalizada' => isset($guardado['id_pregunta_personalizada']) ? $guardado['id_pregunta_personalizada'] : 0,
                                         'nombre_opcion' => (isset($opcion['texto'])) ? trim($opcion['texto']) : '',
                                         'valor' => (isset($opcion['texto'])) ? $helpers->generarValorOpcion((trim($opcion['texto']))) : ''
                                     ];
@@ -551,6 +567,9 @@ class EmpresaController extends BaseController{
                                     }
                                     if(empty($opcion_data['valor'])){
                                         $errores_pregunta[] = 'La opcion: '.$index_opcion.' no cuenta con valor';
+                                    }
+                                    if(!is_numeric($id_opcion_respuesta_empresa)){
+                                        $errores_pregunta[] = 'El id de la opción: '.$index_opcion.' debe ser numérico';
                                     }
                                     if (count($errores_pregunta) > 0) {
                                         $res['estatus'] = 0;
@@ -564,13 +583,16 @@ class EmpresaController extends BaseController{
                                                 ->max('orden');
                                             $opcion_data['orden'] = $ultimo_orden_opcion ? $ultimo_orden_opcion + 1 : 1;
                                             $opcion_guardado = OpcionesRespuestaPreguntasEmpresaModel::create($opcion_data);
-                                            $opciones_insertadas++;
+                                        }else{
+                                            $opcion_guardado = OpcionesRespuestaPreguntasEmpresaModel::where('id_opcion_respuesta_empresa', $id_opcion_respuesta_empresa)
+                                            ->where('id_pregunta_personalizada', $id_pregunta_personalizada)
+                                            ->update($opcion_data);
                                         }
+                                        $opciones_insertadas++;
                                     }
                                 }
                             }
                         }
-                        $datos_insertados++;
                     }
                 }
             }

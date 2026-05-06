@@ -42,6 +42,49 @@ CREATE TABLE  reclutamiento.postulaciones (
 	activo SMALLINT NOT NULL DEFAULT 1
 );
 
+CREATE TABLE reclutamiento.vacantes(
+	id_vacante BIGSERIAL PRIMARY KEY,
+	--Relacion con Empresa
+	id_empresa INT NOT NULL,--id empresa 1: DUNOSUSA
+	--Datos informativos de la vacante para el candidato
+	nombre_vacante VARCHAR(150) NOT NULL, --DATO OBLIGATORIO
+	descripcion TEXT DEFAULT '', --OPCIONAL
+	dias_entrevista VARCHAR(150) DEFAULT "", --Ejemplo: Lun, Mar, Mie
+	horario_entrevista VARCHAR(150) DEFAULT "", --Ejemplo: 10:00 AM - Ejemplo: 5:00 PM
+	ubicacion_municipio VARCHAR(150) DEFAULT "", --Mérida
+	ubicacion_colonia VARCHAR(150) DEFAULT "",  --Centro
+	referencia_ubicacion VARCHAR(150) DEFAULT "",  --cerca de Periférico
+	direccion TEXT DEFAULT "", --Av. Juárez #120, Centro, Monterrey, N.L.
+	id_modalidad INT DEFAULT 0, --Presencial
+	id_tipo_jornada INT DEFAULT 0, --Tiempo Completo
+	id_tipo_turno INT DEFAULT 0, --Rotativo/Vespertino/Matutino/Nocturno
+	dias_jornada VARCHAR(150) DEFAULT "", --Lunes, Martes y Viernes
+	horario_jornada VARCHAR(150) DEFAULT "", --12:00 PM - 6:00 PM
+	--Sueldos
+	sueldo_semanal NUMERIC(10, 2) NOT NULL, --Ejemplo: 2900
+	sueldo_quincenal NUMERIC(10, 2) NOT NULL, --Ejemplo: 2900 * 15(dos semanas)
+	sueldo_mensual NUMERIC(10, 2) NOT NULL, --Ejemplo: 2900 * 30(Mes laboral estandar)
+	-- Número de vacantes disponibles
+    numero_vacantes_disponibles INT DEFAULT 0, --Numero de vacantes dsponbles
+	--Validaciones de datos
+	edad_minima INT DEFAULT 0, --Determinar un edad minima o sin edad minima
+	edad_maxima INT DEFAULT 0, --Determinar un edad maxima o sin edad maxima
+	id_genero_admitido INT DEFAULT 0, --Masculino/Femenino/Ambos
+	id_escolaridad_min INT DEFAULT 0, --Determinar alguna o sin importancia
+	id_escolaridad_max INT DEFAULT 0, --Determinar alguna o sin importancia
+	cuenta_carta_laboral SMALLINT DEFAULT 0, -- 0: No cuenta - 1: Si cuenta
+	cuenta_carta_recomendacion SMALLINT DEFAULT 0, -- 0: No cuenta - 1: Si cuenta
+	cuenta_rfc SMALLINT DEFAULT 0, -- 0: No cuenta - 1: Si cuenta
+	cuenta_nss SMALLINT DEFAULT 0, -- 0: No cuenta - 1: Si cuenta
+	--Extras
+	id_estatus_vacante INT DEFAULT 0, --Abierta/Cerrada
+	--Control de cambios
+	fecha_registro TIMESTAMP DEFAULT NOW(),
+	fecha_actualizacion TIMESTAMP DEFAULT NULL,
+
+	activo SMALLINT DEFAULT 0
+);
+
 --Tabla: Vacantes
 CREATE TABLE reclutamiento.vacantes(
 	id_vacante BIGSERIAL PRIMARY KEY,

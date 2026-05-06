@@ -1,7 +1,7 @@
 {% extends 'Componentes/LayoutModulos.twig' %}
 
 
-{% block titulo %} Usuarios {% endblock %}
+{% block titulo %} Empresas {% endblock %}
 
 
 {% block head %}{% endblock %}
@@ -13,81 +13,45 @@
     
     <div class="d-flex justify-content-between align-items-center">
         <h1 class="m-0">{{ titulo_modulo }}</h1>
-        <button id="nuevo_usuario" class="btn btn-primary">Ingresar Usuario</button>
+        <button id="nueva_empresa" class="btn btn-warning"><i class="bi bi-plus-circle me-2"></i>Ingresar Empresa</button>
     </div>
 
     <div class="table-responsive">
-      <table id="tablaUsuarios" class="table table-hover w-100 border"></table>
+      <table id="tablaEmpresas" class="table table-hover w-100 border"></table>
     </div>
 
-    <div class="modal fade" id="modal_usuario_formulario" tabindex="-1" aria-labelledby="usuario_formularioLabel" aria-hidden="true">
+    <div class="modal fade" id="modal_empresa_formulario" tabindex="-1" aria-labelledby="empresa_formularioLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="usuario_formularioLabel">Formulario de Usuario</h5>
+                    <h5 class="modal-title" id="empresa_formularioLabel">Formulario de Empresa</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
 
                 <div class="modal-body">
-                    <form id="usuario_formulario">
+                    <form id="empresa_formulario">
                         <div class="row g-3">
                             <div class="col-md-6">
-                                <label for="nombres" class="form-label">Nombres</label>
-                                <input type="text" class="form-control" id="nombres" name="nombres" placeholder="Ingrese los nombres" >
+                                <label for="nombre_empresa" class="form-label">Nombre de la Empresa</label>
+                                <input type="text" class="form-control" id="nombre_empresa" name="nombre_empresa" placeholder="Ingrese el nombre de la empresa" >
                             </div>
-
-                            <div class="col-md-6">
-                                <label for="apellidos" class="form-label">Apellidos</label>
-                                <input type="text" class="form-control" id="apellidos" name="apellidos" placeholder="Ingrese los apellidos">
-                            </div>
-
-                            <div class="col-md-6">
-                                <label for="telefono" class="form-label">Teléfono</label>
-                                <input type="number" class="form-control" id="telefono" name="telefono" placeholder="Ingrese el teléfono">
-                            </div>
-
-                            <div class="col-md-6">
-                                <label for="correo_electronico" class="form-label">Correo</label>
-                                <input type="text" class="form-control" id="correo_electronico" name="correo_electronico" placeholder="Ingrese el correo">
-                            </div>
-                            <div id="input_clave" class="col-md-6">
-                                <label for="clave" class="form-label">Contraseña</label>
-                                <input type="password" class="form-control" id="clave" name="clave" placeholder="Ingrese la contraseña">
-                            </div>
-
-                            <div class="col-md-6">
-                                <label for="empresa" class="form-label">Empresa</label>
-                                <select class="form-select" id="empresa" name="empresa">
-                                    <option value="" selected disabled>Seleccione una empresa</option>
-                                    {% for empresa in empresas %}
-                                      <option value="{{empresa.id_empresa}}">{{empresa.nombre_empresa}}</option>
-
-                                    {% endfor %}
-                                </select>
-                            </div>
-
-                            <div class="col-md-6">
-                                <label for="tipo_usuario" class="form-label">Tipo de Usuario</label>
-                                <select class="form-select" id="tipo_usuario" name="tipo_usuario">
-                                    <option value="" selected disabled>Seleccione un tipo de usuario</option>
-                                    {% for tipo_usuario in tipos_usuarios %}
-                                      <option value="{{tipo_usuario.id_tipo_usuario}}">{{tipo_usuario.nombre_tipo_usuario}}</option>
-
-                                    {% endfor %}
-                                </select>
-                            </div>
-                            <input type="hidden" id="id_usuario" value="0"></input>
+                            <input type="hidden" id="id_empresa" value="0"></input>
                         </div>
                     </form>
                 </div>
 
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-                    <button type="submit" form="usuario_formulario" class="btn btn-primary">Guardar cambios</button>
+                <div class="modal-footer bg-light">
+                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                  <button type="submit" form="preguntas_personalizadas_form" class="btn btn-success px-4">
+                    <i class="bi bi-check-circle me-1"></i>Guardar cambios y finalizar
+                  </button>
                 </div>
             </div>
         </div>
     </div>
+    
+    {% include '/Componentes/PreguntasPersonalizadas/PreguntasPersonalizadas.twig' %}
+
     <div id="overlay-carga" class="overlay-carga d-none">
       <div class="text-center">
           <div class="spinner-border text-light" role="status" aria-hidden="true"></div>
@@ -98,6 +62,7 @@
 
 
 {% block scripts %}
+{% include '/Componentes/PreguntasPersonalizadas/PreguntasPersonalizadasScript.twig' %}
 <script src="https://cdn.datatables.net/2.0.8/js/dataTables.js"></script>
 <script src="https://cdn.datatables.net/2.0.8/js/dataTables.bootstrap5.js"></script>
 <script>
@@ -105,7 +70,7 @@
 const configuracion = {
   dataTable: {
     tabla: null,
-    idTabla: "#tablaUsuarios",
+    idTabla: "#tablaEmpresas",
     recargarTabla: function () {
       if (this.tabla) {
         this.tabla.ajax.reload(null, false);
@@ -120,7 +85,7 @@ const configuracion = {
 
       this.tabla = $(this.idTabla).DataTable({
         ajax: function (data, callback, settings) {
-          configuracion.peticionesHttp.getUsuarios()
+          configuracion.peticionesHttp.getEmpresas()
             .then(function (respuesta) {
               callback({
                 data: respuesta.data || []
@@ -139,24 +104,20 @@ const configuracion = {
         scrollX: true,
         autoWidth: true,
         info: true,
-        ordering: true,
+        ordering: false,
         order: [[0, 'asc']],
         columns: [
-          { title: "Id", data: "id_usuario", width: "70px", className: "text-center" },
-          { title: "Nombres", data: "nombres", width: "160px" },
-          { title: "Apellidos", data: "apellidos", width: "160px" },
-          { title: "Teléfono", data: "telefono", width: "130px", className: "text-start" },
-          { title: "Correo", data: "correo_electronico", width: "200px" },
-          { title: "Empresa", data: "nombre_empresa", width: "130px" },
-          { title: "Tipo Usuario", data: "nombre_tipo_usuario", width: "200px" },
+          { title: "Id", data: "id_empresa", width: "70px", className: "text-center" },
+          { title: "Nombre Empresa", data: "nombre_empresa", width: "160px" },
+          { title: "Logo", data: "img_logo_url", width: "160px" },
           { title: "F. Registro", data: "fecha_registro", width: "200px", className:"text-start" },
           { title: "F. Actualización", data: "fecha_actualizacion", width: "220px", className:"text-start" },
           { title: "Activo", data: "activo", width: "100px", className: "text-center" },
-          { title: "Acciones", data: "id_usuario", width: "140px" }
+          { title: "Acciones", data: "id_empresa", width: "140px" }
         ],
         columnDefs: [
           {
-            targets: [7,8],
+            targets: [3,4],
             className: "text-start",
             render: function (data, type, row, meta) {
               let fecha = "";
@@ -167,19 +128,19 @@ const configuracion = {
             }
           },
           {
-            targets: 9,
+            targets: 5,
             className: "text-center",
             render: function (data, type, row, meta) {
               const is_check = (data == 1) ? "checked" : "";
               return `
                 <div class="d-flex justify-content-center align-items-center">
-                  <label class="switch-si-no m-0" for="estatus_${row.id_usuario}">
+                  <label class="switch-si-no m-0" for="estatus_${row.id_empresa}">
                     <input 
                       type="checkbox"
                       class="cambiar-estatus"
-                      id="estatus_${row.id_usuario}"
-                      name="activo_${row.id_usuario}"
-                      data-id_usuario="${row.id_usuario}"
+                      id="estatus_${row.id_empresa}"
+                      name="activo_${row.id_empresa}"
+                      data-id_empresa="${row.id_empresa}"
                       ${is_check}
                     >
                     <span class="slider"></span>
@@ -189,17 +150,22 @@ const configuracion = {
             }
           },
           {
-            targets: 10,
+            targets: 6,
             className: "text-center",
             orderable: false,
             searchable: false,
             render: function (data, type, row, meta) {
               return `
-                <button class="btn btn-link p-0 text-decoration-none text-primary actualizar-datos" data-id_usuario="${data}" data-toggle="tooltip" data-placement="top" title="Cambiar datos">
+                <button class="btn btn-link p-0 text-decoration-none text-primary actualizar-datos" data-id_empresa="${data}" data-toggle="tooltip" data-placement="top" title="Cambiar datos">
                   <i class="bi bi-pencil-square me-1"></i>
                 </button>
-                <button class="btn btn-link p-0 text-decoration-none text-danger" data-id_usuario="${data}" data-toggle="tooltip" data-placement="top" title="Cambiar contraseña">
-                  <i class="bi bi-key me-1"></i>
+
+                <button class="btn btn-link p-0 text-decoration-none text-primary preguntas-personalizadas" data-id_empresa="${data}" data-toggle="tooltip" data-placement="top" title="Preguntas personalizadas">
+                  <i class="bi bi-ui-checks me-1"></i>
+                </button>
+
+                <button class="btn btn-link p-0 text-decoration-none text-primary" data-id_empresa="${data}" data-toggle="tooltip" data-placement="top" title="Subir logo de empresa">
+                  <i class="bi bi-upload me-1"></i>
                 </button>
               `;
             }
@@ -220,26 +186,26 @@ const configuracion = {
           }
         },
         initComplete: function () {
-          $('#tablaUsuarios thead th').addClass('text-light-emphasis');
-          $('#tablaUsuarios tbody td').addClass('text-body-secondary');
+          $('#tablaEmpresas thead th').addClass('text-light-emphasis');
+          $('#tablaEmpresas tbody td').addClass('text-body-secondary');
         },
         drawCallback: function () {
-          $('#tablaUsuarios tbody td').addClass('text-body-secondary');
+          $('#tablaEmpresas tbody td').addClass('text-body-secondary');
         }
       });
     }
   },
-  formularioUsuario : {
-    modalId: "#modal_usuario_formulario",
-    formularioUsuarioId : "#usuario_formulario"
+  formularioEmpresa : {
+    modalId: "#modal_empresa_formulario",
+    formularioEmpresaId : "#empresa_formulario"
   },
   peticionesHttp:{
-    getUsuarios: async function () {
+    getEmpresas: async function () {
       try {
         configuracion.spinnerUi.mostrarOverlay();
         const data = await $.ajax({
           method: "GET",
-          url: "{{ url_for('usuarios.obtenerusuarios') }}"
+          url: "{{ url_for('empresas.obtenerempresas') }}"
         });
 
         return data;
@@ -253,14 +219,14 @@ const configuracion = {
       }
     },
 
-    getUsuario: async function (id_usuario) {
+    getEmpresa: async function (id_empresa) {
       try {
         configuracion.spinnerUi.mostrarOverlay();
 
         const data = await $.ajax({
           method: "GET",
-          url: "{{ url_for('usuarios.obtenerusuario') }}",
-          data: {id_usuario : id_usuario}
+          url: "{{ url_for('empresas.obtenerempresa') }}",
+          data: {id_empresa : id_empresa}
         });
         return data;
       } catch (error) {
@@ -273,11 +239,11 @@ const configuracion = {
       }
     },
  
-    postGuardarUsuario: async function (payload) {
+    postGuardarEmpresa: async function (payload) {
       try {
         const data = await $.ajax({
           method: "POST",
-          url: "{{ url_for('usuarios.guardardatos') }}",
+          url: "{{ url_for('empresas.guardardatos') }}",
           contentType: "application/json",
           dataType: "json",
           data: JSON.stringify(payload)
@@ -296,7 +262,7 @@ const configuracion = {
       try {
         const data = await $.ajax({
           method: "POST",
-          url: "{{ url_for('usuarios.cambiarestatus') }}",
+          url: "{{ url_for('empresas.cambiarestatus') }}",
           contentType: "application/json",
           dataType: "json",
           data: JSON.stringify(payload)
@@ -337,56 +303,45 @@ const configuracion = {
   
 };
 
+function eliminarElemento(id_elemento){
+  $("#" + id_elemento).remove();
+}
 
 
 $(document).ready(function () {
   configuracion.dataTable.inicializacionTabla();
-  $("#nuevo_usuario").on('click',function(){
-    console.log('agregar nuevo usuario');
-    $(configuracion.formularioUsuario.formularioUsuarioId)[0].reset();
-    $(configuracion.formularioUsuario.formularioUsuarioId + " #id_usuario").val(0);
-    $(configuracion.formularioUsuario.formularioUsuarioId + " #input_clave").removeClass('d-none');
-    $(configuracion.formularioUsuario.modalId).modal('show');
+  CONF_PREG_PERSO.inicializacion();
+  $("#nueva_empresa").on('click',function(){
+    console.log('agregar nuevo empresa');
+    $(configuracion.formularioEmpresa.formularioEmpresaId)[0].reset();
+    $(configuracion.formularioEmpresa.formularioEmpresaId + " #id_empresa").val(0);
+    $(configuracion.formularioEmpresa.modalId).modal('show');
   });
 
   $(document).on('click',configuracion.dataTable.idTabla + ' .actualizar-datos', function(){
-    let id_usuario = $(this).data('id_usuario');
-    console.log('agregar actualizar usuario: '+ id_usuario);
-    $(configuracion.formularioUsuario.formularioUsuarioId + " #input_clave").addClass('d-none');
-    configuracion.peticionesHttp.getUsuario(id_usuario).then(function(data){
+    let id_empresa = $(this).data('id_empresa');
+    console.log('agregar actualizar empresa: '+ id_empresa);
+    $(configuracion.formularioEmpresa.formularioEmpresaId + " #input_clave").addClass('d-none');
+    configuracion.peticionesHttp.getEmpresa(id_empresa).then(function(data){
       const datos = data.data;
-      $(configuracion.formularioUsuario.formularioUsuarioId + " #id_usuario").val(datos.id_usuario);
-      $(configuracion.formularioUsuario.formularioUsuarioId + " #nombres").val(datos.nombres);
-      $(configuracion.formularioUsuario.formularioUsuarioId + " #apellidos").val(datos.apellidos);
-      $(configuracion.formularioUsuario.formularioUsuarioId + " #telefono").val(datos.telefono);
-      $(configuracion.formularioUsuario.formularioUsuarioId + " #correo_electronico").val(datos.correo_electronico);
-      $(configuracion.formularioUsuario.formularioUsuarioId + " #empresa").val(datos.id_empresa);
-      $(configuracion.formularioUsuario.formularioUsuarioId + " #tipo_usuario").val(datos.id_tipo_usuario);
+      $(configuracion.formularioEmpresa.formularioEmpresaId + " #id_empresa").val(datos.id_empresa);
+      $(configuracion.formularioEmpresa.formularioEmpresaId + " #nombre_empresa").val(datos.nombre_empresa);
       console.log(data);
-      $(configuracion.formularioUsuario.modalId).modal('show');
+      $(configuracion.formularioEmpresa.modalId).modal('show');
     });
-    
-
-    
   });
 
-  $(configuracion.formularioUsuario.formularioUsuarioId).submit(function(e){
+  $(configuracion.formularioEmpresa.formularioEmpresaId).submit(function(e){
     e.preventDefault();
-    console.log("onclick envio_datos_usuario");
+    console.log("onclick envio_datos_empresa");
     const payload = {
-      id_usuario: $(configuracion.formularioUsuario.formularioUsuarioId + " #id_usuario").val(),
-      nombres: $(configuracion.formularioUsuario.formularioUsuarioId + " #nombres").val(),
-      apellidos: $(configuracion.formularioUsuario.formularioUsuarioId + " #apellidos").val(),
-      telefono: $(configuracion.formularioUsuario.formularioUsuarioId + " #telefono").val(),
-      correo_electronico: $(configuracion.formularioUsuario.formularioUsuarioId + " #correo_electronico").val(),
-      clave: $(configuracion.formularioUsuario.formularioUsuarioId + " #clave").val(),
-      id_empresa: $(configuracion.formularioUsuario.formularioUsuarioId + " #empresa").val(),
-      id_tipo_usuario: $(configuracion.formularioUsuario.formularioUsuarioId + " #tipo_usuario").val()
+      id_empresa: $(configuracion.formularioEmpresa.formularioEmpresaId + " #id_empresa").val(),
+      nombre_empresa: $(configuracion.formularioEmpresa.formularioEmpresaId + " #nombre_empresa").val()
     };
-    configuracion.peticionesHttp.postGuardarUsuario(payload).then(function(data){
+    configuracion.peticionesHttp.postGuardarEmpresa(payload).then(function(data){
       if(data.estatus){
-        $(configuracion.formularioUsuario.formularioUsuarioId)[0].reset();
-        $(configuracion.formularioUsuario.modalId).modal('hide');
+        $(configuracion.formularioEmpresa.formularioEmpresaId)[0].reset();
+        $(configuracion.formularioEmpresa.modalId).modal('hide');
         configuracion.dataTable.recargarTabla();
       }else{
         window.alert(data.mensaje);
@@ -398,10 +353,10 @@ $(document).ready(function () {
   });
 
   $(document).on('change', configuracion.dataTable.idTabla + " .cambiar-estatus", function(){
-    const id_usuario = $(this).data('id_usuario');
+    const id_empresa = $(this).data('id_empresa');
     const estatus_cambio = $(this).prop('checked') ? 1 : 0;
     const payload = {
-      id_usuario : id_usuario,
+      id_empresa : id_empresa,
       estatus_cambio : estatus_cambio
     };
     console.log(payload);
@@ -413,7 +368,25 @@ $(document).ready(function () {
       }
     });
   });
-  
+  /**
+  FUNCIONES DE CONFIGURACION DE PREGUNTAS
+  */
+  $(document).on('click', configuracion.dataTable.idTabla + ' .preguntas-personalizadas', function(){
+    console.log('preguntas personalizadas');
+    let id_empresa = $(this).data('id_empresa');
+    CONF_PREG_PERSO.FUNCIONES.mostrarModal(id_empresa);
+    /*
+    let id_empresa = $(this).data('id_empresa');
+    console.log('agregar actualizar empresa: '+ id_empresa);
+    $(configuracion.formularioEmpresa.formularioEmpresaId + " #input_clave").addClass('d-none');
+    configuracion.peticionesHttp.getEmpresa(id_empresa).then(function(data){
+      const datos = data.data;
+      $(configuracion.formularioEmpresa.formularioEmpresaId + " #id_empresa").val(datos.id_empresa);
+      $(configuracion.formularioEmpresa.formularioEmpresaId + " #nombre_empresa").val(datos.nombre_empresa);
+      console.log(data);
+      
+    });*/
+  });
   $(function () {
     $('[data-toggle="tooltip"]').tooltip()
   });
@@ -421,4 +394,5 @@ $(document).ready(function () {
 
 
 </script>
+
 {% endblock %}

@@ -7,8 +7,18 @@ const CONF_PREG_PERSO = {
     tiposRespuestaCache : null,
     logicaFiltradoCache : null,
     ELEMEN_DINA :{
-        editPregCont : async function(id_pregunta){
-          console.log(datos);
+        editPregCont : async function(id_pregunta, datos = []){
+
+          const titulo_pregunta = datos.titulo_pregunta || '';
+          const descripcion = datos.descripcion || '';
+          const id_tipo_campo = datos.id_tipo_campo || '';
+          const placeholder = datos.placeholder || '';
+          const id_condicional = datos.id_condicional || '';
+          const valor_esperado_condicional = datos.valor_esperado_condicional || '';
+          const respuesta_requerida = datos.respuesta_requerida || false;
+          const opciones_respuesta = datos.opciones_respuesta || [];
+          const checked_requerido = (respuesta_requerida) ? "checked" : '';
+
           return `<div class="border rounded p-3 bg-white shadow-sm mb-4" id="pregunta_${id_pregunta}">
                 
                 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -24,7 +34,7 @@ const CONF_PREG_PERSO = {
                 <div class="row g-3">
                   <div class="col-md-12">
                     <label for="titulo_${id_pregunta}" class="form-label fw-bold">Pregunta</label>
-                    <input type="text" class="form-control" id="titulo_${id_pregunta}" name="titulo_${id_pregunta}" placeholder="Ej. ¿Cuántos años de experiencia tienes?">
+                    <input type="text" value="${titulo_pregunta}" class="form-control" id="titulo_${id_pregunta}" name="titulo_${id_pregunta}" placeholder="Ej. ¿Cuántos años de experiencia tienes?">
                   </div>
                   <div class="col-md-12">
                       <label for="descripcion_${id_pregunta}" class="form-label fw-bold">Descripción</label>
@@ -34,61 +44,47 @@ const CONF_PREG_PERSO = {
                           name="descripcion_${id_pregunta}" 
                           rows="3"
                           placeholder="Ej. Describe con más detalle la pregunta..."
-                      ></textarea>
+                      >${descripcion}</textarea>
                   </div>
 
-                  <div class="col-md-3">
+                  <div class="col-md-6">
                     <label for="tipo_campo_${id_pregunta}" class="form-label fw-bold">Tipo de respuesta</label>
                     <select class="form-select tipo-campo" data-id_pregunta="${id_pregunta}" id="tipo_campo_${id_pregunta}" name="tipo_campo_${id_pregunta}" onchange="CONF_PREG_PERSO.FUNCIONES.tipoCampoCambio(${id_pregunta}, this.value)">
                       <option value="">Seleccione una opción</option>
-                      <option value="text">Texto corto</option>
-                      <option value="textarea">Texto largo</option>
-                      <option value="number">Número</option>
-                      <option value="date">Fecha</option>
-                      <option value="select">Lista desplegable</option>
-                      <option value="radio">Opción única</option>
-                      <option value="checkbox">Varias opciones</option>
-                    </select>
-                  </div>
-                  <div class="col-md-3">
-                    <label for="seccion_${id_pregunta}" class="form-label fw-bold">Sección</label>
-                    <select class="form-select seccion" id="seccion_${id_pregunta}" name="seccion_${id_pregunta}">
-                      <option value="">Seleccione una Sección</option>
-                      <option value="1">1. Datos de Entrevista</option>
-                      <option value="2">2. Experiencia Laboral</option>
-                      <option value="3">3. Datos Personales</option>
-                      <option value="4">4. Documentación y Otros</option>
+                      ${CONF_PREG_PERSO.tiposRespuestaCache.map(tipo => 
+                      `<option value="${tipo.id_tipo_campo}" ${(id_tipo_campo == tipo.id_tipo_campo) ? "selected" : "" }>${tipo.nombre_tipo_campo}</option>`
+                      )}
                     </select>
                   </div>
 
                   <div class="col-md-6">
                     <label for="placeholder_${id_pregunta}" class="form-label fw-bold">Ejemplo de respuesta (Placeholder)</label>
-                    <input type="text" class="form-control" id="placeholder_${id_pregunta}" name="placeholder_${id_pregunta}" placeholder="Ej. 2 años en atención al cliente">
+                    <input type="text" value="${placeholder}" class="form-control" id="placeholder_${id_pregunta}" name="placeholder_${id_pregunta}" placeholder="Ej. 2 años en atención al cliente">
                   </div>
 
                   <div class="col-md-4">
                     <label for="condicion_${id_pregunta}" class="form-label fw-bold">Lógica de filtrado</label>
                     <select class="form-select" id="condicion_${id_pregunta}" name="condicion_${id_pregunta}">
                       <option value="">Sin condición</option>
-                      <option value="igual">Igual a</option>
-                      <option value="mayor_que">Mayor que</option>
-                      <option value="contiene">Contiene</option>
+                      ${CONF_PREG_PERSO.logicaFiltradoCache.map(logica => 
+                      `<option value="${logica.id_condicional}" ${(id_condicional == logica.id_condicional) ? "selected" : "" }>${logica.nombre_condicional}</option>`
+                      )}
                     </select>
                   </div>
 
                   <div class="col-md-4">
                     <label for="valor_condicion_${id_pregunta}" class="form-label fw-bold">Valor esperado</label>
-                    <input type="text" class="form-control" id="valor_condicion_${id_pregunta}" name="valor_condicion_${id_pregunta}" placeholder="Ej. 2 o Ventas" >
+                    <input type="text" value="${valor_esperado_condicional}" class="form-control" id="valor_condicion_${id_pregunta}" name="valor_condicion_${id_pregunta}" placeholder="Ej. 2 o Ventas" >
                   </div>
 
                   <div class="col-md-4 d-flex align-items-end">
                     <div class="form-check form-switch mb-2">
-                      <input class="form-check-input" type="checkbox" role="switch" id="requerido_${id_pregunta}" name="requerido_${id_pregunta}">
+                      <input class="form-check-input" type="checkbox" role="switch" id="requerido_${id_pregunta}" name="requerido_${id_pregunta}" ${(respuesta_requerida) ? "checked" : ""}>
                       <label class="form-check-label" for="requerido_${id_pregunta}">Respuesta obligatoria</label>
                     </div>
                   </div>
 
-                  <div class="col-md-12 opciones_respuesta_content d-none">
+                  <div class="col-md-12 opciones_respuesta_content ${(id_tipo_campo == 5 || id_tipo_campo == 6 || id_tipo_campo == 7) ? "" : "d-none"}">
                     <div class="border rounded p-3 bg-light">
                       <div class="d-flex justify-content-between align-items-center mb-2">
                         <label class="form-label mb-0 fw-bold">Opciones de respuesta</label>
@@ -98,38 +94,47 @@ const CONF_PREG_PERSO = {
                       </div>
 
                       <div id="contenedor_opciones_${id_pregunta}">
-                        
+                        ${opciones_respuesta.map(opcion => 
+                          CONF_PREG_PERSO.ELEMEN_DINA.campOpcRes(id_pregunta, opcion)
+                        ).join('')}
                       </div>
                       <small class="text-muted italic">Solo aplica para listas, opción única o casillas.</small>
                     </div>
                   </div>
+
                 </div>
               </div>`
         },
         campOpcRes : function(id_pregunta, id_opcion){
-            const valor_opcion = "Valor predeterminado";
+            let contador_opcion = CONF_PREG_PERSO.ELEMEN_DINA.actContOpcXPreg(id_pregunta);
             return `<div id="opcion_respuesta_${id_pregunta}_${id_opcion}" class="input-group mb-2">
                       <input id="input_select_text_${id_pregunta}_${id_opcion}" type="text" class="form-control" placeholder="Ej. Sí">
+                      
                       <button class="btn btn-outline-danger eliminar_opcion_pregunta" type="button" onclick="CONF_PREG_PERSO.FUNCIONES.eliminarOpcionPreg(${id_pregunta}, ${id_opcion})" data-id_opcion_respuesta="${id_pregunta}_${id_opcion}"><i class="bi bi-trash"></i></button>
                     </div>`;
         },
-        pregConfContent : function(datos, id_pregunta){
-            console.log(datos);
+        pregConfContent : function(datos){
+
+            const id_pregunta_personalizada = datos.id_pregunta_personalizada || "Sin tipo de campo";
             const tipo_campo = datos.nombre_tipo_campo || "Sin tipo de campo";
             const titulo_campo = datos.titulo_pregunta || "Sin título";
             const requerido = (datos.respuesta_requerida) ? 'Obligatoria' : 'No Obligatoria' ;
             const condicional = datos.condicional || "Sin condicional" + ' ' +datos.valor_esperado_condicional || "Sin valor esperado" ;
-            return `<div class="vstack gap-2 mt-2" id="lista_preg_${id_pregunta}">
+            const total_opciones = datos.opciones_respuesta.length;
+            const total_opciones_text = '| Total de opciones: ' + total_opciones;
+            const id_tipo_campo = datos.id_tipo_campo;
+
+            return `<div class="vstack gap-2 mt-2" id="lista_preg_${datos.id_pregunta_personalizada}">
                       <div class="card shadow-sm">
                           <div class="card-body py-2">
                           <div class="d-flex justify-content-between align-items-center">
                               <div>
-                              <span class="badge bg-info text-dark me-2">${tipo_campo}</span>
+                              <span class="badge bg-info text-dark me-2">${id_pregunta_personalizada} - ${tipo_campo}</span>
                               <strong>${titulo_campo}</strong>
-                              <div class="small text-muted">Pregunta: ${requerido} | Condición: ${condicional}</div>
+                              <div class="small text-muted">Pregunta: ${requerido} | Condición: ${condicional} ${(id_tipo_campo == 5 || id_tipo_campo == 6 || id_tipo_campo == 7) ? total_opciones_text : "" }</div>
                               </div>
                               <div class="btn-group">
-                              <button type="button" class="btn btn-sm btn-outline-secondary" onclick="CONF_PREG_PERSO.FUNCIONES.editarPregunta(${id_pregunta})"><i class="bi bi-pencil" ></i></button>
+                              <button type="button" class="btn btn-sm btn-outline-secondary" onclick="CONF_PREG_PERSO.FUNCIONES.editarPregunta(${datos.id_pregunta_personalizada})"><i class="bi bi-pencil" ></i></button>
                               <button type="button" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
                               </div>
                           </div>
@@ -140,12 +145,15 @@ const CONF_PREG_PERSO = {
         contadorPreguntas : 0,
         contOpcXPreg : [],
         buscarContOpcXPreg : function(id_referencia){
-          const array = CONF_PREG_PERSO.ELEMEN_DINA.contOpcXPreg
+          const array = CONF_PREG_PERSO.ELEMEN_DINA.contOpcXPreg;
           return array.find(item => item['contadorPreguntaReferencia'] == id_referencia) || null;
         },
-        actContOpcXPreg: function(id_referencia) {
+        actContOpcXPreg: async function(id_referencia) {
           const index = CONF_PREG_PERSO.ELEMEN_DINA.contOpcXPreg
             .findIndex(item => item.contadorPreguntaReferencia == id_referencia);
+
+          const preguntas = await CONF_PREG_PERSO.FUNCIONES.buscarPreguntaCache(id_referencia);
+          console.log(preguntas);
 
           if (index === -1) {
             const nuevo_indice ={
@@ -174,10 +182,12 @@ const CONF_PREG_PERSO = {
         $(CONF_PREG_PERSO.modalId).modal('show');
       },
       prepararModal : async function(preguntas){
+        const total_preg = preguntas.length > 0 ? preguntas[preguntas.length - 1].id_pregunta_personalizada : 0;
+        
+        CONF_PREG_PERSO.ELEMEN_DINA.contadorPreguntas = total_preg + 1 ;
+        console.log(CONF_PREG_PERSO.ELEMEN_DINA.contadorPreguntas);
         preguntas.forEach(pregunta =>{
-          CONF_PREG_PERSO.ELEMEN_DINA.contadorPreguntas++;
-          
-          $("#lista_pregunta").append(CONF_PREG_PERSO.ELEMEN_DINA.pregConfContent(pregunta, CONF_PREG_PERSO.ELEMEN_DINA.contadorPreguntas))
+          $("#lista_pregunta").append(CONF_PREG_PERSO.ELEMEN_DINA.pregConfContent(pregunta))
         });
         return true;
       },
@@ -190,12 +200,12 @@ const CONF_PREG_PERSO = {
       },
       agrePregPerso : function(){
         CONF_PREG_PERSO.ELEMEN_DINA.contadorPreguntas ++;
-        $("#preguntas_personalizadas_form").append(CONF_PREG_PERSO.ELEMEN_DINA.editPregCont('', CONF_PREG_PERSO.ELEMEN_DINA.contadorPreguntas));
+        $("#preguntas_personalizadas_form").append(CONF_PREG_PERSO.ELEMEN_DINA.editPregCont(CONF_PREG_PERSO.ELEMEN_DINA.contadorPreguntas));
       },
       tipoCampoCambio : function(id_pregunta, valor){
         console.log(valor);
         console.log(id_pregunta);
-        if(valor == "select" || valor == "radio" || valor == "checkbox"){
+        if(valor == 5 || valor == 6 || valor == 7){
           $('#pregunta_'+id_pregunta+' .opciones_respuesta_content').removeClass('d-none');
         }else{
           $('#pregunta_'+id_pregunta+' .opciones_respuesta_content').addClass('d-none');
@@ -278,7 +288,7 @@ const CONF_PREG_PERSO = {
       },
       editarPregunta : async function(id_pregunta){
         const pregunta = await CONF_PREG_PERSO.FUNCIONES.buscarPreguntaCache(id_pregunta);
-        const html_edit_preg_cont = await CONF_PREG_PERSO.ELEMEN_DINA.editPregCont(id_pregunta)
+        const html_edit_preg_cont = await CONF_PREG_PERSO.ELEMEN_DINA.editPregCont(id_pregunta, pregunta);
         $(CONF_PREG_PERSO.formularioPreguntasId).append(html_edit_preg_cont);
         $("#lista_preg_"+id_pregunta).addClass('d-none');
         console.log(pregunta);
