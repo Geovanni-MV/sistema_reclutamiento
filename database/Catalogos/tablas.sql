@@ -72,3 +72,100 @@ CREATE TABLE catalogos.tipos_usuarios(
 );/* DATOS DE EJEMPLO PARA TIPOS DE USUARIOS
 insert into catalogos.tipos_usuarios(nombre_tipo_usuario)
 values('Administrador'), ('Reclutador'), ('Cliente')*/
+
+
+/*
+--Tabla: Beneficios extras de puesto - Tabla pendiente no incorporada por el momento
+CREATE TABLE catalogos.beneficios (
+    id_beneficio SERIAL PRIMARY KEY,
+    nombre_beneficio VARCHAR(150) NOT NULL,
+    descripcion TEXT DEFAULT '',
+	fecha_registro TIMESTAMP DEFAULT NOW(),
+	fecha_actualizacion TIMESTAMP DEFAULT NULL,
+    activo SMALLINT DEFAULT 1
+);
+--Datos kernel
+INSERT INTO catalogos.beneficios 
+(nombre_beneficio, descripcion)
+VALUES
+('Transporte', 'Apoyo o ruta de transporte para colaboradores'),
+('Comedor', 'Comedor subsidiado o gratuito'),
+('Vales de despensa', 'Vales otorgados como prestación adicional'),
+('Fondo de ahorro', 'Aportación de fondo de ahorro'),
+('Seguro de vida', 'Seguro de vida para el colaborador'),
+('Bono de puntualidad', 'Bono por puntualidad'),
+('Bono de asistencia', 'Bono por asistencia'),
+('Prestaciones de ley', 'Prestaciones conforme a la ley');
+*/
+
+CREATE TABLE catalogos.modalidades(
+	id_modalidades BIGSERIAL PRIMARY KEY,
+	nombre_modalidad VARCHAR(150) NOT NULL,
+	descripcion TEXT DEFAULT '',
+	fecha_registro TIMESTAMP DEFAULT NOW(),
+	fecha_actualizacion TIMESTAMP DEFAULT NULL,
+	activo SMALLINT DEFAULT 1
+);
+
+INSERT INTO catalogos.modalidades
+(nombre_modalidad, descripcion)
+VALUES
+('Presencial', 'El trabajo se realiza físicamente en la empresa o sucursal'),
+('Remoto', 'El trabajo se realiza desde casa o fuera de oficina'),
+('Híbrido', 'Combina trabajo presencial y remoto');
+
+CREATE TABLE catalogos.tipos_jornada(
+	id_tipo_jornada BIGSERIAL PRIMARY KEY,
+	nombre_tipo_jornada VARCHAR(150) NOT NULL,
+	descripcion TEXT DEFAULT '',
+	fecha_registro TIMESTAMP DEFAULT NOW(),
+	fecha_actualizacion TIMESTAMP DEFAULT NULL,
+	activo SMALLINT DEFAULT 1
+);
+
+INSERT INTO catalogos.tipos_jornada
+(nombre_tipo_jornada, descripcion)
+VALUES
+('Tiempo completo', 'Jornada laboral completa'),
+('Medio tiempo', 'Jornada parcial o reducida'),
+('Por horas', 'Trabajo calculado por horas laboradas'),
+('Fines de semana', 'Jornada enfocada en sábados y domingos'),
+('Temporal', 'Jornada por periodo determinado');
+
+CREATE TABLE catalogos.tipos_turno (
+	id_tipo_turno BIGSERIAL PRIMARY KEY,
+	nombre_tipo_turno VARCHAR(150) NOT NULL,
+	descripcion TEXT DEFAULT '',
+	fecha_registro TIMESTAMP DEFAULT NOW(),
+	fecha_actualizacion TIMESTAMP DEFAULT NULL,
+	activo SMALLINT DEFAULT 1
+);
+INSERT INTO catalogos.tipos_turno
+(nombre_tipo_turno, descripcion)
+VALUES
+('Matutino', 'Turno de mañana'),
+('Vespertino', 'Turno de tarde'),
+('Nocturno', 'Turno de noche'),
+('Rotativo', 'El turno puede cambiar según la operación'),
+('Mixto', 'Combina horarios de diferentes turnos'),
+('Fijo', 'Horario fijo definido por la empresa');
+
+CREATE TABLE catalogos.estatus_vacante(
+	id_estatus_vacante BIGSERIAL PRIMARY KEY,
+	nombre_estatus_vacante VARCHAR(150) NOT NULL,
+	descripcion TEXT DEFAULT '',
+	permite_postulaciones SMALLINT DEFAULT 0,
+	es_final SMALLINT DEFAULT 0,
+	fecha_registro TIMESTAMP DEFAULT NOW(),
+	fecha_actualizacion TIMESTAMP DEFAULT NULL,
+	activo SMALLINT DEFAULT 1
+);
+INSERT INTO catalogos.estatus_vacante
+(nombre_estatus_vacante, descripcion, permite_postulaciones, es_final)
+VALUES
+('Borrador', 'La vacante está capturada pero aún no se publica', 0, 0),
+('Abierta', 'La vacante está activa y recibe candidatos', 1, 0),
+('Pausada', 'La vacante está detenida temporalmente', 0, 0),
+('Cubierta', 'La vacante ya fue cubierta', 0, 1),
+('Cerrada', 'La vacante fue cerrada', 0, 1),
+('Cancelada', 'La vacante fue cancelada antes de cubrirse', 0, 1);

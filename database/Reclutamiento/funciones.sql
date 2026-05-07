@@ -184,3 +184,220 @@ BEGIN
     RETURN QUERY SELECT v_estatus, v_mensaje, v_errores_final;
 END;
 $$;
+
+
+
+CREATE OR REPLACE FUNCTION reclutamiento.registrar_actualizar_vacante(
+  p_id_vacante INT DEFAULT 0,
+  p_id_empresa INT DEFAULT 0, --Obligatorio
+  p_nombre_vacante VARCHAR(150) DEFAULT '', -- Obligatorio
+  p_descripcion TEXT DEFAULT '', -- Opcional
+  p_dias_entrevista VARCHAR(150) DEFAULT '', -- Obligatorio
+  p_horario_entrevista VARCHAR(150) DEFAULT '', -- Obligatorio
+  p_ubicacion_municipio VARCHAR(150) DEFAULT '', -- Obligatorio
+  p_ubicacion_colonia VARCHAR(150) DEFAULT '', -- Obligatorio
+  p_referencia_ubicacion VARCHAR(150) DEFAULT '', -- Opcional
+  p_direccion TEXT DEFAULT '', --Obligatorio
+  p_id_modalidad INT DEFAULT 0, --Obligatoio
+  p_id_tipo_jornada INT DEFAULT 0, --Obligatorio
+  p_id_tipo_turno INT DEFAULT 0,  --Obligatorio
+  p_dias_jornada VARCHAR(150) DEFAULT 0, --Obligatorio
+  p_horario_jornada VARCHAR(150) DEFAULT 0, --Obligatorio
+  p_sueldo_semanal NUMERIC(10, 2) DEFAULT 0, --Obligatorio
+  p_sueldo_quincenal NUMERIC(10, 2) DEFAULT 0, -- Obligatorio
+  p_sueldo_mensual NUMERIC(10, 2) DEFAULT 0, --Obligatorio
+  p_numero_vacantes_disponibles INT DEFAULT 0,  --Obligatorio
+  p_edad_minima INT DEFAULT 0,  --Opcional
+  p_edad_maxima INT DEFAULT 0,	--Opcional
+  p_id_genero_admitido INT DEFAULT 0,	--Opcional
+  p_id_escolaridad_min INT DEFAULT 0,	--Opcional
+  p_id_escolaridad_max INT DEFAULT 0,	--Opcional
+  p_requiere_carta_laboral SMALLINT DEFAULT 0,	--Opcional
+  p_requiere_carta_recomendacion SMALLINT DEFAULT 0,	--Opcional
+  p_requiere_rfc SMALLINT DEFAULT 0,	--Opcional
+  p_requiere_nss SMALLINT DEFAULT 0	--Opcional
+)
+RETURNS TABLE(
+  estatus boolean,
+  mensaje text,
+  errores text[]
+)
+LANGUAGE plpgsql
+AS $$
+DECLARE
+	v_errores text[] := '{}';
+	v_mensaje text := 'pendiente';
+BEGIN
+	--Validaciones
+	IF p_id_empresa = 0 THEN
+		v_errores := array_append(v_errores, 'No se asigno a ninguna empresa');
+	END IF;
+	
+	IF TRIM(p_nombre_vacante) = '' THEN
+		v_errores := array_append(v_errores, 'El nombre de la vacante es requerida');
+	END IF;
+	
+	IF TRIM(p_dias_entrevista) = '' THEN
+		v_errores := array_append(v_errores, 'Los dias de entrevista son requeridas');
+	END IF;
+	
+	IF TRIM(p_horario_entrevista) = '' THEN
+		v_errores := array_append(v_errores, 'El horario de entrevista es requerida');
+	END IF;
+	
+	IF TRIM(p_ubicacion_municipio) = '' THEN
+		v_errores := array_append(v_errores, 'La ubicación del municipio es requerida');
+	END IF;
+	
+	IF TRIM(p_ubicacion_colonia) = '' THEN
+		v_errores := array_append(v_errores, 'La ubicación de la colonia es requerida');
+	END IF;
+	
+	IF TRIM(p_direccion) = '' THEN
+		v_errores := array_append(v_errores, 'La dirección es requerida');
+	END IF;
+	
+	IF p_id_modalidad = 0 THEN
+		v_errores := array_append(v_errores, 'El tipo de modalidad es requerida');
+	END IF;
+	
+	IF p_id_tipo_jornada = 0 THEN
+		v_errores := array_append(v_errores, 'El tipo de jornada es requerida');
+	END IF;
+	
+	IF TRIM(p_dias_jornada) = '' THEN
+		v_errores := array_append(v_errores, 'Los días de la jornada es requerida');
+	END IF;
+	
+	IF TRIM(p_horario_jornada) = '' THEN
+		v_errores := array_append(v_errores, 'El horario de la jornada es requerida');
+	END IF;
+	
+	IF p_sueldo_semanal = 0 THEN
+		v_errores := array_append(v_errores, 'El sueldo semanal es requerida');
+	END IF;
+	
+	IF p_sueldo_quincenal = 0 THEN
+		v_errores := array_append(v_errores, 'El sueldo quincenal es requerida');
+	END IF;
+	
+	IF p_sueldo_mensual = 0 THEN
+		v_errores := array_append(v_errores, 'El sueldo mensual es requerida');
+	END IF;
+	
+	IF p_numero_vacantes_disponibles = 0 THEN
+		v_errores := array_append(v_errores, 'El número de vacantes disponibles es requerida');
+	END IF;
+
+	-- SI HAY ERRORES
+	IF coalesce(array_length(v_errores, 1), 0) > 0 THEN
+		v_mensaje := 'No fue posible guardar los datos.';
+		RETURN QUERY SELECT false, v_mensaje, v_errores;
+		RETURN;
+	END IF;
+
+	IF p_id_vacante = 0 THEN
+		INSERT INTO reclutamiento.vacantes(
+			id_empresa,
+			nombre_vacante,
+			descripcion,
+			dias_entrevista,
+			horario_entrevista,
+			ubicacion_municipio,
+			ubicacion_colonia,
+			referencia_ubicacion,
+			direccion,
+			id_modalidad,
+			id_tipo_jornada,
+			id_tipo_turno,
+			dias_jornada,
+			horario_jornada,
+			sueldo_semanal,
+			sueldo_quincenal,
+			sueldo_mensual,
+			numero_vacantes_disponibles,
+			edad_minima,
+			edad_maxima,
+			id_genero_admitido,
+			id_escolaridad_min,
+			id_escolaridad_max,
+			requiere_carta_laboral,
+			requiere_carta_recomendacion,
+			requiere_rfc,
+			requiere_nss
+		)VALUES(
+			p_id_empresa,
+			TRIM(p_nombre_vacante),
+			TRIM(p_descripcion),
+			TRIM(p_dias_entrevista),
+			TRIM(p_horario_entrevista),
+			TRIM(p_ubicacion_municipio),
+			TRIM(p_ubicacion_colonia),
+			TRIM(p_referencia_ubicacion),
+			TRIM(p_direccion),
+			p_id_modalidad,
+			p_id_tipo_jornada,
+			p_id_tipo_turno,
+			TRIM(p_dias_jornada),
+			TRIM(p_horario_jornada),
+			p_sueldo_semanal,
+			p_sueldo_quincenal,
+			p_sueldo_mensual,
+			p_numero_vacantes_disponibles,
+			p_edad_minima,
+			p_edad_maxima,
+			p_id_genero_admitido,
+			p_id_escolaridad_min,
+			p_id_escolaridad_max,
+			p_requiere_carta_laboral,
+			p_requiere_carta_recomendacion,
+			p_requiere_rfc,
+			p_requiere_nss
+		);
+		RETURN QUERY 
+		SELECT true, 'Vacante registrada con éxito.', ARRAY[]::text[];
+		
+	ELSE
+		IF EXISTS(SELECT 1 FROM reclutamiento.vacantes WHERE id_vacante = p_id_vacante AND activo = 1) THEN
+			UPDATE reclutamiento.vacantes
+				SET
+				id_empresa = p_id_empresa,
+				nombre_vacante = TRIM(p_nombre_vacante),
+				descripcion = TRIM(p_descripcion),
+				dias_entrevista = TRIM(p_dias_entrevista),
+				horario_entrevista = TRIM(p_horario_entrevista),
+				ubicacion_municipio = TRIM(p_ubicacion_municipio),
+				ubicacion_colonia = TRIM(p_ubicacion_colonia),
+				referencia_ubicacion = TRIM(p_referencia_ubicacion),
+				direccion = TRIM(p_direccion),
+				id_modalidad = p_id_modalidad,
+				id_tipo_jornada = p_id_tipo_jornada,
+				id_tipo_turno = p_id_tipo_turno,
+				dias_jornada = TRIM(p_dias_jornada),
+				horario_jornada = TRIM(p_horario_jornada),
+				sueldo_semanal = p_sueldo_semanal,
+				sueldo_quincenal = p_sueldo_quincenal,
+				sueldo_mensual = p_sueldo_mensual,
+				numero_vacantes_disponibles = p_numero_vacantes_disponibles,
+				edad_minima = p_edad_minima,
+				edad_maxima = p_edad_maxima,
+				id_genero_adminitido = p_id_genero_admitido,
+				id_escolaridad_min = p_id_escolaridad_min,
+				id_escolaridad_max = p_id_escolridad_max,
+				requiere_carta_laboral = p_requiere_carta_laboral,
+				requiere_carta_recomendacion = p_requiere_carta_recomendacion,
+				requiere_rfc = p_requiere_rfc,
+				requiere_nss = p_requiere_nss,
+				fecha_actualizacion = NOW()
+			WHERE id_vacante = p_id_vacante AND activo = 1;
+			RETURN QUERY SELECT true, 'Vacante actualizada con éxito.', ARRAY[]::TEXT[];
+		ELSE
+			v_mensaje := 'No fue posible guardar los datos.';
+			v_errores := array_append(v_errores, 'La vacante no fue encontrada.');
+
+			RETURN QUERY SELECT false, v_mensaje, v_errores;
+		END IF;
+	END IF;
+
+END;
+$$;

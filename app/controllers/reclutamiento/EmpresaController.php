@@ -58,7 +58,7 @@ class EmpresaController extends BaseController{
     public function obtenerEmpresa(Request $request, Response $response, $args) {
         try{
             $res = [
-                'estatus' => true,
+                'estatus' => 1,
                 'mensaje' => 'Pendiente',
                 'mensajes_error' => [],
                 'data' => []
@@ -73,7 +73,7 @@ class EmpresaController extends BaseController{
                 }
             }
             if(count($res['mensajes_error']) > 0){
-                $res['estatus'] = false;
+                $res['estatus'] = 0;
                 $res['mensaje'] = 'Error en la peticion';
             }else{
                 

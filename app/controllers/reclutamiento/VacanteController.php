@@ -5,6 +5,7 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use App\Controllers\BaseController;
 use Slim\Views\Twig;
 use App\Utils\Helpers;
+use App\Models\Reclutamiento\VacantesModel;
 
 class VacanteController extends BaseController{
     const ID_MENU = 7;
@@ -14,6 +15,30 @@ class VacanteController extends BaseController{
          $usuario = $this->asignacionVariablesPlantilla();
         $tempalte_vars['usuario'] = $usuario['usuario'];
         return Twig::fromRequest($request)->render($response, "modulos/reclutamiento/vacantes.twig", $template_vars);
+    }
+
+    public function obtenerVacantes(Request $request, Response $response, $args) {
+        $res = [
+                'estatus' => true,
+                'mensaje' => 'Pendiente',
+                'mensajes_error' => [],
+                'data' => []
+            ];
+        try{
+            
+            $vacantes = VacantesModel::orderBy('id_vacante', 'ASC')->get();
+            $res['data'] = $vacantes;
+            $res['mensaje'] = (count($vacantes) > 0) ? 'Datos encontrados.' : 'Sin datos encontrados.';
+            
+        }catch(\Exception $e){
+            $mensaje = 'Error en línea: ' . $e->getLine(). ' '. $e->getMessage();
+            $res['estatus'] = 0;
+            $res['mensaje'] = $mensaje;
+            $res['data'] = [];
+
+            return $this->jsonResponse($response, $res, 500);
+        }
+        return $this->jsonResponse($response, $res);
     }
 
     public function guardarDatos(Request $request, Response $response, $args){
@@ -26,25 +51,86 @@ class VacanteController extends BaseController{
         try{
 
             $datos = json_decode($request->getBody()->getContents(), true);
+
             $id_vacante = (isset($datos['id_vacante'])) ? $datos['id_vacante'] : 0;
             $id_empresa = (isset($datos['id_empresa'])) ? $datos['id_empresa'] : 0;
             $nombre_vacante = (isset($datos['nombre_vacante'])) ? trim($datos['nombre_vacante']) : "";
             $descripcion = (isset($datos['descripcion'])) ? trim($datos['descripcion']) : "";
             $dias_entrevista = (isset($datos['dias_entrevista'])) ? trim($datos['dias_entrevista']) : "";
             $horario_entrevista = (isset($datos['horario_entrevista'])) ? trim($datos['horario_entrevista']) : "";
-            $plazas = (isset($datos['plazas'])) ? $datos['plazas'] : 0;
+            $ubicacion_municipio = (isset($datos['ubicacion_municipio'])) ? trim($datos['ubicacion_municipio'] ): "";
+            $ubicacion_colonia = (isset($datos['ubicacion_colonia'])) ? trim($datos['ubicacion_colonia']) : "";
+            $referencia_ubicacion = (isset($datos['referencia_ubicacion'])) ? trim($datos['referencia_ubicacion']) : "";
+            $direccion = (isset($datos['direccion'])) ? trim($datos['direccion']) : "";
+            $id_modalidad = (isset($datos['id_modalidad'])) ? $datos['id_modalidad'] : 0;
+            $id_tipo_jornada = (isset($datos['id_tipo_jornada'])) ? $datos['id_tipo_jornada'] : 0;
+            $id_tipo_turno = (isset($datos['id_tipo_turno'])) ? $datos['id_tipo_turno'] : 0;
+            $dias_jornada = (isset($datos['dias_jornada'])) ? trim($datos['dias_jornada']) : "";
+            $horario_jornada = (isset($datos['horario_jornada'])) ? trim($datos['horario_jornada']) : "";
+            $sueldo_semanal = (isset($datos['sueldo_semanal'])) ? $datos['sueldo_semanal'] : 0;
+            $sueldo_quincenal= (isset($datos['sueldo_quincenal'])) ? $datos['sueldo_quincenal'] : 0;
+            $sueldo_mensual = (isset($datos['sueldo_mensual'])) ? $datos['sueldo_mensual'] : 0;
+            $numero_vacantes_disponibles = (isset($datos['numero_vacantes_disponibles'])) ? $datos['numero_vacantes_disponibles'] : 0;
+            $edad_minima = (isset($datos['edad_minima'])) ? $datos['edad_minima'] : 0;
+            $edad_maxima = (isset($datos['edad_maxima'])) ? $datos['edad_maxima'] : 0;
+            $id_genero_admitido = (isset($datos['id_genero_admitido'])) ? $datos['id_genero_admitido'] : 0;
+            $id_escolaridad_min = (isset($datos['id_escolaridad_min'])) ? $datos['id_escolaridad_min'] : 0;
+            $id_escolaridad_max = (isset($datos['id_escolaridad_max'])) ? $datos['id_escolaridad_max'] : 0;
+            $requiere_carta_laboral = (isset($datos['requiere_carta_laboral'])) ? $datos['requiere_carta_laboral'] : 0;
+            $requiere_carta_recomendacion = (isset($datos['requiere_carta_recomendacion'])) ? $datos['requiere_carta_recomendacion'] : 0;
+            $requiere_rfc = (isset($datos['requiere_rfc'])) ? $datos['requiere_rfc'] : 0;
+            $requiere_nss = (isset($datos['requiere_nss'])) ? $datos['requiere_nss'] : 0;
+            //Validacion de campos obligatorios
+            $campos_obligatorios = ['id_empresa', 'nombre_vacante', 'dias_entrevista', 'horario_entrevista','ubicacion_municipio', 'ubicacion_colonia', 'direccion', 'id_modalidad', 'id_tipo_jornada', 'id_tipo_turno', 'dias_jornada', 'horario_jornada', 'sueldo_semanal', 'sueldo_quincenal', 'sueldo_mensual', 'numero_vacantes_disponibles'];
+            
+            foreach($campos_obligatorios as $campo_obligatorio){
+                if(${$campo_obligatorio} == 0 || trim(${$campo_obligatorio}) == ""){
+                    array_push($res['mensajes_error'], $campo_obligatorio. ' es un campo obligatorio');
+                }
+            }
+            if(count($res['mensajes_error']) > 0){
+                $res['estatus'] = 0;
+                $res['mensaje'] = 'Error en la peticion';
+            }
+            if($res['estatus'] == 1){
+                //Validacion de tipos numericos
+                $campos_numericos = ['id_vacante',  'id_empresa','id_modalidad', 'id_tipo_jornada', 'id_tipo_turno', 'sueldo_semanal', 'sueldo_quincenal','sueldo_mensual', 'numero_vacantes_disponibles', 'edad_minima', 'edad_maxima', 'id_genero_admitido', 'id_escolaridad_min', 'id_escolaridad_max'];
 
-            if(is_numeric($id_vacante)){
-                array_push($res['mensajes_error'], "El id de la vacante debe ser numérica");
-            }
-            if(is_numeric($id_empresa)){
-                array_push($res['mensajes_error'], "El id de la empresa debe ser numérica");
-            }
-            if(is_numeric($plazas)){
-                array_push($res['mensajes_error'], "El total de plazas de la vacante debe ser numérica");
-            }
+                foreach($campos_numericos as $campo_numerico){
+                    if(!is_numeric(${$campo_numerico})){
+                        array_push($res['mensajes_error'], $campo_numerico . ' debe ser numérico');
+                    }
+                }
+                //Validacion de tipos Booleanos
+                $campos_booleanos = [
+                    'requiere_carta_laboral',
+                    'requiere_carta_recomendacion',
+                    'requiere_rfc',
+                    'requiere_nss'
+                ];
+                foreach ($campos_booleanos as $campo_booleano) {
 
-            die(json_encode($datos));
+                    $valor = ${$campo_booleano};
+
+                    if (!in_array((int)$valor, [0, 1], true)) {
+                        array_push(
+                            $res['mensajes_error'],
+                            $campo_booleano . ' solo permite 0 o 1'
+                        );
+                    }
+                }
+                if(count($res['mensajes_error']) > 0){
+                    $res['estatus'] = 0;
+                    $res['mensaje'] = 'Error en la peticion';
+                }
+            }
+            
+
+            
+            if($res['estatus'] == 1){
+                $guardado = VacantesModel::registrarActualizarVacante($id_vacante, $id_empresa, $nombre_vacante, $descripcion, $dias_entrevista, $horario_entrevista, $ubicacion_municipio, $ubicacion_colonia, $referencia_ubicacion, $direccion, $id_modalidad, $id_tipo_jornada, $id_tipo_turno, $dias_jornada, $horario_jornada, $sueldo_semanal, $sueldo_quincenal, $sueldo_mensual, $numero_vacantes_disponibles, $edad_minima, $edad_maxima, $id_genero_admitido, $id_escolaridad_min, $id_escolaridad_max, $requiere_carta_laboral, $requiere_carta_recomendacion, $requiere_rfc, $requiere_nss);
+                die(json_encode($guardado));
+            }
         }catch(\Throwable $e){
             $res['estatus'] = 0;
             $res['mensaje'] = 'Error interno en el servidor';
@@ -54,5 +140,6 @@ class VacanteController extends BaseController{
             ];
             return $this->jsonResponse($response, $res, 500);
         }
+        return $this->jsonResponse($response, $res);
     }
 }

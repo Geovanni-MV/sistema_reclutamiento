@@ -1,7 +1,7 @@
 {% extends 'Componentes/LayoutModulos.twig' %}
 
 
-{% block titulo %} Empresas {% endblock %}
+{% block titulo %} Vacantes {% endblock %}
 
 
 {% block head %}{% endblock %}
@@ -13,29 +13,29 @@
     
     <div class="d-flex justify-content-between align-items-center">
         <h1 class="m-0">{{ titulo_modulo }}</h1>
-        <button id="nueva_empresa" class="btn btn-warning"><i class="bi bi-plus-circle me-2"></i>Ingresar Empresa</button>
+        <button id="nuevos_datos" class="btn btn-warning"><i class="bi bi-plus-circle me-2"></i>Ingresar Vacante</button>
     </div>
 
     <div class="table-responsive">
-      <table id="tablaEmpresas" class="table table-hover w-100 border"></table>
+      <table id="tabla_datos" class="table table-hover w-100 border"></table>
     </div>
 
-    <div class="modal fade" id="modal_empresa_formulario" tabindex="-1" aria-labelledby="empresa_formularioLabel" aria-hidden="true">
+    <div class="modal fade" id="modal_formulario_principal" tabindex="-1" aria-labelledby="modal_formulario_principal" aria-hidden="true">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="empresa_formularioLabel">Formulario de Empresa</h5>
+                    <h5 class="modal-title" id="modal_formulario_principal">Formulario de Vacante</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
 
                 <div class="modal-body">
-                    <form id="empresa_formulario">
+                    <form id="formulario_principal">
                         <div class="row g-3">
                             <div class="col-md-6">
-                                <label for="nombre_empresa" class="form-label">Nombre de la Empresa</label>
-                                <input type="text" class="form-control" id="nombre_empresa" name="nombre_empresa" placeholder="Ingrese el nombre de la empresa" >
+                                <label for="nombre_vacante" class="form-label">Nombre de la Vacante</label>
+                                <input type="text" class="form-control" id="nombre_vacante" name="nombre_vacante" placeholder="Ingrese el nombre de la vacante" >
                             </div>
-                            <input type="hidden" id="id_empresa" value="0"></input>
+                            <input type="hidden" id="id_vacante" value="0"></input>
                         </div>
                     </form>
                 </div>
@@ -49,8 +49,6 @@
             </div>
         </div>
     </div>
-    
-    {% include '/Componentes/PreguntasPersonalizadas/PreguntasPersonalizadas.twig' %}
 
     <div id="overlay-carga" class="overlay-carga d-none">
       <div class="text-center">
@@ -62,7 +60,6 @@
 
 
 {% block scripts %}
-{% include '/Componentes/PreguntasPersonalizadas/PreguntasPersonalizadasScript.twig' %}
 <script src="https://cdn.datatables.net/2.0.8/js/dataTables.js"></script>
 <script src="https://cdn.datatables.net/2.0.8/js/dataTables.bootstrap5.js"></script>
 <script>
@@ -70,7 +67,7 @@
 const configuracion = {
   dataTable: {
     tabla: null,
-    idTabla: "#tablaEmpresas",
+    idTabla: "#tabla_datos",
     recargarTabla: function () {
       if (this.tabla) {
         this.tabla.ajax.reload(null, false);
@@ -85,7 +82,7 @@ const configuracion = {
 
       this.tabla = $(this.idTabla).DataTable({
         ajax: function (data, callback, settings) {
-          configuracion.peticionesHttp.getEmpresas()
+          configuracion.peticionesHttp.getVacantes()
             .then(function (respuesta) {
               callback({
                 data: respuesta.data || []
@@ -107,17 +104,25 @@ const configuracion = {
         ordering: false,
         order: [[0, 'asc']],
         columns: [
-          { title: "Id", data: "id_empresa", width: "70px", className: "text-center" },
-          { title: "Nombre Empresa", data: "nombre_empresa", width: "160px" },
-          { title: "Logo", data: "img_logo_url", width: "160px" },
+          { title: "Id", data: "id_vacante", width: "70px", className: "text-center" },
+          { title: "Nombre Vacante", data: "nombre_vacante", width: "160px" },
+          { title: "Vacantes Disponibles", data: "numero_vacantes_disponibles", width: "160px" },
+          { title: "Días Entrevista", data: "dias_entrevista", width: "160px" },
+          { title: "Horario Entrevista", data: "horario_entrevista", width: "160px" },
+          { title: "Modalidad", data: "id_modalidad", width: "160px" },
+          { title: "Tipo Jornada", data: "id_tipo_jornada", width: "160px" },
+          { title: "Tipo Turno", data: "id_tipo_turno", width: "160px" },
+          { title: "Días Jornada", data: "dias_jornada", width: "160px" },
+          { title: "Horario Jornada", data: "horario_jornada", width: "160px" },
+          { title: "Sueldo Quincenal", data: "sueldo_quincenal", width: "160px" },
           { title: "F. Registro", data: "fecha_registro", width: "200px", className:"text-start" },
           { title: "F. Actualización", data: "fecha_actualizacion", width: "220px", className:"text-start" },
           { title: "Activo", data: "activo", width: "100px", className: "text-center" },
-          { title: "Acciones", data: "id_empresa", width: "140px" }
+          { title: "Acciones", data: "id_vacante", width: "140px" }
         ],
         columnDefs: [
           {
-            targets: [3,4],
+            targets: [11,12],
             className: "text-start",
             render: function (data, type, row, meta) {
               let fecha = "";
@@ -128,19 +133,19 @@ const configuracion = {
             }
           },
           {
-            targets: 5,
+            targets: 13,
             className: "text-center",
             render: function (data, type, row, meta) {
               const is_check = (data == 1) ? "checked" : "";
               return `
                 <div class="d-flex justify-content-center align-items-center">
-                  <label class="switch-si-no m-0" for="estatus_${row.id_empresa}">
+                  <label class="switch-si-no m-0" for="estatus_${row.id_vacante}">
                     <input 
                       type="checkbox"
                       class="cambiar-estatus"
-                      id="estatus_${row.id_empresa}"
-                      name="activo_${row.id_empresa}"
-                      data-id_empresa="${row.id_empresa}"
+                      id="estatus_${row.id_vacante}"
+                      name="activo_${row.id_vacante}"
+                      data-id_vacante="${row.id_vacante}"
                       ${is_check}
                     >
                     <span class="slider"></span>
@@ -150,22 +155,14 @@ const configuracion = {
             }
           },
           {
-            targets: 6,
+            targets: 14,
             className: "text-center",
             orderable: false,
             searchable: false,
             render: function (data, type, row, meta) {
               return `
-                <button class="btn btn-link p-0 text-decoration-none text-primary actualizar-datos" data-id_empresa="${data}" data-toggle="tooltip" data-placement="top" title="Cambiar datos">
+                <button class="btn btn-link p-0 text-decoration-none text-primary actualizar-datos" data-id_vacante="${data}" data-toggle="tooltip" data-placement="top" title="Cambiar datos">
                   <i class="bi bi-pencil-square me-1"></i>
-                </button>
-
-                <button class="btn btn-link p-0 text-decoration-none text-primary preguntas-personalizadas" data-id_empresa="${data}" data-toggle="tooltip" data-placement="top" title="Preguntas personalizadas">
-                  <i class="bi bi-ui-checks me-1"></i>
-                </button>
-
-                <button class="btn btn-link p-0 text-decoration-none text-primary" data-id_empresa="${data}" data-toggle="tooltip" data-placement="top" title="Subir logo de empresa">
-                  <i class="bi bi-upload me-1"></i>
                 </button>
               `;
             }
@@ -186,26 +183,26 @@ const configuracion = {
           }
         },
         initComplete: function () {
-          $('#tablaEmpresas thead th').addClass('text-light-emphasis');
-          $('#tablaEmpresas tbody td').addClass('text-body-secondary');
+          $(configuracion.dataTable.idTabla+' thead th').addClass('text-light-emphasis');
+          $(configuracion.dataTable.idTabla+' tbody td').addClass('text-body-secondary');
         },
         drawCallback: function () {
-          $('#tablaEmpresas tbody td').addClass('text-body-secondary');
+          $(configuracion.dataTable.idTabla+' tbody td').addClass('text-body-secondary');
         }
       });
     }
   },
-  formularioEmpresa : {
-    modalId: "#modal_empresa_formulario",
-    formularioEmpresaId : "#empresa_formulario"
+  formulario : {
+    modalId: "#modal_formulario_principal",
+    formulario_principal_id : "#formulario_principal"
   },
   peticionesHttp:{
-    getEmpresas: async function () {
+    getVacantes: async function () {
       try {
         configuracion.spinnerUi.mostrarOverlay();
         const data = await $.ajax({
           method: "GET",
-          url: "{{ url_for('empresas.obtenerempresas') }}"
+          url: "{{ url_for('vacantes.obtenervacantes') }}"
         });
 
         return data;
@@ -219,14 +216,14 @@ const configuracion = {
       }
     },
 
-    getEmpresa: async function (id_empresa) {
+    getVacante: async function (id_vacante) {
       try {
         configuracion.spinnerUi.mostrarOverlay();
 
         const data = await $.ajax({
           method: "GET",
-          url: "{{ url_for('empresas.obtenerempresa') }}",
-          data: {id_empresa : id_empresa}
+          url: "{{ url_for('vacantes.obtenervacante') }}",
+          data: {id_vacante : id_vacante}
         });
         return data;
       } catch (error) {
@@ -239,11 +236,11 @@ const configuracion = {
       }
     },
  
-    postGuardarEmpresa: async function (payload) {
+    postGuardarVacante: async function (payload) {
       try {
         const data = await $.ajax({
           method: "POST",
-          url: "{{ url_for('empresas.guardardatos') }}",
+          url: "{{ url_for('vacante.guardardatos') }}",
           contentType: "application/json",
           dataType: "json",
           data: JSON.stringify(payload)
@@ -258,11 +255,11 @@ const configuracion = {
         console.log("Siempre se ejecuta");
       }
     },
-    postCambioEstatus: async function (payload) {
+    postCambioEstatusVacante: async function (payload) {
       try {
         const data = await $.ajax({
           method: "POST",
-          url: "{{ url_for('empresas.cambiarestatus') }}",
+          url: "{{ url_for('vacante.cambiarestatus') }}",
           contentType: "application/json",
           dataType: "json",
           data: JSON.stringify(payload)
@@ -303,88 +300,65 @@ const configuracion = {
   
 };
 
-function eliminarElemento(id_elemento){
-  $("#" + id_elemento).remove();
-}
-
 
 $(document).ready(function () {
   configuracion.dataTable.inicializacionTabla();
-  CONF_PREG_PERSO.inicializacion();
-  $("#nueva_empresa").on('click',function(){
+  $("#nuevos_datos").on('click',function(){
     console.log('agregar nuevo empresa');
-    $(configuracion.formularioEmpresa.formularioEmpresaId)[0].reset();
-    $(configuracion.formularioEmpresa.formularioEmpresaId + " #id_empresa").val(0);
-    $(configuracion.formularioEmpresa.modalId).modal('show');
+    $(configuracion.formulario.formulario_principal_id)[0].reset();
+    $(configuracion.formulario.formulario_principal_id + " #id_vacante").val(0);
+    $(configuracion.formulario.modalId).modal('show');
   });
 
   $(document).on('click',configuracion.dataTable.idTabla + ' .actualizar-datos', function(){
-    let id_empresa = $(this).data('id_empresa');
-    console.log('agregar actualizar empresa: '+ id_empresa);
-    $(configuracion.formularioEmpresa.formularioEmpresaId + " #input_clave").addClass('d-none');
-    configuracion.peticionesHttp.getEmpresa(id_empresa).then(function(data){
+    let id_vacante = $(this).data('id_vacante');
+    console.log('agregar actualizar vacante: '+ id_vacante);
+    $(configuracion.formulario.formulario_principal_id + " #input_clave").addClass('d-none');
+    configuracion.peticionesHttp.getEmpresa(id_vacante).then(function(data){
       const datos = data.data;
-      $(configuracion.formularioEmpresa.formularioEmpresaId + " #id_empresa").val(datos.id_empresa);
-      $(configuracion.formularioEmpresa.formularioEmpresaId + " #nombre_empresa").val(datos.nombre_empresa);
+      $(configuracion.formulario.formulario_principal_id + " #id_vacante").val(datos.id_vacante);
+      $(configuracion.formulario.formulario_principal_id + " #nombre_empresa").val(datos.nombre_empresa);
       console.log(data);
-      $(configuracion.formularioEmpresa.modalId).modal('show');
+      $(configuracion.formulario.modalId).modal('show');
     });
   });
 
-  $(configuracion.formularioEmpresa.formularioEmpresaId).submit(function(e){
+  $(configuracion.formulario.formulario_principal_id).submit(function(e){
     e.preventDefault();
     console.log("onclick envio_datos_empresa");
     const payload = {
-      id_empresa: $(configuracion.formularioEmpresa.formularioEmpresaId + " #id_empresa").val(),
-      nombre_empresa: $(configuracion.formularioEmpresa.formularioEmpresaId + " #nombre_empresa").val()
+      id_vacante: $(configuracion.formulario.formulario_principal_id + " #id_vacante").val(),
+      nombre_empresa: $(configuracion.formulario.formulario_principal_id + " #nombre_empresa").val()
     };
+    /*
     configuracion.peticionesHttp.postGuardarEmpresa(payload).then(function(data){
       if(data.estatus){
-        $(configuracion.formularioEmpresa.formularioEmpresaId)[0].reset();
-        $(configuracion.formularioEmpresa.modalId).modal('hide');
+        $(configuracion.formulario.formulario_principal_id)[0].reset();
+        $(configuracion.formulario.modalId).modal('hide');
         configuracion.dataTable.recargarTabla();
       }else{
         window.alert(data.mensaje);
       }
       console.log(data);
     });
-    /*Se genera el post*/
-    console.log(payload);
+    /*Se genera el post
+    console.log(payload);*/
   });
 
   $(document).on('change', configuracion.dataTable.idTabla + " .cambiar-estatus", function(){
-    const id_empresa = $(this).data('id_empresa');
+    const id_vacante = $(this).data('id_vacante');
     const estatus_cambio = $(this).prop('checked') ? 1 : 0;
     const payload = {
-      id_empresa : id_empresa,
+      id_vacante : id_vacante,
       estatus_cambio : estatus_cambio
     };
     console.log(payload);
-    
+    /*
     configuracion.peticionesHttp.postCambioEstatus(payload).then(function(data){
       if(!data.estatus){
         window.alert(data.mensaje);
         configuracion.dataTable.recargarTabla();
       }
-    });
-  });
-  /**
-  FUNCIONES DE CONFIGURACION DE PREGUNTAS
-  */
-  $(document).on('click', configuracion.dataTable.idTabla + ' .preguntas-personalizadas', function(){
-    console.log('preguntas personalizadas');
-    let id_empresa = $(this).data('id_empresa');
-    CONF_PREG_PERSO.FUNCIONES.mostrarModal(id_empresa);
-    /*
-    let id_empresa = $(this).data('id_empresa');
-    console.log('agregar actualizar empresa: '+ id_empresa);
-    $(configuracion.formularioEmpresa.formularioEmpresaId + " #input_clave").addClass('d-none');
-    configuracion.peticionesHttp.getEmpresa(id_empresa).then(function(data){
-      const datos = data.data;
-      $(configuracion.formularioEmpresa.formularioEmpresaId + " #id_empresa").val(datos.id_empresa);
-      $(configuracion.formularioEmpresa.formularioEmpresaId + " #nombre_empresa").val(datos.nombre_empresa);
-      console.log(data);
-      
     });*/
   });
   $(function () {
