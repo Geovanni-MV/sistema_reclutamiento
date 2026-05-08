@@ -26,7 +26,7 @@ class VacanteController extends BaseController{
             ];
         try{
             
-            $vacantes = VacantesModel::orderBy('id_vacante', 'ASC')->get();
+            $vacantes = VacantesModel::consultarVacantes();
             $res['data'] = $vacantes;
             $res['mensaje'] = (count($vacantes) > 0) ? 'Datos encontrados.' : 'Sin datos encontrados.';
             
@@ -65,8 +65,18 @@ class VacanteController extends BaseController{
             $id_modalidad = (isset($datos['id_modalidad'])) ? $datos['id_modalidad'] : 0;
             $id_tipo_jornada = (isset($datos['id_tipo_jornada'])) ? $datos['id_tipo_jornada'] : 0;
             $id_tipo_turno = (isset($datos['id_tipo_turno'])) ? $datos['id_tipo_turno'] : 0;
+            
+            $tiene_turno_matutino = (isset($datos['tiene_turno_matutino'])) ? $datos['tiene_turno_matutino'] : 0;
+            $horario_matutino = (isset($datos['horario_matutino'])) ? $datos['horario_matutino'] : "";
+            $comentario_extra_horario_matutino = (isset($datos['comentario_extra_horario_matutino'])) ? $datos['comentario_extra_horario_matutino'] : "";
+            $tiene_turno_vespertino = (isset($datos['tiene_turno_vespertino'])) ? $datos['tiene_turno_vespertino'] : 0;
+            $horario_vespertino = (isset($datos['horario_vespertino'])) ? $datos['horario_vespertino'] : "";
+            $comentario_extra_horario_vespertino = (isset($datos['comentario_extra_horario_vespertino'])) ? $datos['comentario_extra_horario_vespertino'] : "";
+            $tiene_turno_nocturno = (isset($datos['tiene_turno_nocturno'])) ? $datos['tiene_turno_nocturno'] : 0;
+            $horario_nocturno = (isset($datos['horario_nocturno'])) ? $datos['horario_nocturno'] : "";
+            $comentario_extra_horario_nocturno = (isset($datos['comentario_extra_horario_nocturno'])) ? $datos['comentario_extra_horario_nocturno'] : "";
+
             $dias_jornada = (isset($datos['dias_jornada'])) ? trim($datos['dias_jornada']) : "";
-            $horario_jornada = (isset($datos['horario_jornada'])) ? trim($datos['horario_jornada']) : "";
             $sueldo_semanal = (isset($datos['sueldo_semanal'])) ? $datos['sueldo_semanal'] : 0;
             $sueldo_quincenal= (isset($datos['sueldo_quincenal'])) ? $datos['sueldo_quincenal'] : 0;
             $sueldo_mensual = (isset($datos['sueldo_mensual'])) ? $datos['sueldo_mensual'] : 0;
@@ -81,20 +91,21 @@ class VacanteController extends BaseController{
             $requiere_rfc = (isset($datos['requiere_rfc'])) ? $datos['requiere_rfc'] : 0;
             $requiere_nss = (isset($datos['requiere_nss'])) ? $datos['requiere_nss'] : 0;
             //Validacion de campos obligatorios
-            $campos_obligatorios = ['id_empresa', 'nombre_vacante', 'dias_entrevista', 'horario_entrevista','ubicacion_municipio', 'ubicacion_colonia', 'direccion', 'id_modalidad', 'id_tipo_jornada', 'id_tipo_turno', 'dias_jornada', 'horario_jornada', 'sueldo_semanal', 'sueldo_quincenal', 'sueldo_mensual', 'numero_vacantes_disponibles'];
+            $campos_obligatorios = ['id_empresa', 'nombre_vacante', 'dias_entrevista', 'horario_entrevista','ubicacion_municipio', 'ubicacion_colonia', 'direccion', 'id_modalidad', 'id_tipo_jornada', 'id_tipo_turno', 'dias_jornada',  'sueldo_semanal', 'sueldo_quincenal', 'sueldo_mensual', 'numero_vacantes_disponibles'];
             
             foreach($campos_obligatorios as $campo_obligatorio){
                 if(${$campo_obligatorio} == 0 || trim(${$campo_obligatorio}) == ""){
                     array_push($res['mensajes_error'], $campo_obligatorio. ' es un campo obligatorio');
                 }
             }
+
             if(count($res['mensajes_error']) > 0){
                 $res['estatus'] = 0;
                 $res['mensaje'] = 'Error en la peticion';
             }
             if($res['estatus'] == 1){
                 //Validacion de tipos numericos
-                $campos_numericos = ['id_vacante',  'id_empresa','id_modalidad', 'id_tipo_jornada', 'id_tipo_turno', 'sueldo_semanal', 'sueldo_quincenal','sueldo_mensual', 'numero_vacantes_disponibles', 'edad_minima', 'edad_maxima', 'id_genero_admitido', 'id_escolaridad_min', 'id_escolaridad_max'];
+                $campos_numericos = ['id_vacante',  'id_empresa','id_modalidad', 'id_tipo_jornada', 'id_tipo_turno',  'tiene_turno_matutino', 'tiene_turno_vespertino', 'tiene_turno_nocturno', 'sueldo_semanal', 'sueldo_quincenal','sueldo_mensual', 'numero_vacantes_disponibles', 'edad_minima', 'edad_maxima', 'id_genero_admitido', 'id_escolaridad_min', 'id_escolaridad_max' ];
 
                 foreach($campos_numericos as $campo_numerico){
                     if(!is_numeric(${$campo_numerico})){
@@ -123,12 +134,60 @@ class VacanteController extends BaseController{
                     $res['estatus'] = 0;
                     $res['mensaje'] = 'Error en la peticion';
                 }
+                //Validacion de horarios
+                if($tiene_turno_matutino == 0 && $tiene_turno_vespertino == 0 && $tiene_turno_nocturno == 0){
+                    array_push($res['mensajes_error'], 'Almenos un turno debe estar activo');
+                }else{
+                    if($tiene_turno_matutino <> 0 && $horario_matutino == ""){
+                        array_push($res['mensajes_error'], 'El horario del turno matutino es obligatorio');
+                    }
+                    if($tiene_turno_vespertino <> 0 && $horario_vespertino == ""){
+                        array_push($res['mensajes_error'], 'El horario del turno matutino es obligatorio');
+                    }
+                    if($tiene_turno_nocturno <> 0 && $horario_nocturno == ""){
+                        array_push($res['mensajes_error'], 'El horario del turno matutino es obligatorio');
+                    }
+                }
             }
             
-
-            
             if($res['estatus'] == 1){
-                $guardado = VacantesModel::registrarActualizarVacante($id_vacante, $id_empresa, $nombre_vacante, $descripcion, $dias_entrevista, $horario_entrevista, $ubicacion_municipio, $ubicacion_colonia, $referencia_ubicacion, $direccion, $id_modalidad, $id_tipo_jornada, $id_tipo_turno, $dias_jornada, $horario_jornada, $sueldo_semanal, $sueldo_quincenal, $sueldo_mensual, $numero_vacantes_disponibles, $edad_minima, $edad_maxima, $id_genero_admitido, $id_escolaridad_min, $id_escolaridad_max, $requiere_carta_laboral, $requiere_carta_recomendacion, $requiere_rfc, $requiere_nss);
+                $guardado = VacantesModel::registrarActualizarVacante(
+                    $id_vacante,
+                    $id_empresa,
+                    $nombre_vacante,
+                    $descripcion,
+                    $dias_entrevista,
+                    $horario_entrevista,
+                    $ubicacion_municipio,
+                    $ubicacion_colonia,
+                    $referencia_ubicacion,
+                    $direccion,
+                    $id_modalidad,
+                    $id_tipo_jornada,
+                    $id_tipo_turno,
+                    $tiene_turno_matutino,
+                    $horario_matutino,
+                    $comentario_extra_horario_matutino,
+                    $tiene_turno_vespertino,
+                    $horario_vespertino,
+                    $comentario_extra_horario_vespertino,
+                    $tiene_turno_nocturno,
+                    $horario_nocturno,
+                    $comentario_extra_horario_nocturno,
+                    $dias_jornada,
+                    $sueldo_semanal,
+                    $sueldo_quincenal,
+                    $sueldo_mensual,
+                    $numero_vacantes_disponibles,
+                    $edad_minima,
+                    $edad_maxima,
+                    $id_genero_admitido,
+                    $id_escolaridad_min,
+                    $id_escolaridad_max,
+                    $requiere_carta_laboral,
+                    $requiere_carta_recomendacion,
+                    $requiere_rfc,
+                    $requiere_nss);
                 die(json_encode($guardado));
             }
         }catch(\Throwable $e){

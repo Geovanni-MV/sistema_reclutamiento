@@ -14,13 +14,14 @@ CREATE TABLE catalogos.localidades(
 );
 
 --Tabla: Genero
-CREATE TABLE catalogos.genero(
+CREATE TABLE catalogos.generos(
 	id_genero BIGSERIAL PRIMARY KEY,
 	nombre_genero VARCHAR(150) NOT NULL,
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
 	activo SMALLINT NOT NULL DEFAULT 1
 );
+--INSERT INTO catalogos.generos(nombre_genero)VALUES('Masculino'),('Femenino')
 --Tabla: Estados Civiles
 
 CREATE TABLE catalogos.estados_civiles(
@@ -99,7 +100,7 @@ VALUES
 */
 
 CREATE TABLE catalogos.modalidades(
-	id_modalidades BIGSERIAL PRIMARY KEY,
+	id_modalidad BIGSERIAL PRIMARY KEY,
 	nombre_modalidad VARCHAR(150) NOT NULL,
 	descripcion TEXT DEFAULT '',
 	fecha_registro TIMESTAMP DEFAULT NOW(),
@@ -143,12 +144,10 @@ CREATE TABLE catalogos.tipos_turno (
 INSERT INTO catalogos.tipos_turno
 (nombre_tipo_turno, descripcion)
 VALUES
-('Matutino', 'Turno de mañana'),
-('Vespertino', 'Turno de tarde'),
-('Nocturno', 'Turno de noche'),
-('Rotativo', 'El turno puede cambiar según la operación'),
-('Mixto', 'Combina horarios de diferentes turnos'),
-('Fijo', 'Horario fijo definido por la empresa');
+('Fijo', 'El candidato trabaja siempre el mismo turno'),
+('Rotativo', 'El candidato rota entre diferentes turnos'),
+('A elegir', 'El candidato puede elegir entre los turnos disponibles'),
+('Mixto', 'Puede combinar diferentes horarios según operación');
 
 CREATE TABLE catalogos.estatus_vacante(
 	id_estatus_vacante BIGSERIAL PRIMARY KEY,

@@ -30,14 +30,17 @@
 
                 <div class="modal-body">
                   <form id="formulario_principal">
-
-                      <div class="row g-3">
-
+                    <!--Datos Generales-->
+                      <div class="col-12">
+                          <h5 class="fw-bold mb-0">Datos Generales</h5>
+                      </div>
+                      <div class="row g-3 mt-1">
+                          
                           <div class="col-md-6">
-                              <label for="tipo_usuario" class="form-label">Tipo de Usuario</label>
+                              <label for="tipo_usuario" class="form-label">Vinculacion a Empresa</label>
 
                               <select class="form-select" id="tipo_usuario" name="tipo_usuario">
-                                  <option value="" selected disabled>Seleccione un tipo de usuario</option>
+                                  <option value="" selected disabled>Seleccione una empresa</option>
                                   <option value="0">Administrador</option>
                                   <option value="1">Empresa</option>
                                   <option value="2">Reclutador</option>
@@ -55,127 +58,198 @@
                       <div class="row g-3 mt-1">
 
                           <div class="col-md-12">
-                              <label for="descripcion" class="form-label fw-bold">Descripción</label>
+                              <label for="descripcion" class="form-label">Descripción</label>
 
                               <textarea class="form-control" id="descripcion" name="descripcion" rows="3" placeholder="Ej. Describe con más detalle la vacante..."></textarea>
                           </div>
 
                       </div>
-
+                      <hr class="my-4">
+                      <div class="col-12">
+                          <h5 class="fw-bold mb-0">Horarios de entrevista</h5>
+                      </div>
                       <!-- HORARIOS -->
                       <div class="row g-3 mt-2">
-
-                          <div class="col-12">
-                              <h5 class="fw-bold mb-0">Horarios de entrevista</h5>
-                          </div>
-
-                          <div class="col-md-3">
-                              <div class="form-check">
-                                  <input class="form-check-input" type="checkbox" id="lunes" name="dias[]" value="lunes">
-                                  <label class="form-check-label" for="lunes">Lunes</label>
-                              </div>
-                          </div>
-
-                          <div class="col-md-3">
-                              <div class="form-check">
-                                  <input class="form-check-input" type="checkbox" id="martes" name="dias[]" value="martes">
-                                  <label class="form-check-label" for="martes">Martes</label>
-                              </div>
-                          </div>
-
-                          <div class="col-md-3">
-                              <div class="form-check">
-                                  <input class="form-check-input" type="checkbox" id="miercoles" name="dias[]" value="miercoles">
-                                  <label class="form-check-label" for="miercoles">Miércoles</label>
-                              </div>
-                          </div>
-
-                          <div class="col-md-3">
-                              <div class="form-check">
-                                  <input class="form-check-input" type="checkbox" id="jueves" name="dias[]" value="jueves">
-                                  <label class="form-check-label" for="jueves">Jueves</label>
-                              </div>
-                          </div>
-
-                          <div class="col-md-3">
-                              <div class="form-check">
-                                  <input class="form-check-input" type="checkbox" id="viernes" name="dias[]" value="viernes">
-                                  <label class="form-check-label" for="viernes">Viernes</label>
-                              </div>
-                          </div>
-
-                          <div class="col-md-3">
-                              <div class="form-check">
-                                  <input class="form-check-input" type="checkbox" id="sabado" name="dias[]" value="sabado">
-                                  <label class="form-check-label" for="sabado">Sábado</label>
-                              </div>
-                          </div>
-
-                          <div class="col-md-3">
-                              <div class="form-check">
-                                  <input class="form-check-input" type="checkbox" id="domingo" name="dias[]" value="domingo">
-                                  <label class="form-check-label" for="domingo">Domingo</label>
-                              </div>
-                          </div>
+                        <div class="col-md-4">
+                            <label for="horario_entrevista" class="form-label">Hora de entrevista</label>
+                            <input type="text" class="form-control" id="horario_entrevista" name="horario_entrevista" placeholder="Ingrese el horario de entrevista">
+                        </div>
+                      </div>
+                      <div class="row g-3 mt-2">
+                        <div class="col-md-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="lunes" name="dias[]" value="lunes">
+                                <label class="form-check-label" for="lunes">Lunes</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="martes" name="dias[]" value="martes">
+                                <label class="form-check-label" for="martes">Martes</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="miercoles" name="dias[]" value="miercoles">
+                                <label class="form-check-label" for="miercoles">Miércoles</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="jueves" name="dias[]" value="jueves">
+                                <label class="form-check-label" for="jueves">Jueves</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="viernes" name="dias[]" value="viernes">
+                                <label class="form-check-label" for="viernes">Viernes</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="sabado" name="dias[]" value="sabado">
+                                <label class="form-check-label" for="sabado">Sábado</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="domingo" name="dias[]" value="domingo">
+                                <label class="form-check-label" for="domingo">Domingo</label>
+                            </div>
+                        </div>
 
                       </div>
 
-                      <!-- HORAS -->
-                      <div class="row g-3 align-items-end mt-1">
-
-                          <div class="col-md-3">
-                              <label for="input_hora_inicio" class="form-label">Hora inicio</label>
-
-                              <input type="time" class="form-control" id="input_hora_inicio" name="input_hora_inicio">
-                          </div>
-
-                          <div class="col-md-auto text-center">
-                              <span class="fw-bold fs-5">-</span>
-                          </div>
-
-                          <div class="col-md-3">
-                              <label for="input_hora_fin" class="form-label">Hora fin</label>
-
-                              <input type="time" class="form-control" id="input_hora_fin" name="input_hora_fin">
-                          </div>
-
+                      <hr class="my-4">
+                      <div class="col-12">
+                          <h5 class="fw-bold mb-0">Ubicación</h5>
                       </div>
 
                       <!-- UBICACION -->
                       <div class="row g-3 mt-2">
 
-                          <div class="col-md-6">
-                              <label for="ubicacion_municipio" class="form-label">Municipio</label>
-
-                              <input type="text" class="form-control" id="ubicacion_municipio" name="ubicacion_municipio" placeholder="Ingrese el municipio">
-                          </div>
-
-                          <div class="col-md-6">
-                              <label for="ubicacion_colonia" class="form-label">Colonia</label>
-
-                              <input type="text" class="form-control" id="ubicacion_colonia" name="ubicacion_colonia" placeholder="Ingrese la colonia">
-                          </div>
+                        <div class="col-md-6">
+                            <label for="ubicacion_municipio" class="form-label">Municipio</label>
+                            <input type="text" class="form-control" id="ubicacion_municipio" name="ubicacion_municipio" placeholder="Ingrese el municipio">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="ubicacion_colonia" class="form-label">Colonia</label>
+                            <input type="text" class="form-control" id="ubicacion_colonia" name="ubicacion_colonia" placeholder="Ingrese la colonia">
+                        </div>
 
                       </div>
 
                       <div class="row g-3 mt-1">
 
-                          <div class="col-md-12">
-                              <label for="direccion" class="form-label">Dirección</label>
-
-                              <input type="text" class="form-control" id="direccion" name="direccion" placeholder="Ingrese la dirección">
-                          </div>
+                        <div class="col-md-12">
+                            <label for="direccion" class="form-label">Dirección</label>
+                            <input type="text" class="form-control" id="direccion" name="direccion" placeholder="Ingrese la dirección">
+                        </div>
 
                       </div>
 
                       <div class="row g-3 mt-1">
 
-                          <div class="col-md-12">
-                              <label for="referencia_ubicacion" class="form-label fw-bold">Referencia</label>
+                        <div class="col-md-12">
+                            <label for="referencia_ubicacion" class="form-label fw-bold">Referencia</label>
+                            <textarea class="form-control" id="referencia_ubicacion" name="referencia_ubicacion" rows="3" placeholder="Ingrese alguna referencia de la ubicación de entrevista..."></textarea>
+                        </div>
 
-                              <textarea class="form-control" id="referencia_ubicacion" name="referencia_ubicacion" rows="3" placeholder="Ingrese alguna referencia de la ubicación de entrevista..."></textarea>
+                      </div>
+                      <!--Horario de Vacante-->
+                      <hr class="my-4">
+                      <div class="col-12">
+                          <h5 class="fw-bold mb-0">Horario de Vacante</h5>
+                      </div>
+
+                      <div class="row g-3 mt-1">
+                          
+                          <div class="col-md-6">
+                              <label for="id_tipo_jornada" class="form-label">Tipo de Jornada</label>
+
+                              <select class="form-select" id="id_tipo_jornada" name="id_tipo_jornada">
+                                  <option value="" selected disabled>Seleccione un tipo de jornada</option>
+                                  <option value="0">Administrador</option>
+                                  <option value="1">Empresa</option>
+                                  <option value="2">Reclutador</option>
+                              </select>
                           </div>
+                          <div class="col-md-6">
+                              <label for="id_tipo_turno" class="form-label">Tipo de Turno</label>
 
+                              <select class="form-select" id="id_tipo_turno" name="id_tipo_turno">
+                                  <option value="" selected disabled>Seleccione un tipo de turno</option>
+                                  <option value="0">Administrador</option>
+                                  <option value="1">Empresa</option>
+                                  <option value="2">Reclutador</option>
+                              </select>
+                          </div>
+                      </div>
+
+                      <div class="row g-3 mt-1">
+
+                          <div class="col-md-6">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="tiene_turno_matutino" name="tiene_turno_matutino" value="tiene_turno_matutino">
+                                <label class="form-check-label" for="tiene_turno_matutino">¿Tiene turno matutino?</label>
+                            </div>
+                        </div>
+                          
+                      </div>
+                      <div class="row g-3 mt-1">
+                        <div class="col-md-6">
+                            <label for="horario_matutino" class="form-label">Horario Matutino</label>
+                            <input type="text" class="form-control" id="horario_matutino" name="horario_matutino" placeholder="Ingrese el horario">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="comentario_extra_horario_matutino" class="form-label">Comentario del Turno Matutino</label>
+                            <textarea class="form-control" id="comentario_extra_horario_matutino" name="comentario_extra_horario_matutino" rows="1" placeholder="Ingrese algun comentario extra del turno matutino si se requiere..."></textarea>
+                        </div>
+                          
+                      </div>
+
+                      <div class="row g-3 mt-1">
+
+                          <div class="col-md-6">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="tiene_turno_vespertino" name="tiene_turno_vespertino" value="tiene_turno_vespertino">
+                                <label class="form-check-label" for="tiene_turno_vespertino">¿Tiene turno vespertino?</label>
+                            </div>
+                        </div>
+                          
+                      </div>
+                      <div class="row g-3 mt-1">
+                        <div class="col-md-6">
+                            <label for="horario_vespertino" class="form-label">Horario Vespertino</label>
+                            <input type="text" class="form-control" id="horario_vespertino" name="horario_vespertino" placeholder="Ingrese el horario">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="comentario_extra_horario_vespertino" class="form-label">Comentario del Turno Vespertino</label>
+                            <textarea class="form-control" id="comentario_extra_horario_vespertino" name="comentario_extra_horario_vespertino" rows="1" placeholder="Ingrese algun comentario extra del turno matutino si se requiere..."></textarea>
+                        </div>
+                          
+                      </div>
+                      <div class="row g-3 mt-1">
+
+                          <div class="col-md-6">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="tiene_turno_nocturno" name="tiene_turno_nocturno" value="tiene_turno_nocturno">
+                                <label class="form-check-label" for="tiene_turno_nocturno">¿Tiene turno Nocturno?</label>
+                            </div>
+                        </div>
+                          
+                      </div>
+                      <div class="row g-3 mt-1">
+                        <div class="col-md-6">
+                            <label for="horario_nocturno" class="form-label">Horario Matutino</label>
+                            <input type="text" class="form-control" id="horario_nocturno" name="horario_nocturno" placeholder="Ingrese el horario">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="comentario_extra_horario_nocturno" class="form-label">Comentario del Turno Matutino</label>
+                            <textarea class="form-control" id="comentario_extra_horario_nocturno" name="comentario_extra_horario_nocturno" rows="1" placeholder="Ingrese algun comentario extra del turno matutino si se requiere..."></textarea>
+                        </div>
+                          
                       </div>
 
                       <input type="hidden" id="id_vacante" name="id_vacante" value="0">
@@ -252,11 +326,10 @@ const configuracion = {
           { title: "Vacantes Disponibles", data: "numero_vacantes_disponibles", width: "160px" },
           { title: "Días Entrevista", data: "dias_entrevista", width: "160px" },
           { title: "Horario Entrevista", data: "horario_entrevista", width: "160px" },
-          { title: "Modalidad", data: "id_modalidad", width: "160px" },
-          { title: "Tipo Jornada", data: "id_tipo_jornada", width: "160px" },
-          { title: "Tipo Turno", data: "id_tipo_turno", width: "160px" },
+          { title: "Modalidad", data: "tipo_modalidad", width: "160px" },
+          { title: "Tipo Jornada", data: "tipo_jornada", width: "160px" },
+          { title: "Tipo Turno", data: "tipo_turno", width: "160px" },
           { title: "Días Jornada", data: "dias_jornada", width: "160px" },
-          { title: "Horario Jornada", data: "horario_jornada", width: "160px" },
           { title: "Sueldo Quincenal", data: "sueldo_quincenal", width: "160px" },
           { title: "F. Registro", data: "fecha_registro", width: "200px", className:"text-start" },
           { title: "F. Actualización", data: "fecha_actualizacion", width: "220px", className:"text-start" },
@@ -265,7 +338,7 @@ const configuracion = {
         ],
         columnDefs: [
           {
-            targets: [11,12],
+            targets: [10,11],
             className: "text-start",
             render: function (data, type, row, meta) {
               let fecha = "";
@@ -276,7 +349,7 @@ const configuracion = {
             }
           },
           {
-            targets: 13,
+            targets: 12,
             className: "text-center",
             render: function (data, type, row, meta) {
               const is_check = (data == 1) ? "checked" : "";
@@ -298,7 +371,7 @@ const configuracion = {
             }
           },
           {
-            targets: 14,
+            targets: 13,
             className: "text-center",
             orderable: false,
             searchable: false,

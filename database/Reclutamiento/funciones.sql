@@ -187,35 +187,48 @@ $$;
 
 
 
+
 CREATE OR REPLACE FUNCTION reclutamiento.registrar_actualizar_vacante(
-  p_id_vacante INT DEFAULT 0,
-  p_id_empresa INT DEFAULT 0, --Obligatorio
-  p_nombre_vacante VARCHAR(150) DEFAULT '', -- Obligatorio
-  p_descripcion TEXT DEFAULT '', -- Opcional
-  p_dias_entrevista VARCHAR(150) DEFAULT '', -- Obligatorio
-  p_horario_entrevista VARCHAR(150) DEFAULT '', -- Obligatorio
-  p_ubicacion_municipio VARCHAR(150) DEFAULT '', -- Obligatorio
-  p_ubicacion_colonia VARCHAR(150) DEFAULT '', -- Obligatorio
-  p_referencia_ubicacion VARCHAR(150) DEFAULT '', -- Opcional
-  p_direccion TEXT DEFAULT '', --Obligatorio
-  p_id_modalidad INT DEFAULT 0, --Obligatoio
-  p_id_tipo_jornada INT DEFAULT 0, --Obligatorio
-  p_id_tipo_turno INT DEFAULT 0,  --Obligatorio
-  p_dias_jornada VARCHAR(150) DEFAULT 0, --Obligatorio
-  p_horario_jornada VARCHAR(150) DEFAULT 0, --Obligatorio
-  p_sueldo_semanal NUMERIC(10, 2) DEFAULT 0, --Obligatorio
-  p_sueldo_quincenal NUMERIC(10, 2) DEFAULT 0, -- Obligatorio
-  p_sueldo_mensual NUMERIC(10, 2) DEFAULT 0, --Obligatorio
-  p_numero_vacantes_disponibles INT DEFAULT 0,  --Obligatorio
-  p_edad_minima INT DEFAULT 0,  --Opcional
-  p_edad_maxima INT DEFAULT 0,	--Opcional
-  p_id_genero_admitido INT DEFAULT 0,	--Opcional
-  p_id_escolaridad_min INT DEFAULT 0,	--Opcional
-  p_id_escolaridad_max INT DEFAULT 0,	--Opcional
-  p_requiere_carta_laboral SMALLINT DEFAULT 0,	--Opcional
-  p_requiere_carta_recomendacion SMALLINT DEFAULT 0,	--Opcional
-  p_requiere_rfc SMALLINT DEFAULT 0,	--Opcional
-  p_requiere_nss SMALLINT DEFAULT 0	--Opcional
+	p_id_vacante INT DEFAULT 0,
+	p_id_empresa INT DEFAULT 0, --Obligatorio
+	p_nombre_vacante VARCHAR(150) DEFAULT '', -- Obligatorio
+	p_descripcion TEXT DEFAULT '', -- Opcional
+	p_dias_entrevista VARCHAR(150) DEFAULT '', -- Obligatorio
+	p_horario_entrevista VARCHAR(150) DEFAULT '', -- Obligatorio
+	p_ubicacion_municipio VARCHAR(150) DEFAULT '', -- Obligatorio
+	p_ubicacion_colonia VARCHAR(150) DEFAULT '', -- Obligatorio
+	p_referencia_ubicacion VARCHAR(150) DEFAULT '', -- Opcional
+	p_direccion TEXT DEFAULT '', --Obligatorio
+	p_id_modalidad INT DEFAULT 0, --Obligatoio
+	p_id_tipo_jornada INT DEFAULT 0, --Obligatorio
+	p_id_tipo_turno INT DEFAULT 0,  --Obligatorio
+	--Almenos un turno debe estar activo
+	p_tiene_turno_matutino SMALLINT DEFAULT 0,
+	p_horario_matutino VARCHAR(150) DEFAULT '', --Obligatorios si tiene_turno_matutino esta activo
+	p_comentario_extra_horario_matutino TEXT DEFAULT '',
+	
+	p_tiene_turno_vespertino SMALLINT DEFAULT 0,
+	p_horario_vespertino VARCHAR(150) DEFAULT '', --Obligatorios si tiene_turno_vespertino esta activo
+	p_comentario_extra_horario_vespertino TEXT DEFAULT '',
+	
+	p_tiene_turno_nocturno SMALLINT DEFAULT 0,
+	p_horario_nocturno VARCHAR(150) DEFAULT '', --Obligatorios si tiene_turno_nocturno esta activo
+	p_comentario_extra_horario_nocturno TEXT DEFAULT '',  --Obligatorios si tiene_turno_nocturno esta activo
+	
+	p_dias_jornada VARCHAR(150) DEFAULT '', --Obligatorio
+	p_sueldo_semanal NUMERIC(10, 2) DEFAULT 0, --Obligatorio
+	p_sueldo_quincenal NUMERIC(10, 2) DEFAULT 0, -- Obligatorio
+	p_sueldo_mensual NUMERIC(10, 2) DEFAULT 0, --Obligatorio
+	p_numero_vacantes_disponibles INT DEFAULT 0,  --Obligatorio
+	p_edad_minima INT DEFAULT 0,  --Opcional
+	p_edad_maxima INT DEFAULT 0,	--Opcional
+	p_id_genero_admitido INT DEFAULT 0,	--Opcional
+	p_id_escolaridad_min INT DEFAULT 0,	--Opcional
+	p_id_escolaridad_max INT DEFAULT 0,	--Opcional
+	p_requiere_carta_laboral SMALLINT DEFAULT 0,	--Opcional
+	p_requiere_carta_recomendacion SMALLINT DEFAULT 0,	--Opcional
+	p_requiere_rfc SMALLINT DEFAULT 0,	--Opcional
+	p_requiere_nss SMALLINT DEFAULT 0	--Opcional
 )
 RETURNS TABLE(
   estatus boolean,
@@ -264,13 +277,35 @@ BEGIN
 	IF p_id_tipo_jornada = 0 THEN
 		v_errores := array_append(v_errores, 'El tipo de jornada es requerida');
 	END IF;
+
+	IF p_id_tipo_turno = 0 THEN
+	    v_errores := array_append(v_errores, 'El tipo de turno es requerido');
+	END IF;
+
+	IF p_tiene_turno_matutino = 0 AND p_tiene_turno_vespertino = 0 AND p_tiene_turno_nocturno = 0 THEN
+		v_errores := array_append(v_errores, 'Almenos un turno debe estar activo');
+	END IF;
+
+	IF p_tiene_turno_matutino <> 0 THEN
+		IF p_horario_matutino = '' THEN
+			v_errores := array_append(v_errores, 'El horario del turno matutino es obligatorio');
+		END IF;
+	END IF;
+
+	IF p_tiene_turno_vespertino <> 0 THEN
+		IF p_horario_vespertino = '' THEN
+			v_errores := array_append(v_errores, 'El horario del turno vespertino es obligatorio');
+		END IF;
+	END IF;
+	
+	IF p_tiene_turno_nocturno <> 0 THEN
+		IF p_horario_nocturno = '' THEN
+			v_errores := array_append(v_errores, 'El horario del turno nocturno es obligatorio');
+		END IF;
+	END IF;
 	
 	IF TRIM(p_dias_jornada) = '' THEN
 		v_errores := array_append(v_errores, 'Los días de la jornada es requerida');
-	END IF;
-	
-	IF TRIM(p_horario_jornada) = '' THEN
-		v_errores := array_append(v_errores, 'El horario de la jornada es requerida');
 	END IF;
 	
 	IF p_sueldo_semanal = 0 THEN
@@ -310,8 +345,16 @@ BEGIN
 			id_modalidad,
 			id_tipo_jornada,
 			id_tipo_turno,
+			tiene_turno_matutino,
+			horario_matutino,
+			comentario_extra_horario_matutino,
+			tiene_turno_vespertino,
+			horario_vespertino,
+			comentario_extra_horario_vespertino,
+			tiene_turno_nocturno,
+			horario_nocturno,
+			comentario_extra_horario_nocturno,
 			dias_jornada,
-			horario_jornada,
 			sueldo_semanal,
 			sueldo_quincenal,
 			sueldo_mensual,
@@ -338,8 +381,16 @@ BEGIN
 			p_id_modalidad,
 			p_id_tipo_jornada,
 			p_id_tipo_turno,
+			p_tiene_turno_matutino,
+			p_horario_matutino,
+			p_comentario_extra_horario_matutino,
+			p_tiene_turno_vespertino,
+			p_horario_vespertino,
+			p_comentario_extra_horario_vespertino,
+			p_tiene_turno_nocturno,
+			p_horario_nocturno,
+			p_comentario_extra_horario_nocturno,
 			TRIM(p_dias_jornada),
-			TRIM(p_horario_jornada),
 			p_sueldo_semanal,
 			p_sueldo_quincenal,
 			p_sueldo_mensual,
@@ -373,17 +424,25 @@ BEGIN
 				id_modalidad = p_id_modalidad,
 				id_tipo_jornada = p_id_tipo_jornada,
 				id_tipo_turno = p_id_tipo_turno,
+				tiene_turno_matutino = p_tiene_turno_matutino,
+				horario_matutino = p_horario_matutino,
+				comentario_extra_horario_matutino = p_comentario_extra_horario_matutino,
+				tiene_turno_vespertino = p_tiene_turno_vespertino,
+				horario_vespertino = p_horario_vespertino,
+				comentario_extra_horario_vespertino = p_comentario_extra_horario_vespertino,
+				tiene_turno_nocturno = p_tiene_turno_nocturno,
+				horario_nocturno = p_horario_nocturno,
+				comentario_extra_horario_nocturno = p_comentario_extra_horario_nocturno,
 				dias_jornada = TRIM(p_dias_jornada),
-				horario_jornada = TRIM(p_horario_jornada),
 				sueldo_semanal = p_sueldo_semanal,
 				sueldo_quincenal = p_sueldo_quincenal,
 				sueldo_mensual = p_sueldo_mensual,
 				numero_vacantes_disponibles = p_numero_vacantes_disponibles,
 				edad_minima = p_edad_minima,
 				edad_maxima = p_edad_maxima,
-				id_genero_adminitido = p_id_genero_admitido,
+				id_genero_admitido = p_id_genero_admitido,
 				id_escolaridad_min = p_id_escolaridad_min,
-				id_escolaridad_max = p_id_escolridad_max,
+				id_escolaridad_max = p_id_escolaridad_max,
 				requiere_carta_laboral = p_requiere_carta_laboral,
 				requiere_carta_recomendacion = p_requiere_carta_recomendacion,
 				requiere_rfc = p_requiere_rfc,

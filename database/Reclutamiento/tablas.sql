@@ -56,10 +56,21 @@ CREATE TABLE reclutamiento.vacantes(
 	referencia_ubicacion VARCHAR(150) DEFAULT '',  --cerca de Periférico
 	direccion TEXT DEFAULT '', --Av. Juárez #120, Centro, Monterrey, N.L.
 	id_modalidad INT DEFAULT 0, --Presencial
-	id_tipo_jornada INT DEFAULT 0, --Tiempo Completo
-	id_tipo_turno INT DEFAULT 0, --Rotativo/Vespertino/Matutino/Nocturno
-	dias_jornada VARCHAR(150) DEFAULT '', --Lunes, Martes y Viernes
-	horario_jornada VARCHAR(150) DEFAULT '', --12:00 PM - 6:00 PM
+	id_tipo_jornada INT DEFAULT 0,
+	id_tipo_turno INT DEFAULT 0,
+	--Gestor de Horarios -- Matutino
+	tiene_turno_matutino SMALLINT DEFAULT 0,
+	horario_matutino VARCHAR(150) DEFAULT '',
+	comentario_extra_horario_matutino TEXT DEFAULT '',
+	--Vespertino
+	tiene_turno_vespertino SMALLINT DEFAULT 0,
+	horario_vespertino VARCHAR(150) DEFAULT '',
+	comentario_extra_horario_vespertino TEXT DEFAULT '',
+	--Nocturno
+	tiene_turno_nocturno SMALLINT DEFAULT 0,
+	horario_nocturno VARCHAR(150) DEFAULT '',
+	comentario_extra_horario_nocturno TEXT DEFAULT '',
+	dias_jornada VARCHAR(150) DEFAULT '',
 	--Sueldos
 	sueldo_semanal NUMERIC(10, 2) NOT NULL, --Ejemplo: 2900
 	sueldo_quincenal NUMERIC(10, 2) NOT NULL, --Ejemplo: 2900 * 15(dos semanas)
@@ -77,27 +88,15 @@ CREATE TABLE reclutamiento.vacantes(
 	requiere_rfc SMALLINT DEFAULT 0, -- 0: No requiere - 1: Si requiere
 	requiere_nss SMALLINT DEFAULT 0, -- 0: No requiere - 1: Si requiere
 	--Extras
-	id_estatus_vacante INT DEFAULT 0, --Abierta/Cerrada
+	id_estatus_vacante INT DEFAULT 1, --Abierta/Cerrada
 	--Control de cambios
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
 
-	activo SMALLINT DEFAULT 0
+	activo SMALLINT DEFAULT 1
 );
 
---Tabla: Vacantes
-CREATE TABLE reclutamiento.vacantes(
-	id_vacante BIGSERIAL PRIMARY KEY,
-	id_empresa INT NOT NULL,
-	nombre_vacante VARCHAR(150) NOT NULL,
-	descripcion TEXT NOT NULL,
-	dias_entrevista TEXT[] NOT NULL,
-	horario_entrevista VARCHAR(150) NOT NULL,
-	plazas INT NOT NULL,
-	fecha_registro TIMESTAMP DEFAULT NOW(),
-	fecha_actualizacion TIMESTAMP DEFAULT NULL,
-	activo SMALLINT NOT NULL DEFAULT 1
-);
+
 --Tabla de Localidades disponibles a vacantes
 CREATE TABLE reclutamiento.vacantes_localidades(
 	id_vacante_localidad BIGSERIAL PRIMARY KEY,
