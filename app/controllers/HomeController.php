@@ -15,14 +15,14 @@ class HomeController extends BaseController {
         $template_vars = $this->asignacionVariablesPlantilla();
         // Definir plantilla por defecto
         $template_render = "error/accesoDenegado.twig";
-
+/*
         // Verificar si el usuario tiene permisos
         if ($this->validarPermiso($template_vars['usuario']['id_usuario'], 1)) {
             $template_render = "home.twig";
         }
-
+*/
         // Renderizar la plantilla
-        return Twig::fromRequest($request)->render($response, $template_render, $template_vars);
+        return Twig::fromRequest($request)->render($response, "/tailwind_test/test.twig", $template_vars);
     }
 }
 

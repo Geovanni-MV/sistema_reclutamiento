@@ -6,14 +6,27 @@ use App\Controllers\BaseController;
 use Slim\Views\Twig;
 use App\Utils\Helpers;
 use App\Models\Reclutamiento\VacantesModel;
+use App\Models\Reclutamiento\EmpresasModel;
+use App\Models\Catalogos\EscolaridadesModel;
+use App\Models\Catalogos\GenerosModel;
+use App\Models\Catalogos\TiposJornadaModel;
+use App\Models\Catalogos\TiposTurnoModel;
 
 class VacanteController extends BaseController{
     const ID_MENU = 7;
 
     public function vacantesView(Request $request, Response $response, $args){
+        $filtros = ['activo' => 1];
         $template_vars['titulo_modulo'] = 'Gestor de Vacantes';
-         $usuario = $this->asignacionVariablesPlantilla();
-        $tempalte_vars['usuario'] = $usuario['usuario'];
+        $usuario = $this->asignacionVariablesPlantilla();
+        $template_vars['usuario'] = $usuario['usuario'];
+        //Variables para Selects
+        $template_vars['empresas'] = EmpresasModel::obtenerDatos($filtros);
+        $template_vars['tipos_jornada'] = TiposJornadaModel::obtenerDatos($filtros);
+        $template_vars['tipos_turno'] = TiposTurnoModel::obtenerDatos($filtros);
+        $template_vars['generos'] = GenerosModel::obtenerDatos($filtros);
+        $template_vars['escolaridades'] = EscolaridadesModel::obtenerDatos($filtros);
+        
         return Twig::fromRequest($request)->render($response, "modulos/reclutamiento/vacantes.twig", $template_vars);
     }
 

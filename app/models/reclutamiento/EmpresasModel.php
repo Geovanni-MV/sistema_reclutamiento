@@ -9,6 +9,21 @@ class EmpresasModel extends Model {
     protected $primaryKey = "id_empresa";
     public $timestamps = false;
 
+    
+    public static function obtenerDatos(array $filtros = []){
+        $query = Self::query();
+
+        if(isset($filtros['activo'])){
+            if(!empty($filtros['activo'])){
+                $query->where('activo', $filtros['activo']);
+            }
+        }
+
+        return $query
+            ->orderBy('id_empresa', 'ASC')
+            ->get();
+    }
+
     public static function registrarActualizarEmpresa($id_empresa, $nombre_empresa){
         $resultado = DB::select('SELECT * FROM reclutamiento.registrar_actualizar_empresa(?, ?)', 
         [

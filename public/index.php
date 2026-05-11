@@ -29,7 +29,10 @@ $twig = Twig::create(__DIR__ . '/../App/Views', [
 ]);
 
 $app->add(TwigMiddleware::create($app, $twig));
-
+$twig->getEnvironment()->addGlobal('app_name', 'Sistema de Reclutamiento');
+$twig->getEnvironment()->addGlobal('base_path', 'http://localhost:8888');
+$twig->getEnvironment()->addGlobal('asset_url', '/assets');
+$twig->getEnvironment()->addGlobal('componentes_path', 'componentes');
 $capsule = new Capsule;
 
 $capsule->addConnection([
