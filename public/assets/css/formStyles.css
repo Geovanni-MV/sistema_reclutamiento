@@ -1,0 +1,47 @@
+body {
+    background-color: #f4f7f6;
+}
+
+.form-wrapper {
+    max-width: 850px;
+    margin: 0 auto;
+}
+
+ .top-image { 
+     width: 100%; 
+     max-height: 100%; /* Altura ajustada para un logo */
+     object-fit: contain; /* Asegura que el logo se vea completo sin recortarse */
+     padding: 10px; /* Espacio alrededor del logo */
+     background-color: #ffffff; /* Fondo blanco para el logo */
+     border-top-left-radius: .5rem; 
+     border-top-right-radius: .5rem; 
+ }
+
+.form-title {
+    margin: 25px 0;
+    text-align: center;
+    color: #1a1a1a;
+}
+
+.section-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #e9ecef;
+    padding-bottom: 8px;
+}
+
+.section-divider {
+    border: 0;
+    border-top: 1px solid #dee2e6;
+    margin: 40px 0;
+}
+
+.card {
+    border-radius: .5rem;
+}
+
+.form-label {
+    font-weight: 600;
+    color: #343a40;
+}

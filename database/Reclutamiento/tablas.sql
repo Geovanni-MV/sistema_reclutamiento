@@ -117,7 +117,7 @@ CREATE TABLE reclutamiento.empresas(
 );
 --Preguntas personalizadas para empresas
 CREATE TABLE reclutamiento.preguntas_personalizadas_empresas(
-	id_pregunta_personalizada BIGSERIAL PRIMARY KEY,
+	id_pregunta_personalizada_empresa BIGSERIAL PRIMARY KEY,
 	id_empresa BIGINT NOT NULL,
 	titulo_pregunta VARCHAR(150) NOT NULL,
 	descripcion TEXT DEFAULT NULL,
@@ -133,7 +133,7 @@ CREATE TABLE reclutamiento.preguntas_personalizadas_empresas(
 );
 --Preguntas personalizadas para vacantes
 CREATE TABLE reclutamiento.preguntas_personalizadas_vacantes(
-	id_pregunta_personalizada BIGSERIAL PRIMARY KEY,
+	id_pregunta_personalizada_vacantes BIGSERIAL PRIMARY KEY,
 	id_vacante BIGINT NOT NULL,
 	titulo_pregunta VARCHAR(150) NOT NULL,
 	descripcion TEXT DEFAULT NULL,
@@ -188,7 +188,7 @@ insert into reclutamiento.tipos_campos(
 --Opciones por pregunta de empresa
 CREATE TABLE reclutamiento.opciones_respuesta_preguntas_empresa(
 	id_opcion_respuesta_empresa BIGSERIAL PRIMARY KEY,
-	id_pregunta_personalizada INT NOT NULL DEFAULT 0,
+	id_pregunta_personalizada_empresa INT NOT NULL DEFAULT 0,
 	nombre_opcion VARCHAR(150) DEFAULT '',
 	valor VARCHAR(150) DEFAULT '',
 	orden INT DEFAULT 0,
@@ -199,7 +199,7 @@ CREATE TABLE reclutamiento.opciones_respuesta_preguntas_empresa(
 --Opciones por pregunta de vacante
 CREATE TABLE reclutamiento.opciones_respuesta_preguntas_vacante(
 	id_opcion_respuesta_vacante BIGSERIAL PRIMARY KEY,
-	id_pregunta_personalizada INT NOT NULL DEFAULT 0,
+	id_pregunta_personalizada_vacante INT NOT NULL DEFAULT 0,
 	nombre_opcion VARCHAR(150) DEFAULT '',
 	valor VARCHAR(150) DEFAULT '',
 	orden INT DEFAULT 0,

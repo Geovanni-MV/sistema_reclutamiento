@@ -10,7 +10,7 @@ class OpcionesRespuestaPreguntasEmpresaModel extends Model {
     protected $primaryKey = 'id_opcion_respuesta_empresa'; 
     
     protected $fillable = [
-        'id_pregunta_personalizada',
+        'id_pregunta_personalizada_empresa',
         'nombre_opcion',
         'valor',
         'orden',

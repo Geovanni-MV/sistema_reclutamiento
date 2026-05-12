@@ -67,7 +67,7 @@
                           <div class="col-md-12">
                               <label for="descripcion" class="form-label">Descripción</label>
 
-                              <textarea class="form-control" id="descripcion" name="descripcion" rows="3" placeholder="Ej. Describe con más detalle la vacante..."></textarea>
+                              <textarea class="form-control" id="descripcion" name="descripcion" rows="3" placeholder="Ej. Describe con más detalle la vacantes..."></textarea>
                           </div>
 
                       </div>
@@ -115,6 +115,16 @@
 
                       <div class="row g-3 mt-1">
                           
+                          <div class="col-md-6">
+                              <label for="id_modalidad" class="form-label">Tipo de modalidad</label>
+
+                              <select class="form-select" id="id_modalidad" name="id_modalidad">
+                                  <option value="" selected disabled>Seleccione un tipo de jornada</option>
+                                  {% for modalidad in modalidades %}
+                                    <option value="{{modalidad.id_modalidad}}">{{modalidad.nombre_modalidad}}</option>
+                                  {% endfor %}
+                              </select>
+                          </div>
                           <div class="col-md-6">
                               <label for="id_tipo_jornada" class="form-label">Tipo de Jornada</label>
 
@@ -202,7 +212,55 @@
                             <label for="comentario_extra_horario_nocturno" class="form-label">Comentario del Turno Nocturno</label>
                             <textarea class="form-control" id="comentario_extra_horario_nocturno" name="comentario_extra_horario_nocturno" rows="2" placeholder="Ingrese algun comentario extra del turno nocturno si se requiere..." disabled></textarea>
                         </div>
+
+                        
                           
+                      </div>
+                      <span>Días laborales</span>
+                      <div class="row g-3 mt-2">
+                        <div class="col-md-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="lunes_dia_laboral" name="dias" value="lunes_dia_laboral">
+                                <label class="form-check-label" for="lunes_dia_laboral">Lunes</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="martes_dia_laboral" name="dias" value="martes_dia_laboral">
+                                <label class="form-check-label" for="martes_dia_laboral">Martes</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="miercoles_dia_laboral" name="dias" value="miercoles_dia_laboral">
+                                <label class="form-check-label" for="miercoles_dia_laboral">Miércoles</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="jueves_dia_laboral" name="dias" value="jueves_dia_laboral">
+                                <label class="form-check-label" for="jueves_dia_laboral">Jueves</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="viernes_dia_laboral" name="dias" value="viernes_dia_laboral">
+                                <label class="form-check-label" for="viernes_dia_laboral">Viernes</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="sabado_dia_laboral" name="dias" value="sabado_dia_laboral">
+                                <label class="form-check-label" for="sabado_dia_laboral">Sábado</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="domingo_dia_laboral" name="dias" value="domingo_dia_laboral">
+                                <label class="form-check-label" for="domingo_dia_laboral">Domingo</label>
+                            </div>
+                        </div>
+
                       </div>
                       <!--Sueldos-->
                       <hr class="my-4">
@@ -240,13 +298,14 @@
                           <h5 class="fw-bold mb-0">Filtros</h5>
                       </div>
                       <div class="row g-3 mt-1">
-                        <div class="col-md-2">
-                            <label for="edad_maxima" class="form-label"><span class="fw-bold text-danger">* </span>Edad máxima</label>
-                            <input type="number" class="form-control" id="edad_maxima" name="edad_maxima" required>
-                        </div>
+                        
                         <div class="col-md-2">
                             <label for="edad_minima" class="form-label"><span class="fw-bold text-danger">* </span>Edad minima</label>
                             <input type="number" class="form-control" id="edad_minima" name="edad_minima"required>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="edad_maxima" class="form-label"><span class="fw-bold text-danger">* </span>Edad máxima</label>
+                            <input type="number" class="form-control" id="edad_maxima" name="edad_maxima" required>
                         </div>
 
                         <div class="col-md-8">
@@ -578,7 +637,7 @@ const configuracion = {
       try {
         const data = await $.ajax({
           method: "POST",
-          url: "{{ url_for('vacante.guardardatos') }}",
+          url: "{{ url_for('vacantes.guardardatos') }}",
           contentType: "application/json",
           dataType: "json",
           data: JSON.stringify(payload)
@@ -597,7 +656,7 @@ const configuracion = {
       try {
         const data = await $.ajax({
           method: "POST",
-          url: "{{ url_for('vacante.cambiarestatus') }}",
+          url: "{{ url_for('vacantes.cambiarestatus') }}",
           contentType: "application/json",
           dataType: "json",
           data: JSON.stringify(payload)
@@ -699,6 +758,7 @@ $(document).ready(function () {
       }
     });*/
   });
+
   $(document).on('change', configuracion.formulario.formulario_principal_id + " .checked-activated", function(e){
     const id_check = $(this).attr('id');
     const checked = $(this).is(':checked');
@@ -765,13 +825,12 @@ $(document).ready(function () {
       $(configuracion.formulario.formulario_principal_id+' #sueldo_quincenal').val(sueldo_quincenal);
       $(configuracion.formulario.formulario_principal_id+' #sueldo_mensual').val(sueldo_mensual);
     }
-    
   });
 
   $(configuracion.formulario.formulario_principal_id).submit(function(e){
     e.preventDefault();
 
-    const dias = [
+    const dias_entrevista = [
       { id: "lunes", texto: "Lunes" },
       { id: "martes", texto: "Martes" },
       { id: "miercoles", texto: "Miercoles" },
@@ -781,13 +840,28 @@ $(document).ready(function () {
       { id: "domingo", texto: "Domingo" }
     ];
 
-    const dias_texto = dias
+    const dias_entrevista_texto = dias_entrevista
+      .filter(dia => $(configuracion.formulario.formulario_principal_id + " #" + dia.id).is(":checked"))
+      .map(dia => dia.texto)
+      .join(", ");
+    const dias_laborales = [
+      { id: "lunes_dia_laboral", texto: "Lunes" },
+      { id: "martes_dia_laboral", texto: "Martes" },
+      { id: "miercoles_dia_laboral", texto: "Miercoles" },
+      { id: "jueves_dia_laboral", texto: "Jueves" },
+      { id: "viernes_dia_laboral", texto: "Viernes" },
+      { id: "sabado_dia_laboral", texto: "Sabado" },
+      { id: "domingo_dia_laboral", texto: "Domingo" }
+    ];
+
+    const dias_laborales_texto = dias_laborales
       .filter(dia => $(configuracion.formulario.formulario_principal_id + " #" + dia.id).is(":checked"))
       .map(dia => dia.texto)
       .join(", ");
     
     const payload = {
       id_vacante : $(configuracion.formulario.formulario_principal_id + " #id_vacante").val(),
+      id_empresa : $(configuracion.formulario.formulario_principal_id + " #id_empresa").val(),
       nombre_vacante : $(configuracion.formulario.formulario_principal_id + " #nombre_vacante").val(),
       numero_vacantes_disponibles : $(configuracion.formulario.formulario_principal_id + " #numero_vacantes_disponibles").val(),
       descripcion : $(configuracion.formulario.formulario_principal_id + " #descripcion").val(),
@@ -795,7 +869,9 @@ $(document).ready(function () {
       ubicacion_colonia : $(configuracion.formulario.formulario_principal_id + " #ubicacion_colonia").val(),
       direccion : $(configuracion.formulario.formulario_principal_id + " #direccion").val(),
       referencia_ubicacion : $(configuracion.formulario.formulario_principal_id + " #referencia_ubicacion").val(),
+      id_modalidad : $(configuracion.formulario.formulario_principal_id + " #id_modalidad").val(),
       id_tipo_jornada : $(configuracion.formulario.formulario_principal_id + " #id_tipo_jornada").val(),
+      id_tipo_turno : $(configuracion.formulario.formulario_principal_id + " #id_tipo_turno").val(),
       tiene_turno_matutino : $(configuracion.formulario.formulario_principal_id + " #tiene_turno_matutino").val(),
 
       tiene_turno_matutino : $(configuracion.formulario.formulario_principal_id + " #tiene_turno_matutino").is(':checked') ? 1 : 0,
@@ -825,9 +901,18 @@ $(document).ready(function () {
       requiere_nss : $(configuracion.formulario.formulario_principal_id + " #requiere_nss").is(':checked') ? 1 : 0,
 
       horario_entrevista : $(configuracion.formulario.formulario_principal_id + " #horario_entrevista").val(),
-      dias_entrevista : dias_texto,
-
-    }
+      dias_jornada : dias_laborales_texto,
+      dias_entrevista : dias_entrevista_texto
+    };
+    configuracion.peticionesHttp.postGuardarVacante(payload).then(function(data){
+      if(data.estatus){
+        $(configuracion.formulario.formulario_principal_id)[0].reset();
+        $(configuracion.formulario.modalId).modal('hide');
+        configuracion.dataTable.recargarTabla();
+      }else{
+        window.alert(data.mensaje);
+      }
+    })
     console.log(payload);
   })
     

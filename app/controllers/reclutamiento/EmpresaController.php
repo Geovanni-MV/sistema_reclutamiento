@@ -492,7 +492,7 @@ class EmpresaController extends BaseController{
                 $opciones_insertadas = 0;
                 // 1. Mapeo de datos con los nombres exactos de tu SQL
                 
-                $id_pregunta_personalizada = isset($pregunta['id_pregunta_personalizada']) ? $pregunta['id_pregunta_personalizada'] : 0;
+                $id_pregunta_personalizada_empresa = isset($pregunta['id_pregunta_personalizada_empresa']) ? $pregunta['id_pregunta_personalizada_empresa'] : 0;
                 $data_pregunta = [
                     'id_empresa' => $id_empresa,
                     'titulo_pregunta' => isset($pregunta['titulo_pregunta']) ? trim($pregunta['titulo_pregunta']) : '',
@@ -512,7 +512,7 @@ class EmpresaController extends BaseController{
                 if ($data_pregunta['id_tipo_campo'] <= 0) {
                     $errores_pregunta[] = 'El tipo de campo es requerido o no tiene un formato válido';
                 }
-                if(!is_numeric($id_pregunta_personalizada)){
+                if(!is_numeric($id_pregunta_personalizada_empresa)){
                     $errores_pregunta[] = 'El id de la pregunta personalizada debe ser numerico';
                 }
 
@@ -527,10 +527,13 @@ class EmpresaController extends BaseController{
                 if ($res['estatus'] == 1) {
                     $guardado = array(); 
                     // Solo insertamos si es nueva (id_pregunta_perso == 0)
-                    if ($id_pregunta_personalizada == 0) {
+                    if ($id_pregunta_personalizada_empresa == 0) {
                         // Obtenemos el último orden para esta empresa específica
-                        $ultimo_orden = PreguntasPersonalizadasEmpresaModel::where('id_empresa', $id_empresa)
-                            ->max('orden');
+                        $ultimo_orden_preg = PreguntasPersonalizadasEmpresaModel::where('id_empresa', $id_empresa)
+                            ->orderBy('orden', 'desc')
+                            ->first();
+                        $ultimo_orden = $ultimo_orden_preg->orden ?? 0;
+
                         $data_pregunta['orden'] = $ultimo_orden ? $ultimo_orden + 1 : 1;
 
                         // Ejecutamos el Create
@@ -538,10 +541,10 @@ class EmpresaController extends BaseController{
                         
                         $datos_insertados++;
                     } else {
-                        PreguntasPersonalizadasEmpresaModel::where('id_pregunta_personalizada',$id_pregunta_personalizada)
+                        PreguntasPersonalizadasEmpresaModel::where('id_pregunta_personalizada_empresa',$id_pregunta_personalizada_empresa)
                             ->update($data_pregunta);
                         
-                        $guardado = PreguntasPersonalizadasEmpresaModel::where('id_pregunta_personalizada',$id_pregunta_personalizada)
+                        $guardado = PreguntasPersonalizadasEmpresaModel::where('id_pregunta_personalizada_empresa',$id_pregunta_personalizada_empresa)
                             ->first();
                     }
                     if(!empty($guardado)){
@@ -557,7 +560,7 @@ class EmpresaController extends BaseController{
 
                                     $opcion_data = [];
                                     $opcion_data = [
-                                        'id_pregunta_personalizada' => isset($guardado['id_pregunta_personalizada']) ? $guardado['id_pregunta_personalizada'] : 0,
+                                        'id_pregunta_personalizada_empresa' => isset($guardado['id_pregunta_personalizada_empresa']) ? $guardado['id_pregunta_personalizada_empresa'] : 0,
                                         'nombre_opcion' => (isset($opcion['texto'])) ? trim($opcion['texto']) : '',
                                         'valor' => (isset($opcion['texto'])) ? $helpers->generarValorOpcion((trim($opcion['texto']))) : ''
                                     ];
@@ -579,13 +582,16 @@ class EmpresaController extends BaseController{
 
                                     if($res['estatus'] == 1){
                                         if($id_opcion_respuesta_empresa == 0){
-                                            $ultimo_orden_opcion = OpcionesRespuestaPreguntasEmpresaModel::where('id_pregunta_personalizada', $opcion_data['id_pregunta_personalizada'])
-                                                ->max('orden');
-                                            $opcion_data['orden'] = $ultimo_orden_opcion ? $ultimo_orden_opcion + 1 : 1;
+                                            $ultimo_orden_opcion = OpcionesRespuestaPreguntasEmpresaModel::where('id_pregunta_personalizada_empresa', $opcion_data['id_pregunta_personalizada_empresa'])
+                                                ->orderBy('orden', 'desc')
+                                                ->first();
+                                            $ultimo_orden = $ultimo_orden_opcion->orden ?? 0;
+
+                                            $opcion_data['orden'] = $ultimo_orden ? $ultimo_orden + 1 : 1;
                                             $opcion_guardado = OpcionesRespuestaPreguntasEmpresaModel::create($opcion_data);
                                         }else{
                                             $opcion_guardado = OpcionesRespuestaPreguntasEmpresaModel::where('id_opcion_respuesta_empresa', $id_opcion_respuesta_empresa)
-                                            ->where('id_pregunta_personalizada', $id_pregunta_personalizada)
+                                            ->where('id_pregunta_personalizada_empresa', $id_pregunta_personalizada_empresa)
                                             ->update($opcion_data);
                                         }
                                         $opciones_insertadas++;

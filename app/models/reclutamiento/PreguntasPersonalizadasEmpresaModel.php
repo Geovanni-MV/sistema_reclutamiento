@@ -7,7 +7,7 @@ class PreguntasPersonalizadasEmpresaModel extends Model {
     const TABLE_NAME = "reclutamiento.preguntas_personalizadas_empresas";
     protected $table = 'reclutamiento.preguntas_personalizadas_empresas';
     // Eloquent busca "id" por defecto, hay que decirle el nombre real:
-    protected $primaryKey = 'id_pregunta_personalizada'; 
+    protected $primaryKey = 'id_pregunta_personalizada_empresa'; 
     
     protected $fillable = [
         'id_empresa',
@@ -27,12 +27,12 @@ class PreguntasPersonalizadasEmpresaModel extends Model {
     {
         return $this->hasMany(
             OpcionesRespuestaPreguntasEmpresaModel::class,
-            'id_pregunta_personalizada',
+            'id_pregunta_personalizada_empresa',
             'id_pregunta_personalizada'
         )
         ->select(
             'id_opcion_respuesta_empresa',
-            'id_pregunta_personalizada',
+            'id_pregunta_personalizada_empresa',
             'nombre_opcion',
             'valor'
         )

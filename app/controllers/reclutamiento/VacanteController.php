@@ -11,6 +11,10 @@ use App\Models\Catalogos\EscolaridadesModel;
 use App\Models\Catalogos\GenerosModel;
 use App\Models\Catalogos\TiposJornadaModel;
 use App\Models\Catalogos\TiposTurnoModel;
+use App\Models\Catalogos\ModalidadesModel;
+use App\Models\Reclutamiento\PreguntasPersonalizadasVacantesModel;
+use App\Models\Reclutamiento\OpcionesRespuestaPreguntasVacantesModel;
+use Illuminate\Database\Capsule\Manager as DB;
 
 class VacanteController extends BaseController{
     const ID_MENU = 7;
@@ -26,8 +30,21 @@ class VacanteController extends BaseController{
         $template_vars['tipos_turno'] = TiposTurnoModel::obtenerDatos($filtros);
         $template_vars['generos'] = GenerosModel::obtenerDatos($filtros);
         $template_vars['escolaridades'] = EscolaridadesModel::obtenerDatos($filtros);
+        $template_vars['modalidades'] = ModalidadesModel::obtenerDatos($filtros);
         
         return Twig::fromRequest($request)->render($response, "modulos/reclutamiento/vacantes.twig", $template_vars);
+    }
+
+    public function postulacionCandidatoView(Request $request, Response $response, $args){
+        $template_vars = [];
+        $query_params = $request->getQueryParams();
+        //die(json_encode($query_params));
+        
+        $template_vars['datos_empresa'] = EmpresasModel::obtenerDatosParaFormulario(1);
+        $template_vars['datos_vacante'] = VacanteModel::obtenerDatosParaFormulario(1);
+        //die(json_encode($template_vars));
+
+        return Twig::fromRequest($request)->render($response, "forms/postulacionCandidato.twig", $template_vars);
     }
 
     public function obtenerVacantes(Request $request, Response $response, $args) {
@@ -214,4 +231,172 @@ class VacanteController extends BaseController{
         }
         return $this->jsonResponse($response, $res);
     }
+
+    public function registrarPreguntas(Request $request, Response $response, $args){
+        $res = [
+            'estatus' => 1,
+            'mensaje' => 'Pendiente',
+            'mensajes_error' => [],
+            'data' => []
+        ];
+        try{
+            $datos = json_decode($request->getBody()->getContents(), true);
+            if (!isset($datos['preguntas']) || !is_array($datos['preguntas'])) {
+                throw new \Exception("El formato de los datos es incorrecto o no se enviaron preguntas.");
+            }
+            $preguntas = $datos['preguntas'];
+            $id_vacante = $datos['id_vacante'] ?? 0;
+            $datos_insertados = 0;
+            $helpers = new Helpers();
+
+            // Validamos que el ID de empresa sea válido antes de iniciar
+            if ($id_vacante <= 0) {
+                $res['estatus'] = 0;
+                $res['mensaje'] = 'El ID de la empresa es inválido.';
+                return $this->jsonResponse($response, $res, 400);
+            }
+
+            DB::beginTransaction();
+            foreach($preguntas as $index => $pregunta){
+                $indice_error = "pregunta_indice_" . $index;
+                $errores_pregunta = [];
+                $opciones_insertadas = 0;
+
+                $id_pregunta_personalizada_vacante = isset($pregunta['id_pregunta_personalizada_vacante']) ? $pregunta['id_pregunta_personalizada_vacante'] : 0;
+
+                $data_pregunta = [
+                    'id_vacante' =>$id_vacante,
+                    'titulo_pregunta' => isset($pregunta['titulo_pregunta']) ? trim($pregunta['titulo_pregunta']) : '',
+                    'descripcion' => isset($pregunta['descripcion']) ? trim($pregunta['descripcion']) : null,
+                    'placeholder' => isset($pregunta['placeholder']) ? trim($pregunta['placeholder']) : null,
+                    'id_tipo_campo' => isset($pregunta['id_tipo_campo']) ? (int)$pregunta['id_tipo_campo'] : 0,
+                    'id_condicional' => isset($pregunta['id_condicional']) ? (int)$pregunta['id_condicional'] : null,
+                    'valor_esperado_condicional' => isset($pregunta['valor_esperado']) ? trim($pregunta['valor_esperado']) : null,
+                    'respuesta_requerida' => filter_var($pregunta['respuesta_requerida'] ?? false, FILTER_VALIDATE_BOOLEAN),
+                    'activo' => 1
+                ];
+                                // 2. Validaciones locales
+                if (empty($data_pregunta['titulo_pregunta'])) {
+                    $errores_pregunta[] = 'El título de la pregunta es requerido';
+                }
+                if ($data_pregunta['id_tipo_campo'] <= 0) {
+                    $errores_pregunta[] = 'El tipo de campo es requerido o no tiene un formato válido';
+                }
+                if(!is_numeric($id_pregunta_personalizada_vacante)){
+                    $errores_pregunta[] = 'El id de la pregunta personalizada debe ser numerico';
+                }
+
+                // Si hay errores de validación en este elemento
+                if (count($errores_pregunta) > 0) {
+                    $res['estatus'] = 0;
+                    $res['mensajes_error'][$indice_error] = $errores_pregunta;
+                    continue; // Saltamos al siguiente para acumular todos los errores
+                }
+
+                if($res['estatus'] == 1){
+                    $guardado = array();
+                    
+                    if ($id_pregunta_personalizada_vacante == 0) {
+                        // Obtenemos el último orden para esta empresa específica
+                        $ultimo_orden = PreguntasPersonalizadasVacantesModel::where('id_vacante', $id_vacante)
+                            ->max('orden');
+                        $data_pregunta['orden'] = $ultimo_orden ? $ultimo_orden + 1 : 1;
+
+                        // Ejecutamos el Create
+                        $guardado = PreguntasPersonalizadasVacantesModel::create($data_pregunta);
+                        
+                        $datos_insertados++;
+                    } else {
+                        PreguntasPersonalizadasVacantesModel::where('id_pregunta_personalizada_vacante',$id_pregunta_personalizada_vacante)
+                            ->update($data_pregunta);
+                        
+                        $guardado = PreguntasPersonalizadasVacantesModel::where('id_pregunta_personalizada_vacante',$id_pregunta_personalizada_vacante)
+                            ->first();
+                    }
+
+                    if(!empty($guardado)){
+                        if(in_array($guardado['id_tipo_campo'], [5,6,7])){
+                            $opciones_respuesta = (isset($pregunta['opciones_respuesta'])) ? $pregunta['opciones_respuesta'] : [];
+
+                            if(empty($opciones_respuesta)){
+                                $errores_pregunta[] = 'Las opciones para el tipo de campo se requieren';
+                            }else{
+                                foreach($opciones_respuesta as $index_opcion => $opcion){
+                                    $id_opcion_respuesta_vacante = (isset($opcion['id_opcion_respuesta_vacante'])) ? $opcion['id_opcion_respuesta_vacante'] : 0;
+
+                                    $opcion_data = [];
+                                    $opcion_data = [
+                                        'id_pregunta_personalizada_vacante' => isset($guardado['id_pregunta_personalizada_vacante']) ? $guardado['id_pregunta_personalizada_vacante'] : 0,
+                                        'nombre_opcion' => (isset($opcion['texto'])) ? trim($opcion['texto']) : '',
+                                        'valor' => (isset($opcion['texto'])) ? $helpers->generarValorOpcion((trim($opcion['texto']))) : ''
+                                    ];
+
+                                    if(empty($opcion_data['nombre_opcion'])){
+                                        $errores_pregunta[] = 'La opcion: '.$index_opcion.' no cuenta con texto';
+                                    }
+                                    if(empty($opcion_data['valor'])){
+                                        $errores_pregunta[] = 'La opcion: '.$index_opcion.' no cuenta con valor';
+                                    }
+                                    if(!is_numeric($id_opcion_respuesta_vacante)){
+                                        $errores_pregunta[] = 'El id de la opción: '.$index_opcion.' debe ser numérico';
+                                    }
+                                    if (count($errores_pregunta) > 0) {
+                                        $res['estatus'] = 0;
+                                        $res['mensajes_error'][$indice_error] = $errores_pregunta;
+                                        continue; // Saltamos al siguiente para acumular todos los errores
+                                    }
+
+                                    if($res['estatus'] == 1){
+                                        if($id_opcion_respuesta_vacante == 0){
+                                            $ultimo_orden_opcion = OpcionesRespuestaPreguntasVacantesModel::where(
+                                                    'id_pregunta_personalizada_vacante',
+                                                    $id_pregunta_personalizada_vacante
+                                                )
+                                                ->orderBy('orden', 'desc')
+                                                ->first();
+
+                                            $ultimo_orden = $ultimo_orden_opcion->orden ?? 0;
+
+                                            $opcion_data['orden'] = $ultimo_orden_opcion ? $ultimo_orden_opcion + 1 : 1;
+                                            $opcion_guardado = OpcionesRespuestaPreguntasVacantesModel::create($opcion_data);
+                                        }else{
+                                            $opcion_guardado = OpcionesRespuestaPreguntasVacantesModel::where('id_opcion_respuesta_vacante', $id_opcion_respuesta_vacante)
+                                            ->where('id_pregunta_personalizada_vacante', $id_pregunta_personalizada_vacante)
+                                            ->update($opcion_data);
+                                        }
+                                        $opciones_insertadas++;
+                                    }
+                                    
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            // 4. Verificación final de la transacción
+            if ($res['estatus'] == 1) {
+                DB::commit();
+                $res['mensaje'] = 'Datos registrados correctamente. Total: ' . $datos_insertados. ', con '.$opciones_insertadas.' opciones insertadas';
+                $res['data'] = ['total_insertados' => $datos_insertados];
+            } else {
+                DB::rollBack();
+                $res['mensaje'] = 'Error de validación. No se guardó ningún cambio.';
+            }
+        }catch(\Throwable $e){
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+            
+            $res['estatus'] = 0;
+            $res['mensaje'] = 'Error interno en el servidor';
+            $res['mensajes_error'] = [
+                'detalle' => $e->getMessage(),
+                'linea'   => $e->getLine()
+            ];
+            return $this->jsonResponse($response, $res, 500);
+        }
+         return $this->jsonResponse($response, $res);
+    }
+
+
 }

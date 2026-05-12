@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulario Completo de Registro - Dunosusa</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{base_path}}{{asset_url}}/css/formStyles.css">
+
+</head>
+<body>
+
+<div class="container py-5">
+    <div class="form-wrapper">
+        <div class="card shadow-lg border-0">
+            <img src="{{base_path}}{{asset_url}}/img/bannersForms/abarrotes-dunosusa-seeklogo.png" alt="Banner" class="top-image border-bottom border-5 border-secondary">
+            <div class="card-body px-4">
+                <h3 class="form-title">Formulario de Registro</h3>
+                
+                <form id="form-registro">
+                    
+                    <section>
+                        <p>
+                            Gracias por tu interés para la Vacante: Surtidor de Almacén para Hombres 🚹</br></br>
+
+                            📍 Kanasín (cerca de Periférico)</br></br>
+
+                            🕘 Turnos rotativos:</br>
+                            6am–2pm | 2pm–10pm | 10pm–6am</br>
+                            De lunes a sábado, descanso Los domingos.</br></br>
+
+                            💰$2,900 brutos semanales</br></br>
+
+                            👉🏼$2,212 semanales</br>
+                            👉🏼 $221 puntualidad y asistencia</br>
+                            👉🏼 $210 vales de despensa</br>
+                            👉🏼$300 a 600 de Bono de productividad</br>
+                        </p>
+                        <div class="form-check mt-4pt-3">
+                            <input class="form-check-input" type="checkbox" id="acepto_terminos" name="acepto_terminos" required>
+                            <label class="form-check-label" for="acepto_terminos">
+                                Leí y estoy de acuerdo con la vacante a la que me postulé *
+                            </label>
+                        </div>
+                    </section>
+                    <hr class="section-divider">
+                    <section>
+                        <h5 class="section-title">1. Datos de Entrevista</h5>
+                        <div class="mb-4">
+                            <label class="form-label d-block">¿Has trabajado en DUNOSUSA antes?</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="trabajo_dunosusa" id="dunosusa_no" value="No" required>
+                                <label class="form-check-label" for="dunosusa_no">No, es mi primera vez</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="trabajo_dunosusa" id="dunosusa_si" value="Sí" required>
+                                <label class="form-check-label" for="dunosusa_si">Sí, sería reingreso</label>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label for="fecha_entrevista" class="form-label">¿Cuándo puedes acudir a entrevista?</label>
+                            <input type="date" class="form-control" id="fecha_entrevista" name="fecha_entrevista" required>
+                            <div class="form-text">Atención de lunes a viernes.</div>
+                        </div>
+                    </section>
+
+                    <hr class="section-divider">
+
+                    <section>
+                        <h5 class="section-title">2. Experiencia Laboral</h5>
+                        <p class="text-muted small mb-4">Colocar tus dos últimos trabajos o donde tuviste mayor tiempo laborando.</p>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <label for="empresa_ultima" class="form-label">Empresa (última/actual) *</label>
+                                <input type="text" class="form-control" id="empresa_ultima" name="empresa_ultima" required>
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <label for="puesto_ultimo" class="form-label">¿Qué puesto tenías?</label>
+                                <input type="text" class="form-control" id="puesto_ultimo" name="puesto_ultimo" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label d-block">¿Cuánto tiempo trabajaste?</label>
+                            <div class="d-flex flex-wrap gap-3">
+                                <div class="form-check"><input class="form-check-input" type="radio" name="tiempo_laborado" id="t1" value="Menos de 1 mes"><label class="form-check-label" for="t1">Menos de 1 mes</label></div>
+                                <div class="form-check"><input class="form-check-input" type="radio" name="tiempo_laborado" id="t2" value="Menos de 3 meses"><label class="form-check-label" for="t2">Menos de 3 meses</label></div>
+                                <div class="form-check"><input class="form-check-input" type="radio" name="tiempo_laborado" id="t3" value="4 meses a 1 año"><label class="form-check-label" for="t3">4 meses - 1 año</label></div>
+                                <div class="form-check"><input class="form-check-input" type="radio" name="tiempo_laborado" id="t4" value="Más de 1 año"><label class="form-check-label" for="t4">Más de 1 año</label></div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="sueldo_ultimo" class="form-label">¿Cuánto ganabas a la SEMANA/MES? *</label>
+                            <input type="text" class="form-control" id="sueldo_ultimo" name="sueldo_ultimo" required>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label d-block">Motivo de Salida</label>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="motivo_salida" id="m1" value="Motivos personales"><label class="form-check-label" for="m1">Motivos personales</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="motivo_salida" id="m2" value="Recorte"><label class="form-check-label" for="m2">Recorte</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="motivo_salida" id="m4" value="Sigo trabajando"><label class="form-check-label" for="m4">Sigo trabajando</label>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="carta_recomendacion" class="form-label">¿Tiene carta laboral o de recomendación?</label>
+                            <input class="form-control" type="text" id="carta_recomendacion" name="carta_recomendacion" ></input>
+                        </div>
+                    </section>
+
+                    <hr class="section-divider">
+
+                    <section>
+                        <h5 class="section-title">3. Datos Personales</h5>
+                        <div class="row">
+                            <div class="col-md-8 mb-3">
+                                <label for="nombre_completo" class="form-label">Nombre completo</label>
+                                <input type="text" class="form-control" id="nombre_completo" name="nombre_completo" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="edad" class="form-label">Edad</label>
+                                <input type="number" class="form-control" id="edad" name="edad" min="18" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="telefono" class="form-label">WhatsApp (10 dígitos)</label>
+                                <input type="tel" class="form-control" id="telefono" name="telefono" pattern="[0-9]{10}" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="correo" class="form-label">Correo electrónico</label>
+                                <input type="email" class="form-control" id="correo" name="correo" required>
+                            </div>
+                        </div>
+                    </section>
+
+                    <hr class="section-divider">
+
+                    <section>
+                        <h5 class="section-title">4. Documentación y Otros</h5>
+                        <div class="mb-4">
+                            <label class="form-label d-block">¿Tienes RFC/CSF y NUM DE SEG SOCIAL?</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="docs_identidad" id="doc1" value="Si tengo actualizado" required>
+                                <label class="form-check-label" for="doc1">Sí tengo RFC Y NSS actualizado</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="docs_identidad" id="doc1" value="Si tengo actualizado" required>
+                                <label class="form-check-label" for="doc1">Si tengo pero no actualizado</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="docs_identidad" id="doc3" value="No tengo">
+                                <label class="form-check-label" for="doc3">No tengo</label>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label d-block">¿Tienes deuda bancaria con HSBC o BBVA?</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="deuda" id="d_no" value="No"><label class="form-check-label" for="d_no">No tengo deudas</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="deuda" id="si_bbva" value="Si"><label class="form-check-label" for="si_bbva">Tengo deuda con BBVA</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="deuda" id="si_hsbc" value="Si"><label class="form-check-label" for="si_hsbc">Tengo deuda con HSBC</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="deuda" id="si_ambos" value="Si"><label class="form-check-label" for="si_ambos">Tengo  deuda con ambos</label>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label d-block">Lugar donde vives</label>
+                            <div class="d-flex flex-wrap gap-3">
+                                <div class="form-check"><input class="form-check-input" type="radio" name="lugar" id="v1" value="Kanasín"><label class="form-check-label" for="v1">Kanasín</label></div>
+                                <div class="form-check"><input class="form-check-input" type="radio" name="lugar" id="v2" value="Mérida"><label class="form-check-label" for="v2">Mérida</label></div>
+                                <div class="form-check"><input class="form-check-input" type="radio" name="lugar" id="v3" value="Umán"><label class="form-check-label" for="v3">Umán</label></div>
+                                <div class="form-check"><input class="form-check-input" type="radio" name="lugar" id="v3" value="Otro"><label class="form-check-label" for="v3">Otro</label></div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="nombre_completo" class="form-label">Colónia donde vives</label>
+                            <input type="text" class="form-control" id="nombre_completo" name="nombre_completo" required>
+                        </div>
+                    </section>
+
+                    <div class="d-grid mt-5">
+                        <button type="submit" class="btn btn-primary btn-lg shadow">Enviar Registro</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Validación de fecha mínima y fines de semana
+    const inputFecha = document.getElementById('fecha_entrevista');
+    inputFecha.setAttribute('min', new Date().toISOString().split('T')[0]);
+
+    document.getElementById('form-registro').addEventListener('submit', function(e) {
+        const fecha = new Date(inputFecha.value.replace(/-/g, '\/'));
+        if (fecha.getDay() === 0 || fecha.getDay() === 6) {
+            e.preventDefault();
+            alert('Por favor selecciona un día de lunes a viernes.');
+        }
+    });
+</script>
+</body>
+</html>

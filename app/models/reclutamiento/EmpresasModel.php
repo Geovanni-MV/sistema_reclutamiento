@@ -33,6 +33,13 @@ class EmpresasModel extends Model {
 
         return $resultado[0];
     }
+
+    public static function obtenerDatosParaFormulario($id_empresa){
+        $query = Self::query();
+        return $query->where('id_empresa', $id_empresa)
+            ->select('nombre_empresa', 'img_logo_url')
+            ->first();
+    }
 }
 
 ?>

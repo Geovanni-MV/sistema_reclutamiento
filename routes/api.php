@@ -6,6 +6,7 @@ use App\Controllers\Catalogos\GeneroController;
 use App\Controllers\Reclutamiento\VacanteController;
 use App\Controllers\Reclutamiento\TipoCampoController;
 use App\Controllers\Reclutamiento\TipoCondicionalController;
+use App\Controllers\Catalogos\EscolaridadController;
 /*
 $app->group("/api", function($group){
     $group->get('/usuarios', function ($request, $response, array $args) {
@@ -35,9 +36,11 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
 
         $entityGroup->get('/obtenervacante', VacanteController::class . ':obtenerVacante')->setName('vacantes.obtenervacante');
 
-        $entityGroup->post('/guardardatos', VacanteController::class . ':guardarDatos')->setName('vacante.guardardatos');
+        $entityGroup->post('/guardardatos', VacanteController::class . ':guardarDatos')->setName('vacantes.guardardatos');
 
-        $entityGroup->post('/cambiarestatus', VacanteController::class . ':cambiarEstatus')->setName('vacante.cambiarestatus');
+        $entityGroup->post('/cambiarestatus', VacanteController::class . ':cambiarEstatus')->setName('vacantes.cambiarestatus');
+
+        $entityGroup->post('/registrarpreguntas', VacanteController::class . ':registrarPreguntas')->setName('vacantes.registrarpreguntas');
 
     });
     /**
@@ -92,6 +95,13 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
     */
     $apiGroup->group('/generos', function(RouteCollectorProxy $entityGroup){
         $entityGroup->get('/obtenerdatos', GeneroController::class . ':obtenerDatos')->setName('api.genero.obtenerdatos');
+    });
+    
+    /**
+     * Peticiones para entidad de Escolaridades
+    */
+    $apiGroup->group('/escolaridad', function(RouteCollectorProxy $entityGroup){
+        $entityGroup->get('/obtenerdatos', EscolaridadController::class . ':obtenerDatos')->setName('api.escolaridad.obtenerdatos');
     });
 });
 

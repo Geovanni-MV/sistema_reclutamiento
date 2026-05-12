@@ -45,6 +45,8 @@ $app->group('/dashboard', function(RouteCollectorProxy $group){
     });
 })->add(new AuthMiddleware());
 
+$app->get('/postulacion/candidato', VacanteController::class . ":postulacionCandidatoView")->setName('view.postulacion');
+
 $app->get('/login', AuthController::class . ":loginView")->setName('view.login');
 $app->post('/login', AuthController::class . ":loginAuth")->setName('auth.login');
 $app->post('/logout', AuthController::class . ":logout")->setName('auth.logout');
