@@ -13,28 +13,33 @@
 <div class="container py-5">
     <div class="form-wrapper">
         <div class="card shadow-lg border-0">
-            <img src="{{base_path}}{{asset_url}}/img/bannersForms/abarrotes-dunosusa-seeklogo.png" alt="Banner" class="top-image border-bottom border-5 border-secondary">
+            <img src="{{base_path}}{{asset_url}}/img/bannersForms/{{datos_empresa.img_logo_url}}" alt="Banner" class="top-image border-bottom border-5 border-secondary">
             <div class="card-body px-4">
-                <h3 class="form-title">Formulario de Registro</h3>
+                <h3 class="form-title">Bienvenido al formulario de registro para {{datos_empresa.nombre_empresa}}</h3>
                 
                 <form id="form-registro">
                     
                     <section>
                         <p>
-                            Gracias por tu interés para la Vacante: Surtidor de Almacén para Hombres 🚹</br></br>
+                            Gracias por tu interés para la Vacante: {{datos_vacante.nombre_vacante}}</br></br>
+                            
+                            📍 Ubicación: {{datos_vacante.ubicacion_municipio}} </br></br>
 
-                            📍 Kanasín (cerca de Periférico)</br></br>
+                            🕘 Turno {{datos_vacante.nombre_tipo_turno}}:</br></br>
+                            {% if datos_vacante.tiene_turno_matutino == 1 %}
+                                Turno matutino: {{datos_vacante.horario_matutino}}</br>
+                            {% endif %}
+                            {% if datos_vacante.tiene_turno_vespertino == 1 %}
+                                Turno vespertino: {{datos_vacante.horario_vespertino}}</br>
+                            {% endif %}
+                            {% if datos_vacante.tiene_turno_nocturno == 1 %}
+                                Turno nocturno: {{datos_vacante.horario_nocturno}}</br>
+                            {% endif %}
+                            Los días: {{datos_vacante.dias_jornada}}</br></br>
 
-                            🕘 Turnos rotativos:</br>
-                            6am–2pm | 2pm–10pm | 10pm–6am</br>
-                            De lunes a sábado, descanso Los domingos.</br></br>
+                            💰 ${{ datos_vacante.sueldo_semanal|number_format(2, '.', ',') }} brutos semanales</br></br>
 
-                            💰$2,900 brutos semanales</br></br>
-
-                            👉🏼$2,212 semanales</br>
-                            👉🏼 $221 puntualidad y asistencia</br>
-                            👉🏼 $210 vales de despensa</br>
-                            👉🏼$300 a 600 de Bono de productividad</br>
+                            {{datos_vacante.descripcion|nl2br}}
                         </p>
                         <div class="form-check mt-4pt-3">
                             <input class="form-check-input" type="checkbox" id="acepto_terminos" name="acepto_terminos" required>
@@ -60,7 +65,7 @@
                         <div class="mb-4">
                             <label for="fecha_entrevista" class="form-label">¿Cuándo puedes acudir a entrevista?</label>
                             <input type="date" class="form-control" id="fecha_entrevista" name="fecha_entrevista" required>
-                            <div class="form-text">Atención de lunes a viernes.</div>
+                            <div class="form-text">Los días: {{datos_vacante.dias_entrevista}}</br>con el horario de: {{datos_vacante.horario_entrevista}}</div>
                         </div>
                     </section>
 
@@ -84,7 +89,7 @@
                         <div class="mb-4">
                             <label class="form-label d-block">¿Cuánto tiempo trabajaste?</label>
                             <div class="d-flex flex-wrap gap-3">
-                                <div class="form-check"><input class="form-check-input" type="radio" name="tiempo_laborado" id="t1" value="Menos de 1 mes"><label class="form-check-label" for="t1">Menos de 1 mes</label></div>
+                                <div class="form-check"><input class="form-check-input" type="radio" name="tiempo_laborado1" id="t1" value="Menos de 1 mes"><label class="form-check-label" for="t1">Menos de 1 mes</label></div>
                                 <div class="form-check"><input class="form-check-input" type="radio" name="tiempo_laborado" id="t2" value="Menos de 3 meses"><label class="form-check-label" for="t2">Menos de 3 meses</label></div>
                                 <div class="form-check"><input class="form-check-input" type="radio" name="tiempo_laborado" id="t3" value="4 meses a 1 año"><label class="form-check-label" for="t3">4 meses - 1 año</label></div>
                                 <div class="form-check"><input class="form-check-input" type="radio" name="tiempo_laborado" id="t4" value="Más de 1 año"><label class="form-check-label" for="t4">Más de 1 año</label></div>
@@ -190,6 +195,55 @@
                             <label for="nombre_completo" class="form-label">Colónia donde vives</label>
                             <input type="text" class="form-control" id="nombre_completo" name="nombre_completo" required>
                         </div>
+                    </section>
+                    <hr class="section-divider">
+
+                    <section>
+                        <h5 class="section-title">5. Preguntas personalizadas(test)</h5>
+                        {% for pregunta_personalizada in preguntas_personalizadas_empresa %}
+                            <div class="mb-4">
+                                <label class="form-label d-block">{{pregunta_personalizada.titulo_pregunta}}</label>
+                                {#Texto, numerico y fecha#}
+                                {% if pregunta_personalizada.id_tipo_campo in [1, 3, 4] %}
+                                    <div class="col-md-12 mb-3">
+                                        <input type="{{pregunta_personalizada.tipo_campo_html}}" class="form-control" id="preg_empresa_{{pregunta_personalizada.id_pregunta_personalizada_empresa}}" name="preg_empresa_{{pregunta_personalizada.id_pregunta_personalizada_empresa}}" placeholder="{{pregunta_personalizada.placeholder}}" 
+                                        {% if pregunta_personalizada.respuesta_requerida is true %}
+                                            required
+                                        {% endif %}>
+                                        <div class="form-text">{{pregunta_personalizada.descripcion}}</div>
+                                    </div>
+                                {#Texto Largo#}
+                                {% elseif pregunta_personalizada.id_tipo_campo in [2] %}
+                                    <div class="col-md-12">
+
+                                        <textarea class="form-control" id="opcion_respuesta_{{pregunta_personalizada.id_pregunta_personalizada_empresa}}_{{opcion_respuesta.id_opcion_respuesta_empresa}}" name="opcion_respuesta_{{pregunta_personalizada.id_pregunta_personalizada_empresa}}" rows="2" placeholder="{{pregunta_personalizada.placeholder}}"></textarea>
+                                    </div>
+                                {#Lista desplegable#}
+                                {% elseif pregunta_personalizada.id_tipo_campo in [5] %}
+
+                                <div class="col-md-6">
+                                    <select class="form-select" id="opcion_respuesta_{{pregunta_personalizada.id_pregunta_personalizada_empresa}}_{{opcion_respuesta.id_opcion_respuesta_empresa}}" name="opcion_respuesta_{{pregunta_personalizada.id_pregunta_personalizada_empresa}}">
+                                        <option disabled selected>{{opcion_respuesta.placeholder}}</option>
+                                        {% for opcion_respuesta in pregunta_personalizada.opciones_respuesta %}
+                                            <option value="{{opcion_respuesta.valor}}">{{opcion_respuesta.nombre_opcion}}</option>
+                                        {% endfor %}
+                                        
+                                    </select>
+                                </div>
+                                {#Lista opcion unica#}
+                                {% elseif pregunta_personalizada.id_tipo_campo in [6] %}
+                                    {% for opcion_respuesta in pregunta_personalizada.opciones_respuesta %} 
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="opcion_respuesta_{{pregunta_personalizada.id_pregunta_personalizada_empresa}}" id="opcion_respuesta_{{pregunta_personalizada.id_pregunta_personalizada_empresa}}_{{opcion_respuesta.id_opcion_respuesta_empresa}}" value="{{opcion_respuesta.valor}}"><label class="form-check-label" for="opcion_respuesta_{{pregunta_personalizada.id_pregunta_personalizada_empresa}}_{{opcion_respuesta.id_opcion_respuesta_empresa}}">{{opcion_respuesta.nombre_opcion}}</label>
+                                        </div>
+                                    {% endfor %}
+                                    <div class="form-text">{{pregunta_personalizada.descripcion}}</div>
+                                {% endif %}
+                                
+                            </div>
+                            
+                        {% endfor %}
+                        
                     </section>
 
                     <div class="d-grid mt-5">

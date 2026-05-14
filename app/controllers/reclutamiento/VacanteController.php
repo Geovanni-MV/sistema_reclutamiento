@@ -14,6 +14,8 @@ use App\Models\Catalogos\TiposTurnoModel;
 use App\Models\Catalogos\ModalidadesModel;
 use App\Models\Reclutamiento\PreguntasPersonalizadasVacantesModel;
 use App\Models\Reclutamiento\OpcionesRespuestaPreguntasVacantesModel;
+use App\Models\Reclutamiento\PreguntasPersonalizadasEmpresaModel;
+use App\Models\Reclutamiento\OpcionesRespuestaPreguntasEmpresaModel;
 use Illuminate\Database\Capsule\Manager as DB;
 
 class VacanteController extends BaseController{
@@ -37,14 +39,28 @@ class VacanteController extends BaseController{
 
     public function postulacionCandidatoView(Request $request, Response $response, $args){
         $template_vars = [];
+        
         $query_params = $request->getQueryParams();
         //die(json_encode($query_params));
-        
-        $template_vars['datos_empresa'] = EmpresasModel::obtenerDatosParaFormulario(1);
-        $template_vars['datos_vacante'] = VacanteModel::obtenerDatosParaFormulario(1);
-        //die(json_encode($template_vars));
+        $id_empresa = (isset($query_params['id_empresa'])) ? $query_params['id_empresa'] : 0;
+        $id_vacante = (isset($query_params['id_vacante'])) ? $query_params['id_vacante'] : 0;
 
-        return Twig::fromRequest($request)->render($response, "forms/postulacionCandidato.twig", $template_vars);
+
+        if(is_numeric($id_empresa) && is_numeric($id_vacante) && $id_empresa){
+            $template_vars['datos_empresa'] = EmpresasModel::obtenerDatosParaFormulario(1);
+
+            $template_vars['datos_vacante'] = VacantesModel::obtenerDatosParaFormulario($id_empresa, $id_vacante, 1);
+
+            if(!empty($template_vars['datos_empresa']) && !empty($template_vars['datos_vacante'])){
+
+                $template_vars['preguntas_personalizadas_empresa'] = PreguntasPersonalizadasEmpresaModel::consultarPregPersoXEmpresa($id_empresa);
+                //die(json_encode($template_vars));
+                return Twig::fromRequest($request)->render($response, "forms/postulacionCandidato.twig", $template_vars);
+            }
+                
+        }
+        return Twig::fromRequest($request)->render($response, "Errors/404.twig", $template_vars);
+        //die(json_encode($template_vars));
     }
 
     public function obtenerVacantes(Request $request, Response $response, $args) {

@@ -33,11 +33,11 @@ class VacantesModel extends Model {
             ->get();
     }
 
-    public static function obtenerDatosParaFormulario($id_vacante){
-        $query = Self::query();
-        return $query->where('id_vacante', $id_vacante)
-            ->select('nombre_vacante', 'img_logo_url')
-            ->first();
+    public static function obtenerDatosParaFormulario(int $id_empresa, int $id_vacante, int $id_estatus_vacante = 0){
+
+        $resultado = DB::select('select * from reclutamiento.datos_vacante_candidato(?, ?, ?)', [$id_empresa, $id_vacante, $id_estatus_vacante]);
+        
+        return (isset($resultado[0])) ? $resultado[0] : [] ;
     }
 
     public static function registrarActualizarVacante(

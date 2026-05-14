@@ -460,3 +460,65 @@ BEGIN
 
 END;
 $$;
+
+/*
+Consulta los datos correspondientes de vacantes para el registro del candidato
+*/
+
+CREATE OR REPLACE FUNCTION reclutamiento.datos_vacante_candidato(
+	p_id_empresa INT DEFAULT 0,
+	p_id_vacante INT DEFAULT 0,
+	p_id_estatus_vacante INT DEFAULT 0
+)
+RETURNS TABLE(
+	nombre_vacante VARCHAR(150),
+	descripcion TEXT,
+	dias_entrevista VARCHAR(150),
+	horario_entrevista VARCHAR(150),
+	ubicacion_municipio VARCHAR(150),
+	ubicacion_colonia VARCHAR(150),
+	referencia_ubicacion VARCHAR(150),
+	direccion TEXT,
+	nombre_modalidad VARCHAR(150),
+	nombre_tipo_jornada VARCHAR(150),
+	nombre_tipo_turno VARCHAR(150),
+	tiene_turno_matutino SMALLINT,
+	horario_matutino VARCHAR(150),
+	tiene_turno_vespertino SMALLINT,
+	horario_vespertino VARCHAR(150),
+	tiene_turno_nocturno SMALLINT,
+	horario_nocturno VARCHAR(150),
+	dias_jornada VARCHAR(150),
+	sueldo_semanal NUMERIC(10, 2)
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+	RETURN QUERY 
+		SELECT 
+			rv.nombre_vacante,
+			rv.descripcion,
+			rv.dias_entrevista,
+			rv.horario_entrevista,
+			rv.ubicacion_municipio,
+			rv.ubicacion_colonia,
+			rv.referencia_ubicacion,
+			rv.direccion,
+			cm.nombre_modalidad,
+			ctj.nombre_tipo_jornada,
+			ctt.nombre_tipo_turno,
+			rv.tiene_turno_matutino,
+			rv.horario_matutino,
+			rv.tiene_turno_vespertino,
+			rv.horario_vespertino,
+			rv.tiene_turno_nocturno,
+			rv.horario_nocturno,
+			rv.dias_jornada,
+			rv.sueldo_semanal
+		from reclutamiento.vacantes AS rv
+			inner join catalogos.modalidades as cm on rv.id_modalidad = cm.id_modalidad
+			inner join catalogos.tipos_jornada as ctj on rv.id_tipo_jornada = ctj.id_tipo_jornada
+			inner join catalogos.tipos_turno as ctt on rv.id_tipo_turno = ctt.id_tipo_turno
+		WHERE rv.id_empresa = p_id_empresa AND rv.id_vacante = p_id_vacante AND rv.activo = 1 AND rv.id_estatus_vacante = p_id_estatus_vacante;
+END;
+$$

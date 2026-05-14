@@ -28,7 +28,7 @@ class PreguntasPersonalizadasEmpresaModel extends Model {
         return $this->hasMany(
             OpcionesRespuestaPreguntasEmpresaModel::class,
             'id_pregunta_personalizada_empresa',
-            'id_pregunta_personalizada'
+            'id_pregunta_personalizada_empresa'
         )
         ->select(
             'id_opcion_respuesta_empresa',
@@ -53,7 +53,8 @@ class PreguntasPersonalizadasEmpresaModel extends Model {
             ->where('reclutamiento.preguntas_personalizadas_empresas.activo', '1')
             ->select(
                 'reclutamiento.preguntas_personalizadas_empresas.*',
-                't.nombre_tipo_campo'
+                't.nombre_tipo_campo',
+                't.tipo_campo_html'
             )
             ->orderBy('reclutamiento.preguntas_personalizadas_empresas.orden', 'ASC')
             ->get();
