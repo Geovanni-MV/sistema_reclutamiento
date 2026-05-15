@@ -50,7 +50,7 @@
         </div>
     </div>
     
-    {% include '/Componentes/PreguntasPersonalizadas/PreguntasPersonalizadas.twig' %}
+    {% include '/Componentes/PreguntasPersonalizadasComponent/PreguntasPersonalizadasComponent.twig' %}
 
     <div id="overlay-carga" class="overlay-carga d-none">
       <div class="text-center">
@@ -62,7 +62,7 @@
 
 
 {% block scripts %}
-{% include '/Componentes/PreguntasPersonalizadas/PreguntasPersonalizadasScript.twig' %}
+{% include '/Componentes/PreguntasPersonalizadasComponent/PreguntasPersonalizadasComponentScript.twig' %}
 <script src="https://cdn.datatables.net/2.0.8/js/dataTables.js"></script>
 <script src="https://cdn.datatables.net/2.0.8/js/dataTables.bootstrap5.js"></script>
 <script>
@@ -219,13 +219,13 @@ const configuracion = {
       }
     },
 
-    getEmpresa: async function (id_empresa) {
+    getPreguntasEmpresa: async function (id_empresa) {
       try {
         configuracion.spinnerUi.mostrarOverlay();
 
         const data = await $.ajax({
           method: "GET",
-          url: "{{ url_for('empresas.obtenerempresa') }}",
+          url: "{{ url_for('empresas.obtenerpregperso') }}?id_empresa="+id_empresa,
           data: {id_empresa : id_empresa}
         });
         return data;
@@ -310,7 +310,10 @@ function eliminarElemento(id_elemento){
 
 $(document).ready(function () {
   configuracion.dataTable.inicializacionTabla();
-  CONF_PREG_PERSO.inicializacion();
+  preguntas_personalizadas_component.inicializacion();
+  preguntas_personalizadas_component.id_pregunta = 'id_pregunta_personalizada_empresa';
+  preguntas_personalizadas_component.id_opcion = 'id_opcion_respuesta_empresa';
+  //CONF_PREG_PERSO.inicializacion();
   $("#nueva_empresa").on('click',function(){
     console.log('agregar nuevo empresa');
     $(configuracion.formularioEmpresa.formularioEmpresaId)[0].reset();
@@ -371,10 +374,13 @@ $(document).ready(function () {
   /**
   FUNCIONES DE CONFIGURACION DE PREGUNTAS
   */
-  $(document).on('click', configuracion.dataTable.idTabla + ' .preguntas-personalizadas', function(){
+  $(document).on('click', configuracion.dataTable.idTabla + ' .preguntas-personalizadas', async function(){
     console.log('preguntas personalizadas');
     let id_empresa = $(this).data('id_empresa');
-    CONF_PREG_PERSO.FUNCIONES.mostrarModal(id_empresa);
+    const preguntas_empresa = await configuracion.peticionesHttp.getPreguntasEmpresa(id_empresa);
+    await preguntas_personalizadas_component.funciones.prepararModal(preguntas_empresa);
+    await preguntas_personalizadas_component.funciones.mostrarModal();
+    console.log(preguntas_empresa);
     /*
     let id_empresa = $(this).data('id_empresa');
     console.log('agregar actualizar empresa: '+ id_empresa);

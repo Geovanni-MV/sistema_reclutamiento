@@ -6,29 +6,249 @@ const preguntas_personalizadas_component = {
     preguntas_cache : null,
     tipos_respuesta_cache : null,
     logica_filtrado_cache : null,
+    id_pregunta : null,//Guarda el nombre del id de pregunta personalizada
+    id_opcion : null,//Guarda el nombre del id de las opciones personalizada
     elementos_dinamicos : {
-        preguntaCampos : async function(){
-
-        },
-        opcionCampos : function(id_pregunta){
-
-        },
         preguntasRegistradasContent : function(datos){
+            const id_pregunta_personalizada =datos[preguntas_personalizadas_component.id_pregunta];
+            const nombre_tipo_campo = datos.nombre_tipo_campo || "";
+            const titulo_pregunta = datos.titulo_pregunta || "";
+            const respuesta_requerida = (datos.respuesta_requerida) ? "Campo requerido" : "Campo no requerido";
+            const condicional = (datos.id_condicional != 0) ? `${datos.id_condicional} : valor_esperado_condicional` : "Sin condiciones especificas";
+            const id_tipo_campo = datos.id_tipo_campo;
+            const total_opciones = datos.opciones_respuesta.length;
+            const total_opciones_text = '| Total de opciones: ' + total_opciones;
 
+            console.log(id_pregunta_personalizada);
+
+            return `<div class="vstack gap-2 mt-2" id="lista_preg_${id_pregunta_personalizada}">
+                      <div class="card shadow-sm">
+                          <div class="card-body py-2">
+                          <div class="d-flex justify-content-between align-items-center">
+                              <div>
+                              <span class="badge bg-info text-dark me-2">${id_pregunta_personalizada} - ${nombre_tipo_campo}</span>
+                              <strong>${titulo_pregunta}</strong>
+                              <div class="small text-muted">Pregunta: ${respuesta_requerida} | Condición: ${condicional} ${(id_tipo_campo == 5 || id_tipo_campo == 6 || id_tipo_campo == 7) ? total_opciones_text : "" }</div>
+                              </div>
+                              <div class="btn-group">
+                              <button type="button" class="btn btn-sm btn-outline-secondary" onclick="preguntas_personalizadas_component.funciones.editarPregunta(${id_pregunta_personalizada})"><i class="bi bi-pencil" ></i></button>
+                              <button type="button" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                              </div>
+                          </div>
+                          </div>
+                      </div>
+                    </div>`;
+        },
+        preguntaCampos : async function(datos = {}){
+
+            preguntas_personalizadas_component.elementos_dinamicos.contador_preguntas ++;
+            const id_div_referencia = preguntas_personalizadas_component.elementos_dinamicos.contador_preguntas;
+
+            const id_pregunta_personalizada = datos[preguntas_personalizadas_component.id_pregunta] ?? "";
+            const titulo = datos.titulo_pregunta ?? "";
+            const descripcion = datos.descripcion ?? "";
+            const id_tipo_campo = datos.id_tipo_campo ?? null;
+            const placeholder = datos.placeholder ?? "";
+            const id_condicional = datos.id_condicional ?? null;
+            const valor_esperado_condicional = datos.valor_esperado_condicional ?? "";
+            const requerido = (datos.respuesta_requerida) ? "checked" : "";
+            const opciones_pregunta = datos.opciones_respuesta ?? [];
+            const tiene_opciones = opciones_pregunta.length > 0;
+            console.log(tiene_opciones);
+            return `<div class="border rounded p-3 bg-white shadow-sm mb-4" id="pregunta_${id_div_referencia}">
+                
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <h6 class="mb-0 text-primary">
+                    <i class="bi bi-pencil-square me-1"></i>
+                    Editor de Pregunta
+                  </h6>
+                  <button type="reset" class="btn btn-link p-0 text-decoration-none text-danger" data-bs-toggle="tooltip" title="Eliminar" onclick="preguntas_personalizadas_component.funciones.eliminarPregunta('${id_div_referencia}')">
+                    <i class="bi bi-eraser-fill me-1" ></i> Eliminar
+                  </button>
+                </div>
+
+                <div class="row g-3">
+                  <div class="col-md-12">
+                    <label for="titulo_${id_div_referencia}" class="form-label fw-bold">Pregunta</label>
+                    <input type="text" value="${titulo}" class="form-control" id="titulo_${id_div_referencia}" name="titulo_${id_div_referencia}" placeholder="Ej. ¿Cuántos años de experiencia tienes?" required>
+                  </div>
+                  <div class="col-md-12">
+                      <label for="descripcion_${id_div_referencia}" class="form-label fw-bold">Descripción</label>
+                      <textarea 
+                          class="form-control" 
+                          id="descripcion_${id_div_referencia}" 
+                          name="descripcion_${id_div_referencia}" 
+                          rows="3"
+                          placeholder="Ej. Describe con más detalle la pregunta..."
+                      >${descripcion}</textarea>
+                  </div>
+
+                  <div class="col-md-6">
+                    <label for="tipo_campo_${id_div_referencia}" class="form-label fw-bold">Tipo de respuesta</label>
+                    <select class="form-select tipo-campo" data-id_pregunta="${id_div_referencia}" id="tipo_campo_${id_div_referencia}" name="tipo_campo_${id_div_referencia}" onchange="preguntas_personalizadas_component.funciones.tipoCampoCambio(${id_div_referencia}, this.value)" required>
+                      <option value="" selected disabled>Seleccione una opción</option>
+                      ${preguntas_personalizadas_component.tipos_respuesta_cache.map(tipo => 
+                      `<option value="${tipo.id_tipo_campo}" ${(tipo.id_tipo_campo == id_tipo_campo) ? "selected" : ""}>${tipo.nombre_tipo_campo}</option>`
+                      )}
+                    </select>
+                  </div>
+
+                  <div class="col-md-6">
+                    <label for="placeholder_${id_div_referencia}" class="form-label fw-bold">Ejemplo de respuesta (Placeholder)</label>
+                    <input type="text" value="${placeholder}" class="form-control" id="placeholder_${id_div_referencia}" name="placeholder_${id_div_referencia}" placeholder="Ej. 2 años en atención al cliente">
+                  </div>
+
+                  <div class="col-md-4">
+                    <label for="condicion_${id_div_referencia}" class="form-label fw-bold">Lógica de filtrado</label>
+                    <select class="form-select" id="condicion_${id_div_referencia}" name="condicion_${id_div_referencia}" required>
+                      <option value="" selected disabled>Selecione un tipo de condición</option>
+                      ${preguntas_personalizadas_component.logica_filtrado_cache.map(logica => 
+                      `<option value="${logica.id_tipo_condicional}" ${(logica.id_tipo_condicional == id_condicional) ? "selected" : ""}>${logica.nombre_tipo_campo}>${logica.nombre_condicional}</option>`
+                      )}
+                    </select>
+                  </div>
+
+                  <div class="col-md-4">
+                    <label for="valor_condicion_${id_div_referencia}" class="form-label fw-bold">Valor esperado</label>
+                    <input type="text" value="${valor_esperado_condicional}" class="form-control" id="valor_condicion_${id_div_referencia}" name="valor_condicion_${id_div_referencia}" placeholder="Ej. 2 o Ventas">
+                  </div>
+
+                  <div class="col-md-4 d-flex align-items-end">
+                    <div class="form-check form-switch mb-2">
+                      <input class="form-check-input" type="checkbox" role="switch" id="requerido_${id_div_referencia}" name="requerido_${id_div_referencia}" ${requerido}>
+                      <label class="form-check-label" for="requerido_${id_div_referencia}">Respuesta obligatoria</label>
+                    </div>
+                  </div>
+
+                  <div class="col-md-12 opciones_respuesta_content ${(tiene_opciones) ? '' : 'd-none'}">
+                    <div class="border rounded p-3 bg-light">
+                      <div class="d-flex justify-content-between align-items-center mb-2">
+                        <label class="form-label mb-0 fw-bold">Opciones de respuesta</label>
+                        <button type="button" class="btn btn-sm btn-primary" onclick="preguntas_personalizadas_component.funciones.agregarOpcion(${id_div_referencia})">
+                          <i class="bi bi-plus-circle me-1"></i> Agregar opción
+                        </button>
+                      </div>
+
+                      <div id="contenedor_opciones_${id_div_referencia}">
+                      ${()}
+                      </div>
+                      <small class="text-muted italic">Solo aplica para listas, opción única o casillas.</small>
+                    </div>
+                  </div>
+
+                </div>
+                <input type="hidden"  id="id_pregunta_personalizada_${id_div_referencia}" value="0"></input>
+              </div>`;
+        },
+        opcionCampos : async function(id_div_referencia){
+            const contador_opcion = await preguntas_personalizadas_component.elementos_dinamicos.actualizarContadorOpcionXPregunta(id_div_referencia);
+            console.log(contador_opcion);
+            return `<div id="opcion_respuesta_${contador_opcion.contadorPreguntaReferencia}_${contador_opcion.contadorOpcionXPregunta}" class="input-group mb-2">
+                      <input id="input_select_text_${contador_opcion.contadorPreguntaReferencia}_${contador_opcion.contadorOpcionXPregunta}" type="text" class="form-control" placeholder="Ej. Sí">
+                      
+                      <button class="btn btn-outline-danger" type="button" onclick="preguntas_personalizadas_component.funciones.eliminarOpcionPregunta(${contador_opcion.contadorPreguntaReferencia}, ${contador_opcion.contadorOpcionXPregunta})" data-id_opcion_respuesta="${contador_opcion.contadorPreguntaReferencia}_${contador_opcion.contadorOpcionXPregunta}"><i class="bi bi-trash"></i></button>
+                    </div>`
         },
         contador_preguntas : 0,
-        contador_opciones_x_pregunta : [],
+        contador_opciones_x_pregunta : [],/*
         buscarContadorOpcion : function(){
+            const array = preguntas_personalizadas_component.contador_opciones_x_pregunta;
+            return array.find(item => item['contadorPreguntaReferencia' == i])
+        },*/
+        actualizarContadorOpcionXPregunta: async function(id_div_referencia){
+            //Consulta el valor del campo oculto que guarda el id de la pregunta personalizada
+            const id_pregunta_personalizada = $('#pregunta_'+id_div_referencia+' #id_pregunta_personalizada_'+id_div_referencia).val();
+            //Busca la existencia del contador den la variable contador_opciones_x_pregunta
+            const index = preguntas_personalizadas_component.elementos_dinamicos.contador_opciones_x_pregunta
+                .findIndex(item => item.contadorPreguntaReferencia == id_div_referencia);
+            //Valida el indice encontrado,
+            if(index == -1){
+                //Si no encontro es nuevo indice
+                const nuevo_indice = {
+                    contadorPreguntaReferencia: id_div_referencia,
+                    contadorOpcionXPregunta: 1
+                };
+                //Realiza un push a la variable de contador_opciones_x_pregunta
+                preguntas_personalizadas_component.elementos_dinamicos.contador_opciones_x_pregunta.push(nuevo_indice);
+                return nuevo_indice;
+            }
+            //Si busco in indice, aumenta en 1 el contador de opcion vinculado al indice encontrado
+            preguntas_personalizadas_component.elementos_dinamicos.contador_opciones_x_pregunta[index].contadorOpcionXPregunta += 1;
 
+            return preguntas_personalizadas_component.elementos_dinamicos.contador_opciones_x_pregunta[index];
+        },
+        buscarPreguntaCache : async function(id_pregunta_personalizada){
+            console.log()
+            return preguntas_personalizadas_component.elementos_dinamicos.preguntas_cache.find((pregunta)=>(pregunta[preguntas_personalizadas_component.id_pregunta] == id_pregunta_personalizada));
         }
 
 
     },
     funciones : {
-        mostrar_modal : async function(id_entidad){
-            preguntas_personalizadas_component.id_entidad = id_entidad;
-            //Peticion para obtener las pregunta personalizadas
+        //Muestra el modal
+        mostrarModal : async function(){
+            $(preguntas_personalizadas_component.modal_id).modal('show');
+        },
+        //Prepara el modal contruyendo el contenido
+        prepararModal : async function(datos){
+            preguntas_personalizadas_component.elementos_dinamicos.contador_preguntas = 0;
+            preguntas_personalizadas_component.elementos_dinamicos.preguntas_cache = datos.data
+            const preguntas = datos.data;
+            console.log(preguntas);
+            await this.limpiarModal();
+            preguntas.forEach(pregunta => {
+                $('#lista_pregunta').append(preguntas_personalizadas_component.elementos_dinamicos.preguntasRegistradasContent(pregunta));
+            });
+            return true;
+        },
+        //Limpia el contenido de preguntas configuradas
+        limpiarModal : async function(){
+            $(preguntas_personalizadas_component.modal_id+' #lista_pregunta').empty();
+            $(preguntas_personalizadas_component.modal_id+' '+preguntas_personalizadas_component.formulario_preguntas_id).empty();
+            return true;
+        },
+        //Genera un formulario para pregunta personalizada nueva
+        agregaNuevaPreguntaPersonalizada : async function(){
+            console.log(preguntas_personalizadas_component.formulario_preguntas_id);
+            console.log(preguntas_personalizadas_component.elementos_dinamicos.preguntaCampos());
+            $(preguntas_personalizadas_component.formulario_preguntas_id).append(await preguntas_personalizadas_component.elementos_dinamicos.preguntaCampos());
+        },
+        //Elimina el formulario de la pregunta seleccionada
+        eliminarPregunta : function(id_div_referencia){
+            if($("#lista_preg_"+id_div_referencia).length){
+                $("#lista_preg_"+id_div_referencia).removeClass("d-none");
+            }
+            $("#pregunta_"+id_div_referencia).remove();
+        },
+        //Habilita/deshabilita el contenido de registro de opciones
+        tipoCampoCambio : function(id_div_referencia, valor){
+            console.log(valor);
+            console.log(id_div_referencia);
+            if(valor == 5 || valor == 6 || valor == 7){
+                $('#pregunta_'+id_div_referencia+' .opciones_respuesta_content').removeClass('d-none');
+            }else{
+                $('#pregunta_'+id_div_referencia+' .opciones_respuesta_content').addClass('d-none');
+                $('#pregunta_'+id_div_referencia+' #contenedor_opciones').empty();
+            }
+        },
+        agregarOpcion : async function(id_div_referencia){
+            $("#contenedor_opciones_" + id_div_referencia).append(await preguntas_personalizadas_component.elementos_dinamicos.opcionCampos(id_div_referencia));
             
+        },
+        eliminarOpcionPregunta : function(id_div_referencia, id_opcion){
+            const id_opcion_respuesta = `opcion_respuesta_${id_div_referencia}_${id_opcion}`;
+            $('#'+id_opcion_respuesta).remove();
+        },
+        editarPregunta : async function(id_pregunta){
+            const pregunta = await preguntas_personalizadas_component.elementos_dinamicos.buscarPreguntaCache(id_pregunta);
+            const id_formulario = preguntas_personalizadas_component.formulario_preguntas_id;
+            const ultimo_contador_pregunta = preguntas_personalizadas_component.elementos_dinamicos.contador_preguntas;
+            const html_edit_preg_cont = await preguntas_personalizadas_component.elementos_dinamicos.preguntaCampos(pregunta);
+            
+            $(id_formulario).append(html_edit_preg_cont);
+
+            $("#lista_preg_"+id_pregunta).addClass('d-none');
+            console.log(pregunta);
         }
     },
     peticiones_http : {
@@ -72,9 +292,9 @@ const preguntas_personalizadas_component = {
         }
       
     },
-    inicializacioni : async function(){
-        preguntas_personalizadas_component.getTiposCampos();
-        preguntas_personalizadas_component.getTiposCondicionales();
+    inicializacion : async function(){
+        preguntas_personalizadas_component.peticiones_http.getTiposCampos();
+        preguntas_personalizadas_component.peticiones_http.getTiposCondicionales();
     }
 }
 </script>
