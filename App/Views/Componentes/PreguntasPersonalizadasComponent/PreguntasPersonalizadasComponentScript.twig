@@ -1,0 +1,80 @@
+<script>
+const preguntas_personalizadas_component = {
+    modal_id: "#modal_formulario_preguntas_personalizadas",
+    formulario_preguntas_id : "#preguntas_personalizadas_form",
+    id_entidad : null, //id_empresa o id_vacante
+    preguntas_cache : null,
+    tipos_respuesta_cache : null,
+    logica_filtrado_cache : null,
+    elementos_dinamicos : {
+        preguntaCampos : async function(){
+
+        },
+        opcionCampos : function(id_pregunta){
+
+        },
+        preguntasRegistradasContent : function(datos){
+
+        },
+        contador_preguntas : 0,
+        contador_opciones_x_pregunta : [],
+        buscarContadorOpcion : function(){
+
+        }
+
+
+    },
+    funciones : {
+        mostrar_modal : async function(id_entidad){
+            preguntas_personalizadas_component.id_entidad = id_entidad;
+            //Peticion para obtener las pregunta personalizadas
+            
+        }
+    },
+    peticiones_http : {
+        getTiposCampos: async function(){
+            try{
+                const data = await $.ajax({
+                    method: "GET",
+                    url: "{{ url_for('tiposcampos.obtenertiposcamposactivos') }}",
+                });
+
+                preguntas_personalizadas_component.tipos_respuesta_cache = data.data;
+                console.log(preguntas_personalizadas_component.tipos_respuesta_cache);
+                return data;
+
+            }catch(error){
+                alert("Algo salió mal");
+                console.error(error);
+                throw error;
+            }finally{
+                console.log("Siempre se ejecuta");
+            }
+        },
+        getTiposCondicionales: async function(){
+            try{
+                const data = await $.ajax({
+                    method: "GET",
+                    url: "{{ url_for('tiposcampos.obtenertiposcondicionalesactivas') }}",
+                });
+
+                preguntas_personalizadas_component.logica_filtrado_cache = data.data;
+                console.log(preguntas_personalizadas_component.logica_filtrado_cache);
+                return data;
+
+            }catch(error){
+                alert("Algo salió mal");
+                console.error(error);
+                throw error;
+            }finally{
+                console.log("Siempre se ejecuta");
+            }
+        }
+      
+    },
+    inicializacioni : async function(){
+        preguntas_personalizadas_component.getTiposCampos();
+        preguntas_personalizadas_component.getTiposCondicionales();
+    }
+}
+</script>
