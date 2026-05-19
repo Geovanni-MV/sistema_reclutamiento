@@ -35,6 +35,7 @@ CREATE TABLE catalogos.estados_civiles(
 CREATE TABLE catalogos.escolaridades(
 	id_escolaridad BIGSERIAL PRIMARY KEY,
 	nombre_escolaridad VARCHAR(150) NOT NULL,
+	descripcion TEXT NOT NULL,
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
 	activo SMALLINT NOT NULL DEFAULT 1

@@ -37,7 +37,8 @@ $app->group('/dashboard', function(RouteCollectorProxy $group){
     //Esquema de Catalogos
     $group->group('/catalogos', function(RouteCollectorProxy $schemaGroup){
         //Modulo  de 
-        $schemaGroup->get('/genero', GeneroController::class . ":renderModule")->setName('view.genero');
+        $schemaGroup->get('/generos', GeneroController::class . ":renderModule")->setName('view.genero');
+        $schemaGroup->get('/escolaridades', App\Controllers\Catalogos\EscolaridadController::class . ":renderModule")->setName('view.escolaridad');
     });
     
     $group->group('/seguridad', function(RouteCollectorProxy $schemaGroup){

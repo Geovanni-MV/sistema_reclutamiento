@@ -12,4 +12,5 @@ define("PAGES_CATALOGOS", "/modulos/catalogos");
 define("PAGES_RECLUTAMIENTO", "/modulos/reclutamiento");
 define("PAGES_SEGURIDAD", "/modulos/seguridad");
 define("PAGES_ERRORS", "/Errors");
+define("IS_PRODUC", FALSE);
 ?>

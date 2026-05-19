@@ -3,85 +3,216 @@
 namespace App\Controllers\Catalogos;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
-
+use Slim\Views\Twig;
 use App\Helpers\ResponseHelper;
 use App\Controllers\BaseController;
 use App\Models\Catalogos\EscolaridadesModel;
 
 class EscolaridadController extends BaseController {
-    public function renderModule(){
-        die("Hola desde el genero controller");
-    }
-    /**
-     *
-    */
-    public function obtenerDatos(Request $request, Response $response, $args) {
-        try{
-            //Variable de respuesta
-            $res = [
-                'status' => true,
-                'message' => 'Pendiente',
-                'mensajes_error' => [],
-                'data' => []
-            ];
-            //Guardado de datos
-            $datos_obtenidos = EscolaridadesModel::all();
-            //Reasignacion de la variable donde se enviaran los datos
-            $res['data'] = $datos_obtenidos;
-        }catch(\Throwable $e){
-            $message = 'Error en línea: ' . $e->getLine(). ' '. $e->getMessage();
-            $res['estatus'] = 0;
-            $res['mensaje'] = 'Error interno en el servidor';
-            $res['mensajes_error'] = [
-                'detalle' => $e->getMessage(),
-                'linea'   => $e->getLine()
-            ];
-            return json_encode($res);
+    public function renderModule(Request $request, Response $response, $args){
+        $template_vars = [
+        ];/*
+        session_start();
+        $usuario = $_SESSION['usuario'] ?? [];
+        if(empty($usuario)){
+            $template_vars['nombre_usuario'] = 'Invitado';
+            //El return debe redireccionar, no renderisar
+            //return Twig::fromRequest($request)->render($response, 'seguridad/login.twig', $template_vars);
+        }else{
+            $template_vars['nombre_usuario'] = $usuario['nombre_usuario'] ?? 'Usuario sin nombre';
         }
-        return $this->jsonResponse($response, $res, $res['code']);
+        session_destroy();*/
+        return Twig::fromRequest($request)->render($response, '/modulos/catalogos/Escolaridades/Escolaridades.twig', $template_vars);
+    }
+        /**
+     *Consulta datos
+    */
+    public function obtenerDatos(Request $request, Response $response, $args)
+    {
+        $code = 200;
+        $res = [
+            "estatus" => true,
+            "mensaje" => "Operación pendiente",
+            "data" => [],
+            "meta" => [],
+            "detalles" => []
+        ];
+
+        try {
+            $parametros = $request->getQueryParams();
+
+            $pagina = isset($parametros['pagina']) ? (int)$parametros['pagina'] : 1;
+            $limite = isset($parametros['limite']) ? (int)$parametros['limite'] : 10;
+
+            $pagina = max($pagina, 1);
+            $limite = min(max($limite, 1), 100);
+
+            $offset = ($pagina - 1) * $limite;
+
+            $paginacion_config = [
+                'pagina' => $pagina,
+                'limite' => $limite,
+                'offset' => $offset
+            ];
+
+            /** total real sin paginar */
+            $total = EscolaridadesModel::count();
+
+            /** total de páginas */
+            $paginas_totales = (int) ceil($total / $limite);
+
+            /** datos paginados */
+            $datos = EscolaridadesModel::datosPaginados($paginacion_config);
+
+            $res['mensaje'] = (count($datos) > 0) ? "Datos encontrados." : "Sin datos";
+
+            $res['data'] = $datos;
+
+            $pagina_siguiente = ($pagina < $paginas_totales) ? $pagina + 1 : null;
+
+            $pagina_anterior = ($pagina > 1) ? $pagina - 1 : null;
+
+            $desde = ($total > 0) ? $offset + 1 : 0;
+            $hasta = min($offset + $limite, $total);
+
+            $res['meta'] = [
+                'pagina_actual' => $pagina,
+                'limite' => $limite,
+                'filas_totales' => $total,
+                'paginas_totales' => $paginas_totales,
+                'pagina_siguiente' => $pagina_siguiente,
+                'pagina_anterior' => $pagina_anterior,
+                'desde' => $desde,
+                'hasta' => $hasta
+            ];
+
+        } catch (\Throwable $e) {
+            $res['estatus'] = false;
+            $res['mensaje'] = IS_PRODUC
+                ? "Error interno en el servidor, contacte con el administrador."
+                : $e->getMessage();
+
+            $code = 500;
+
+            $res['detalles'] = IS_PRODUC
+                ? new \stdClass()
+                : [
+                    "error" => [
+                        "mensaje_error" => $e->getMessage(),
+                        "archivo" => $e->getFile(),
+                        "linea" => $e->getLine()
+                    ]
+                ];
+        }
+
+        return $this->jsonResponse($response, $res, $code);
     }
 
     public function guardarDatos(Request $request, Response $response, $args){
-        $res = [
-            'estatus' => true,
-            'mensaje' => 'Pendiente',
-            'mensajes_error' => [],
-            'data' => []
+        $code = 200;
+        $detalles_campos = [];
+        $res =  [
+            "estatus" => true,
+            "mensaje" => "Operación pendiente",
+            "data" => [],
+            "detalles" => []
         ];
         try{
-            $datos = json_decode($request->getBody()->getContents(), true);
-            
-            $nombre_escolaridad = (isset($datos['nombre_escolaridad'])) ? $datos['nombre_escolaridad'] : "";
-            $id_escolaridad = (isset($datos['id_escolaridad'])) ? $datos['id_escolaridad'] : 0;
-
+            $datos_obtenidos = json_decode($request->getBody()->getContents(), true);
+            //Asignacion de valores
+            $id_escolaridad = (isset($datos_obtenidos['id_escolaridad'])) ? $datos_obtenidos['id_escolaridad'] : 0;
+            $nombre_escolaridad = isset($datos_obtenidos['nombre_escolaridad']) ? ucwords(mb_strtolower(trim($datos_obtenidos['nombre_escolaridad']))) : "";
+            $descripcion = (isset($datos_obtenidos['descripcion'])) ? trim($datos_obtenidos['descripcion']) : "";
+            //Validacion de valor nombre_escolaridad Obligatorio no debe estar vacío
             if(empty($nombre_escolaridad)){
-                array_push($res['mensajes_error'], 'El nombre de la escolaridad es requerida.');
+                array_push($detalles_campos, [
+                        "campo" => "nombre_escolaridad",
+                        "mensaje" => "El nombre de la escolaridad es obligatorio."
+                    ]);
             }
+            //El id de escolaridad debe ser numerico
             if(!is_numeric($id_escolaridad)){
-                array_push($res['mensajes_error'], 'El id de la escolaridad debe ser numérico.');
+                array_push($detalles_campos, [
+                        "campo" => "id_escolaridad",
+                        "mensaje" => "El id de la escolaridad debe ser numerica."
+                    ]);
             }
-            //Si mensajes_error tiene indices generar estatus false
-            if(count($res['mensajes_error']) > 0){
+            //Si hay errores, reasignar valores de la repuesta
+            if(count($detalles_campos) > 0){
                 $res['estatus'] = false;
-                $res['mensaje'] = 'Faltan datos.';
+                $res['mensaje'] = "Operación inválida.";
+                $code = 400;
+                $res['detalles'] = [
+                    'detalles_campos' => $detalles_campos
+                ];
             }
+            //SI estatus = true
             if($res['estatus']){
-                $respuesta_peticion = EscolaridadesModel::registrarActualizarDatos($id_escolaridad, $nombre_escolaridad);
-                //Se genera la respuesta de acuerdo al return de la funcion en postgresql
-                $res['estatus'] = $respuesta_peticion->estatus;
-                $res['mensaje'] = $respuesta_peticion->mensaje;
-                $res['mensajes_error'] = $helpers->parsePgArray($respuesta_peticion->errores);
+                //Si id_escolaridad es 0 se realiza INSERT
+                if($id_escolaridad == 0){
+                    //Validacion de duplicidad
+                    $registro_existente = EscolaridadesModel::whereRaw('LOWER(nombre_escolaridad) = ? ',[mb_strtolower(trim($nombre_escolaridad))])->first();
+                    //Si existe se reasignan los datos de respuesta
+                    if($registro_existente){
+                        $res['estatus'] = false;
+                        $res['mensaje'] = "Escolaridad ya registrada";
+                        $code = 409;
+                        $res['detalles'] = [
+                            "mensaje" => "La escolaridad con el nombre introducido ya esta registrado y no paso filtro de duplicidad, verifique con los siguientes datos.",
+                            "registro_existente" => $registro_existente
+                        ];
+                    //Si no, genera el insert y se reasignan los datos de respuesta
+                    }else{
+                        $insert = EscolaridadesModel::create([
+                            'nombre_escolaridad' => $nombre_escolaridad,
+                            'descripcion' => $descripcion
+                        ]);
+                        $res['estatus'] = true;
+                        $res['mensaje'] = "Datos guardados correctamente.";
+                        $res['data'] = $insert;
+                    }
+                }
+                //Si el id_escolaridad es distinto a 0, ejecuta la actualizacion
+                if($id_escolaridad <> 0){
+                    //Validacion de duplicidad que no sea igual al id obtenido
+                    $registro_existente = EscolaridadesModel::whereRaw('LOWER(nombre_escolaridad) = ? AND id_escolaridad <> ?',[mb_strtolower(trim($nombre_escolaridad)), $id_escolaridad])->first();
+                    //Si existe se reasignan los datos  de respuesta
+                    if($registro_existente){
+                        $res['estatus'] = false;
+                        $res['mensaje'] = "Escolaridad ya registrada";
+                        $code = 409;
+                        $res['detalles'] = [
+                            "mensaje" => "La escolaridad con el nombre introducido ya esta registrado y no paso filtro de duplicidad, verifique con los siguientes datos.",
+                            "registro_existente" => $registro_existente
+                        ];
+                    //Si no existe, se ejecuta la actualizacion
+                    }else{
+                        $update_data = EscolaridadesModel::find($id_escolaridad);
+                        $update_data->nombre_escolaridad = $nombre_escolaridad;
+                        $update_data->descripcion = $descripcion;
+                        $update_data->fecha_actualizacion = date('Y-m-d H:i:s');
+                        $update_data->save();
+                        $res['estatus'] = true;
+                        $res['mensaje'] = "Datos guardados correctamente.";
+                        $res['data'] = $update_data;
+                    }
+                }
             }
+
         }catch(\Throwable $e){
-            $message = 'Error en línea: ' . $e->getLine(). ' '. $e->getMessage();
-            $res['estatus'] = 0;
-            $res['mensaje'] = 'Error interno en el servidor';
-            $res['mensajes_error'] = [
-                'detalle' => $e->getMessage(),
-                'linea'   => $e->getLine()
+            $res['estatus'] = false;
+            $res['mensaje'] = IS_PRODUC ? "Error interno en el servidor, contacte con el admnistrador." : $e->getMessage();
+            $code = 500; 
+            $res['detalles'] = IS_PRODUC ? new \stdClass() : [
+                "error" =>  [
+                    "mensaje_error" => $e->getMessage(),
+                    "archivo" => $e->getFile(),
+                    "linea" => $e->getLine()
+                ]
             ];
-            return json_encode($res);
         }
+        return $this->jsonResponse($response, $res, $code);
+        
     }
 }
 

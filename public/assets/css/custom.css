@@ -1,0 +1,109 @@
+/* SIDEBAR SCROLL */
+        .sidebar-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .sidebar-scroll::-webkit-scrollbar-thumb {
+            background: #3f3f46;
+            border-radius: 999px;
+        }
+
+        .sidebar-scroll::-webkit-scrollbar-thumb:hover {
+            background: #52525b;
+        }
+/* SIDEBAR SCROLL */
+        .sidebar-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .sidebar-scroll::-webkit-scrollbar-thumb {
+            background: #3f3f46;
+            border-radius: 999px;
+        }
+
+        .sidebar-scroll::-webkit-scrollbar-thumb:hover {
+            background: #52525b;
+        }
+
+        /* TOM SELECT */
+
+        .ts-wrapper {
+            width: 100%;
+        }
+
+        .ts-control {
+            min-height: 48px !important;
+            border-radius: 1rem !important;
+            border: 1px solid rgb(228 228 231) !important;
+            background: white !important;
+            box-shadow: none !important;
+            padding: 0 1rem !important;
+            display: flex !important;
+            align-items: center !important;
+            font-size: 14px !important;
+            color: #18181b !important;
+            transition: all .2s ease;
+        }
+
+        .ts-control:hover {
+            border-color: rgb(212 212 216) !important;
+        }
+
+        .ts-control.focus {
+            border-color: rgb(24 24 27) !important;
+            box-shadow: 0 0 0 4px rgb(24 24 27 / 0.08) !important;
+        }
+
+        .ts-control input {
+            font-size: 14px !important;
+            color: #18181b !important;
+        }
+
+        .ts-control input::placeholder {
+            color: #a1a1aa !important;
+        }
+
+        .ts-dropdown {
+            border-radius: 1rem !important;
+            border: 1px solid rgb(228 228 231) !important;
+            overflow: hidden !important;
+            margin-top: 8px !important;
+            box-shadow:
+                0 10px 15px -3px rgb(0 0 0 / 0.08),
+                0 4px 6px -4px rgb(0 0 0 / 0.08) !important;
+            border-top: 1px solid rgb(228 228 231) !important;
+        }
+
+        .ts-dropdown .option {
+            padding: 12px 16px !important;
+            font-size: 14px !important;
+            color: #27272a !important;
+            transition: background .2s ease;
+        }
+
+        .ts-dropdown .option:hover {
+            background: #18181b !important;
+            color: white !important;
+        }
+
+        .ts-dropdown .active {
+            background: rgb(24 24 27) !important;
+            color: white !important;
+        }
+
+        .ts-dropdown-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .ts-dropdown-content::-webkit-scrollbar-thumb {
+            background: #d4d4d8;
+            border-radius: 999px;
+        }
