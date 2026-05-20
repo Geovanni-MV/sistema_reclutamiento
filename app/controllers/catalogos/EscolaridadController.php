@@ -24,11 +24,12 @@ class EscolaridadController extends BaseController {
         session_destroy();*/
         return Twig::fromRequest($request)->render($response, '/modulos/catalogos/Escolaridades/Escolaridades.twig', $template_vars);
     }
-        /**
-     *Consulta datos
-    */
+    /**
+     * Genera peticion para obtener datos de la entidad
+     */
     public function obtenerDatos(Request $request, Response $response, $args)
     {
+        //Inicializa datos de response
         $code = 200;
         $res = [
             "estatus" => true,
@@ -39,52 +40,28 @@ class EscolaridadController extends BaseController {
         ];
 
         try {
+            //Obtiene los parametros del endpoint
             $parametros = $request->getQueryParams();
-
-            $pagina = isset($parametros['pagina']) ? (int)$parametros['pagina'] : 1;
-            $limite = isset($parametros['limite']) ? (int)$parametros['limite'] : 10;
-
-            $pagina = max($pagina, 1);
-            $limite = min(max($limite, 1), 100);
-
-            $offset = ($pagina - 1) * $limite;
-
-            $paginacion_config = [
-                'pagina' => $pagina,
-                'limite' => $limite,
-                'offset' => $offset
-            ];
-
-            /** total real sin paginar */
-            $total = EscolaridadesModel::count();
-
-            /** total de páginas */
-            $paginas_totales = (int) ceil($total / $limite);
-
+            //Genera la configuracion para sistema de paginacion
+            $pagina = isset($parametros['pagina']) ? (int) $parametros['pagina'] : 1;
+            $limite = isset($parametros['limite']) ? (int) $parametros['limite'] : 10;
+            $paginacion_config = $this->generarConfiguracionPaginacion($pagina, $limite);
+            /** Filtros */
+            $filtros = [];
+            if(isset($parametros['buscador'])){
+                $filtros['buscador']=$parametros['buscador'];
+            }
+            if(isset($parametros['activo'])){
+                $filtros['activo']=$parametros['activo'];
+            }
             /** datos paginados */
-            $datos = EscolaridadesModel::datosPaginados($paginacion_config);
+            $datos = EscolaridadesModel::datosPaginados($paginacion_config, $filtros);
 
             $res['mensaje'] = (count($datos) > 0) ? "Datos encontrados." : "Sin datos";
 
             $res['data'] = $datos;
-
-            $pagina_siguiente = ($pagina < $paginas_totales) ? $pagina + 1 : null;
-
-            $pagina_anterior = ($pagina > 1) ? $pagina - 1 : null;
-
-            $desde = ($total > 0) ? $offset + 1 : 0;
-            $hasta = min($offset + $limite, $total);
-
-            $res['meta'] = [
-                'pagina_actual' => $pagina,
-                'limite' => $limite,
-                'filas_totales' => $total,
-                'paginas_totales' => $paginas_totales,
-                'pagina_siguiente' => $pagina_siguiente,
-                'pagina_anterior' => $pagina_anterior,
-                'desde' => $desde,
-                'hasta' => $hasta
-            ];
+            $total = EscolaridadesModel::count();
+            $res['meta'] = $this->constructorMeta($paginacion_config['pagina'], $paginacion_config['limite'], $paginacion_config['offset'], $total);
 
         } catch (\Throwable $e) {
             $res['estatus'] = false;
@@ -213,6 +190,92 @@ class EscolaridadController extends BaseController {
         }
         return $this->jsonResponse($response, $res, $code);
         
+    }
+
+    public function cambiarEstatus(Request $request, Response $response, $args){
+        $code = 200;
+        $detalles_campos = [];
+        $res =  [
+            "estatus" => true,
+            "mensaje" => "Operación pendiente",
+            "data" => [],
+            "detalles" => []
+        ];
+        try{
+            $datos_obtenidos = json_decode($request->getBody()->getContents(), true);
+            //Asignacion de valores
+            $id_escolaridad = (isset($datos_obtenidos['id_escolaridad'])) ? $datos_obtenidos['id_escolaridad'] : 0;
+            $activo = (isset($datos_obtenidos['activo'])) ? (int) $datos_obtenidos['activo'] : "";
+            //die(json_encode($activo));
+            //El id de escolaridad debe ser numerico
+
+            if(!is_numeric($id_escolaridad)){
+                array_push($detalles_campos, [
+                    "campo" => "id_escolaridad",
+                    "mensaje" => "El id de la escolaridad debe ser numerica."
+                ]);
+            }
+            //El id de escolaridad debe ser numerico
+            if($activo == ""){
+                array_push($detalles_campos, [
+                        "campo" => "activo",
+                        "mensaje" => "El parametro activo es obligatorio."
+                    ]);
+            }else{
+                if(!is_numeric($activo)){
+                    array_push($detalles_campos, [
+                        "campo" => "activo",
+                        "mensaje" => "El parametro activo debe ser numérico."
+                    ]);
+                }else{
+                    if(!in_array($activo, [0,1])){
+                        array_push($detalles_campos, [
+                            "campo" => "activo",
+                            "mensaje" => "El parametro activo debe ser 0 o 1."
+                        ]);
+                    }
+                }
+            }
+            //Si hay errores, reasignar valores de la repuesta
+            if(count($detalles_campos) > 0){
+                $res['estatus'] = false;
+                $res['mensaje'] = "Operación inválida.";
+                $code = 400;
+                $res['detalles'] = [
+                    'detalles_campos' => $detalles_campos
+                ];
+            }
+            if($res['estatus']){
+                $buscar_registro = EscolaridadesModel::where('id_escolaridad', $id_escolaridad)->first();
+                if($buscar_registro){
+                    $buscar_registro->activo = $activo;
+                    $buscar_registro->fecha_actualizacion = date('Y-m-d H:i:s');
+                    $buscar_registro->save();
+                    $res['estatus'] = true;
+                    $res['mensaje'] = "Datos guardados correctamente.";
+                    $res['data'] = $buscar_registro;
+                }else{
+                    $res['estatus'] = false;
+                    $res['mensaje'] = "Escolaridad no encontrada";
+                    $code = 400;
+                    $res['detalles'] = [
+                        "mensaje" => "La escolaridad no fue encontrada, revice sus parametros."
+                    ];
+                }
+            }
+        }catch(\Throwable $e){
+            $res['estatus'] = false;
+            $res['mensaje'] = IS_PRODUC ? "Error interno en el servidor, contacte con el admnistrador." : $e->getMessage();
+            $code = 500; 
+            $res['detalles'] = IS_PRODUC ? new \stdClass() : [
+                "error" =>  [
+                    "mensaje_error" => $e->getMessage(),
+                    "archivo" => $e->getFile(),
+                    "linea" => $e->getLine()
+                ]
+            ];
+        }
+        return $this->jsonResponse($response, $res, $code);
     }
 }
 

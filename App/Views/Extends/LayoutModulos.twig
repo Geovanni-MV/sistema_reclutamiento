@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titulo %}Mi sistema{% endblock %}</title>
+
+    <link href="{{base_path}}{{asset_url}}/css/tailwind/output.css" rel="stylesheet">
+    <link href="{{base_path}}{{asset_url}}/css/custom.css" rel="stylesheet">
+    <link href="{{base_path}}{{asset_url}}/css/loader.css" rel="stylesheet">
+
+    <!-- FONT AWESOME -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/tom-select@2.6.1/dist/css/tom-select.css" rel="stylesheet">
+
+    {% block head %}{% endblock %}
+
+</head>
+
+<body class="bg-zinc-100 overflow-hidden">
+    <div class="flex h-screen overflow-hidden">
+
+        <!--Sidebar-->
+        {% include "Extends/SideBar.twig" %}
+        <!--Content-->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!--Navbar-->
+            {% include "Extends/NavBar.twig" %}
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+    <div class="sk-chase">
+        <div class="sk-chase-dot"></div>
+        <div class="sk-chase-dot"></div>
+        <div class="sk-chase-dot"></div>
+        <div class="sk-chase-dot"></div>
+        <div class="sk-chase-dot"></div>
+        <div class="sk-chase-dot"></div>
+    </div>
+    <!--Scripts-->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.6.1/dist/js/tom-select.complete.min.js"></script>
+    <script>
+        const loader = {
+            abrirLoader : function(){
+                document.querySelector('#loader_global').classList.remove('hidden');
+                this.estado = true;
+                
+            },
+            cerrarLoader : function(){
+                document.querySelector('#loader_global').classList.add('hidden');
+                this.estado = false;
+            },
+            estado :false //False = Cerrado, True = Abierto
+        }
+        const peticiones = {
+            get : async function(url){
+                try{
+                    if(!loader.estado){
+                        loader.abrirLoader();
+                    }
+                    const response = await fetch(url);
+                    return await response.json();
+                }catch(error){
+                    console.error(error);
+                return null
+                }finally{
+                    if(loader.estado){
+                        loader.cerrarLoader();
+                    }
+                }
+            },
+            post : async function(url, body = null, headers = {'Content-Type' : 'application/json'}){
+                try{
+                    if(!loader.estado){
+                        loader.abrirLoader();
+                    }
+                    const response = await fetch(url, {
+                        method : "POST",
+                        headers : headers,
+                        body : body
+                    });
+                    if(!response.ok){
+                        throw new Error(`Error HTTP: ${response.estatus}`);
+                        Swal.fire({
+                            icon: "error",
+                            title: "Oops...",
+                            text: "Something went wrong!"
+                        });
+                    }
+                    if(response.ok){
+                        Swal.fire({
+                            icon: "success",
+                            title: "Oops...",
+                            text: "Something went wrong!"
+                        });
+                    }
+                }catch(error){
+                    console.error(error)
+                    return null;
+                }finally{
+                    if(loader.estado){
+                        loader.cerrarLoader();
+                    }
+                }
+            }
+        };
+    </script>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

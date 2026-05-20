@@ -103,6 +103,7 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
     $apiGroup->group('/escolaridad', function(RouteCollectorProxy $entityGroup){
         $entityGroup->get('/obtenerdatos', EscolaridadController::class . ':obtenerDatos')->setName('api.escolaridad.obtenerdatos');
         $entityGroup->post('/guardardatos', EscolaridadController::class . ':guardarDatos')->setName('api.escolaridad.guardardatos');
+        $entityGroup->post('/cambiarestatus', EscolaridadController::class . ':cambiarEstatus')->setName('api.escolaridad.cambiarestatus');
     });
 });
 

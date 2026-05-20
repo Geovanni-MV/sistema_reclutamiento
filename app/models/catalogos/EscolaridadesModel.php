@@ -29,19 +29,49 @@ class EscolaridadesModel extends Model {
                 $query->where('activo', $filtros['activo']);
             }
         }
+        if(isset($filtros['buscador'])){
+
+        }
 
         return $query
             ->orderBy('id_escolaridad', 'ASC')
             ->get();
     }
 
-    public static function datosPaginados(array $paginacion = []){
-        $query = Self::query();
-        if(isset($paginacion['pagina']) && isset($paginacion['limite']) && isset($paginacion['offset'])){
+    public static function datosPaginados(array $paginacion = [], array $filtros = [])
+    {
+        $query = self::query();
+        // FILTROS
+        if (
+            isset($filtros['buscador']) &&
+            trim($filtros['buscador']) !== ''
+        ) {
+
+            $query->where(
+                'nombre_escolaridad',
+                'ILIKE',
+                '%' . trim($filtros['buscador']) . '%'
+            );
+
+        }
+
+        if(isset($filtros['activo'])){
+            $query->where('activo', $filtros['activo']);
+        }
+
+        // PAGINACIÓN
+        if(
+            isset($paginacion['pagina']) &&
+            isset($paginacion['limite']) &&
+            isset($paginacion['offset'])
+        ){
             $query->offset($paginacion['offset'])
                 ->limit($paginacion['limite']);
         }
-        return $query->orderBy("id_escolaridad", "ASC")->get();
+
+        return $query
+            ->orderBy('id_escolaridad', 'ASC')
+            ->get();
     }
 }
 

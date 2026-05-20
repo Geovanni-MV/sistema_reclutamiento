@@ -1,0 +1,149 @@
+<!-- OVERLAY MOBILE -->
+<div id="overlay" class="fixed inset-0 bg-black/50 z-40 hidden lg:hidden"></div>
+<!-- SIDEBAR -->
+<aside id="sidebar"
+    class="fixed lg:static top-0 left-0 z-50 h-full w-72 bg-zinc-900 text-white transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out flex flex-col">
+    <!-- LOGO -->
+    <div class="h-20 min-h-20 flex items-center px-6 border-b border-zinc-800">
+        <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-zinc-800 flex items-center justify-center">
+                <i class="fa-solid fa-layer-group text-white"></i>
+            </div>
+            <div>
+                <h1 class="text-lg font-bold">
+                    Sistema
+                </h1>
+                <p class="text-xs text-zinc-400">
+                    Dashboard Panel
+                </p>
+            </div>
+        </div>
+    </div>
+    <!-- MENU -->
+    <div class="flex-1 overflow-y-auto sidebar-scroll px-4 py-6 space-y-2">
+        <!-- DASHBOARD -->
+        <a href="#"
+            class="flex items-center gap-3 px-4 py-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 transition">
+            <div class="w-10 h-10 rounded-xl bg-zinc-700 flex items-center justify-center">
+                <i class="fa-solid fa-chart-line text-sm"></i>
+            </div>
+            <span class="font-medium">
+                Dashboard
+            </span>
+        </a>
+        <!-- CATALOGO -->
+        <div class="bg-zinc-950/40 border border-zinc-800 rounded-2xl overflow-hidden">
+            <button
+                class="collapse-btn w-full flex items-center justify-between px-4 py-3 hover:bg-zinc-800/70 transition">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-zinc-800 flex items-center justify-center">
+                        <i class="fa-solid fa-box-open text-sm"></i>
+                    </div>
+                    <span class="font-medium">
+                        Catálogo
+                    </span>
+                </div>
+                <i class="fa-solid fa-chevron-down text-xs transition-transform duration-300"></i>
+            </button>
+            <div class="collapse-content max-h-0 overflow-hidden transition-all duration-300">
+                <div class="px-4 pb-4 pl-[4.5rem] space-y-2">
+                    <a href="#"
+                        class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
+                        <i class="fa-solid fa-cube text-[10px]"></i>
+                        Productos
+                    </a>
+                    <a href="#"
+                        class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
+                        <i class="fa-solid fa-tags text-[10px]"></i>
+                        Categorías
+                    </a>
+                    <a href="#"
+                        class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
+                        <i class="fa-solid fa-copyright text-[10px]"></i>
+                        Marcas
+                    </a>
+                </div>
+            </div>
+        </div>
+        <!-- RECLUTAMIENTO -->
+        <div class="bg-zinc-950/40 border border-zinc-800 rounded-2xl overflow-hidden">
+            <button
+                class="collapse-btn w-full flex items-center justify-between px-4 py-3 hover:bg-zinc-800/70 transition">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-zinc-800 flex items-center justify-center">
+                        <i class="fa-solid fa-users text-sm"></i>
+                    </div>
+                    <span class="font-medium">
+                        Reclutamiento
+                    </span>
+                </div>
+                <i class="fa-solid fa-chevron-down text-xs transition-transform duration-300"></i>
+            </button>
+            <div class="collapse-content max-h-0 overflow-hidden transition-all duration-300">
+                <div class="px-4 pb-4 pl-[4.5rem] space-y-2">
+                    <a href="#"
+                        class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
+                        <i class="fa-solid fa-briefcase text-[10px]"></i>
+                        Vacantes
+                    </a>
+                    <a href="#"
+                        class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
+                        <i class="fa-solid fa-calendar-check text-[10px]"></i>
+                        Entrevistas
+                    </a>
+                    <a href="#"
+                        class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
+                        <i class="fa-solid fa-user-group text-[10px]"></i>
+                        Candidatos
+                    </a>
+                </div>
+            </div>
+        </div>
+        <!-- CONFIGURACION -->
+        <div class="bg-zinc-950/40 border border-zinc-800 rounded-2xl overflow-hidden">
+            <button
+                class="collapse-btn w-full flex items-center justify-between px-4 py-3 hover:bg-zinc-800/70 transition">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-zinc-800 flex items-center justify-center">
+                        <i class="fa-solid fa-gear text-sm"></i>
+                    </div>
+                    <span class="font-medium">
+                        Configuración
+                    </span>
+                </div>
+                <i class="fa-solid fa-chevron-down text-xs transition-transform duration-300"></i>
+            </button>
+            <div class="collapse-content max-h-0 overflow-hidden transition-all duration-300">
+                <div class="px-4 pb-4 pl-[4.5rem] space-y-2">
+                    <a href="#"
+                        class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
+                        <i class="fa-solid fa-user-shield text-[10px]"></i>
+                        Escolaridades
+                    </a>
+                    <a href="#"
+                        class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
+                        <i class="fa-solid fa-id-badge text-[10px]"></i>
+                        Roles
+                    </a>
+                    <a href="#"
+                        class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
+                        <i class="fa-solid fa-key text-[10px]"></i>
+                        Permisos
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- FOOTER -->
+    <div class="p-4 border-t border-zinc-800">
+        <button
+            class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl hover:bg-red-500/10 text-red-400 transition">
+            <div class="w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center">
+                <i class="fa-solid fa-right-from-bracket"></i>
+            </div>
+            <span>
+                Logout
+            </span>
+        </button>
+    </div>
+</aside>
