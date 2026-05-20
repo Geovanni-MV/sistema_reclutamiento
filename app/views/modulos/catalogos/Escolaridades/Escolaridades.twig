@@ -298,9 +298,12 @@
 
                         <button id="profileBtn"
                             class="flex items-center gap-3 hover:bg-zinc-100 rounded-2xl p-2 transition">
-
-                            <img src="https://i.pravatar.cc/100" alt="profile"
-                                class="w-11 h-11 rounded-2xl object-cover">
+                            <div class="w-11 h-11 rounded-2xl flex items-center justify-center">
+                                <i class="fa-solid fa-user text-2xl"></i>
+                            </div>
+                            {# <img src="https://i.pravatar.cc/100" alt="profile"
+                                class="w-11 h-11 rounded-2xl object-cover"> #}
+                            
 
                             <div class="hidden md:block text-left">
 
@@ -336,7 +339,7 @@
                                 <i class="fa-solid fa-right-from-bracket w-5"></i>
 
                                 <span>
-                                    Logout
+                                    Cerrar Sesión
                                 </span>
                             </a>
 
@@ -407,7 +410,10 @@
                         </div>
 
                         <button class="h-12 px-6 rounded-2xl bg-zinc-900 text-white hover:bg-zinc-800 transition">
-                            Filtrar
+                            <i class="fa-solid fa-filter"></i>
+                        </button>
+                        <button class="h-12 px-6 rounded-2xl bg-zinc-900 text-white hover:bg-zinc-800 transition">
+                            <i class="fa-solid fa-arrow-rotate-left"></i>
                         </button>
 
                     </div>
@@ -447,13 +453,6 @@
                     <!-- TABLE -->
                     <div class="overflow-x-auto">
 
-                        <table id="tabla-principal" class="min-w-full">
-                          <thead id="thead-tabla-principal" class="bg-zinc-50">
-                          </thead>
-                          <tbody id="tbody-tabla-principal" class="divide-y divide-zinc-200">
-                          </tbody>
-                        </table>
-
                         <!-- PAGINATION -->
                         <div id="paginacion_content" class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4 px-6 py-5 border-t border-zinc-200 bg-white">
 
@@ -473,11 +472,11 @@
                             <!-- RIGHT -->
                             <div class="flex flex-col sm:flex-row items-center gap-4">
 
-                                <!-- PAGE INPUT -->
+                                <!-- LIMIT INPUT -->
                                 <div class="flex items-center gap-3 flex-wrap">
 
                                     <span class="text-sm text-zinc-500 whitespace-nowrap">
-                                        Ir a página
+                                        Limite de filas:
                                     </span>
 
                                     <input
@@ -485,23 +484,30 @@
                                         min="1"
                                         max="120"
                                         value="1"
-                                        placeholder="Página"
+                                        id="limite_filas"
+                                        class="w-24 h-11 px-4 rounded-2xl border border-zinc-200 bg-white outline-none focus:ring-4 focus:ring-zinc-900/10 focus:border-zinc-900 transition text-sm text-zinc-900 appearance-none"
+                                    >
+                                </div>
+
+                                <!-- PAGE INPUT -->
+                                <div class="flex items-center gap-3 flex-wrap">
+
+                                    <span class="text-sm text-zinc-500 whitespace-nowrap">
+                                        Ir a página:
+                                    </span>
+
+                                    <input
+                                        type="number"
+                                        min="1"
+                                        max="120"
+                                        value="1"
+                                        id="buscar_pagina"
                                         class="w-24 h-11 px-4 rounded-2xl border border-zinc-200 bg-white outline-none focus:ring-4 focus:ring-zinc-900/10 focus:border-zinc-900 transition text-sm text-zinc-900 appearance-none"
                                     >
 
-                                    <button
-                                        class="h-11 px-5 rounded-2xl bg-zinc-900 text-white hover:bg-zinc-800 transition flex items-center gap-2"
-                                    >
-
-                                        <i class="fa-solid fa-magnifying-glass text-sm"></i>
-
-                                        <span class="text-sm font-medium">
-                                            Buscar
-                                        </span>
-
-                                    </button>
 
                                 </div>
+                                
 
                                 <!-- BUTTONS -->
                                 <div class="flex items-center gap-2 flex-wrap justify-center">
@@ -509,39 +515,41 @@
                                     <!-- PREVIOUS -->
                                     <button
                                         id="boton_pagina_1"
+                                        onclick="tabla.funciones_tabla.anteriorPagina()"
                                         class="w-11 h-11 rounded-2xl border border-zinc-200 bg-white hover:bg-zinc-100 transition flex items-center justify-center text-zinc-500">
+                                        
                                         <i class="fa-solid fa-chevron-left text-xs"></i>
                                     </button>
 
-                                    <!-- PAGE -->
-                                    <button id="boton_pagina_1" class="w-11 h-11 rounded-2xl bg-zinc-900 text-white font-medium">
+                                    <button
+                                        id="primera_pagina"
+                                        class="w-11 h-11 rounded-2xl border border-zinc-200 bg-white hover:bg-zinc-100 transition text-zinc-700 font-medium">
                                         1
                                     </button>
 
-                                    <button
-                                        id="boton_pagina_2"
-                                        class="w-11 h-11 rounded-2xl border border-zinc-200 bg-white hover:bg-zinc-100 transition text-zinc-700 font-medium">
-                                        2
+                                    <span id="puntos_suspensibos_paginacion_antes" class="px-1 text-zinc-400">
+                                        ...
+                                    </span>
+
+                                    <!-- PAGE -->
+                                    <button id="boton_pagina_1" class="w-11 h-11 rounded-2xl bg-zinc-900 text-white font-medium">
+                                        5
                                     </button>
 
-                                    <button
-                                        id="boton_pagina_3"
-                                        class="w-11 h-11 rounded-2xl border border-zinc-200 bg-white hover:bg-zinc-100 transition text-zinc-700 font-medium">
-                                        3
-                                    </button>
-
-                                    <span id="puntos_suspensibos_paginacion" class="px-1 text-zinc-400">
+                                    <span id="puntos_suspensibos_paginacion_siguiente" class="px-1 text-zinc-400">
                                         ...
                                     </span>
 
                                     <button
-                                        id="boton_ultima_pagina"
+                                        id="ultima_pagina"
+                                        
                                         class="w-11 h-11 rounded-2xl border border-zinc-200 bg-white hover:bg-zinc-100 transition text-zinc-700 font-medium">
                                         120
                                     </button>
 
                                     <!-- NEXT -->
                                     <button
+                                        onclick="tabla.funciones_tabla.siguientePagina()"
                                         class="w-11 h-11 rounded-2xl border border-zinc-200 bg-white hover:bg-zinc-100 transition flex items-center justify-center text-zinc-700">
                                         <i class="fa-solid fa-chevron-right text-xs"></i>
                                     </button>
@@ -551,6 +559,15 @@
                             </div>
 
                         </div>
+                        <!--TABLA-->
+                        <table id="tabla-principal" class="min-w-full">
+                          <thead id="thead-tabla-principal" class="bg-zinc-50">
+                          </thead>
+                          <tbody id="tbody-tabla-principal" class="divide-y divide-zinc-200">
+                          </tbody>
+                        </table>
+
+                        
 
                     </div>
 
@@ -660,15 +677,15 @@
           id_thead : "thead-tabla-principal",
           id_tbody : "tbody-tabla-principal",
           id_paginacion_content : "paginacion_content",
-          paginacion_config : {
+          paginacion_estado : {
             filas_totales : null,
             limite : 10, //Por el momento, dato estatico
             pagina_actual : 1, //Inicia siempre en 1 al iniciar el modulo
             pagina_anterior : null,
             pagina_siguiente : null,
             paginas_totales : null,
-            clases_pagina_seleccionada : "w-11 h-11 rounded-2xl bg-zinc-900 text-white font-medium",
-            clases_pagina_no_seleccionada : "w-11 h-11 rounded-2xl border border-zinc-200 bg-white hover:bg-zinc-100 transition text-zinc-700 font-medium"
+            desde : null,
+            hasta : null
           },
           datos :null,
           columnas : [
@@ -729,9 +746,23 @@
                     label : 'Activo',
                     customStyle : "text-center",
                     customRender : function(fila){
-                      return `<span class="px-3 py-1 rounded-full ${fila.activo == 1 ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-700"}  text-sm">
-                                  ${fila.activo == 1 ? "Activo" : "Inactivo"}
-                              </span>`
+                      return `<label class="relative inline-flex items-center cursor-pointer">
+
+                                <input
+                                    id="statusSwitch"
+                                    type="checkbox"
+                                    class="sr-only peer"
+                                    ${fila[this.key] == 1 ? "checked" : ""}
+                                >
+
+                                <span
+                                    id="statusText"
+                                    class="px-3 py-1 rounded-full bg-red-100 text-red-700 text-sm transition-colors duration-300 peer-checked:bg-emerald-100 peer-checked:text-emerald-700"
+                                >
+                                    ${fila[this.key] == 1 ? "Activo" : "Inactivo"}
+                                </span>
+
+                            </label>`
                     }
                 },
                 {
@@ -758,6 +789,13 @@
           obtenerDatos : async function(){
             const response = await peticiones.get("{{ url_for('api.escolaridad.obtenerdatos') }}" + "?pagina=1&limite=10");
             this.datos = response.data;
+            this.paginacion_estado.filas_totales = response.meta.filas_totales;
+            this.paginacion_estado.pagina_actual = response.meta.pagina_actual;
+            this.paginacion_estado.pagina_anterior = response.meta.pagina_anterior;
+            this.paginacion_estado.pagina_siguiente = response.meta.pagina_siguiente;
+            this.paginacion_estado.paginas_totales = response.meta.paginas_totales;
+            this.paginacion_estado.desde = response.meta.desde;
+            this.paginacion_estado.hasta = response.meta.hasta;
           },
           funciones_tabla : {
             renderTableHead: async function () {
@@ -776,12 +814,12 @@
             renderTableBody : async function(){
                 //const datos = response;
                 //const meta = response;
-                //this.paginacion_config.filas_totales = meta.filas_totales;
-                //this.paginacion_config.limite = meta.limite;
-                //this.paginacion_config.pagina_actual = meta.pagina_actual;
-                //this.paginacion_config.pagina_anterior = meta.pagina_anterior;
-                //this.paginacion_config.pagina_siguiente = meta.pagina_siguiente;
-                //this.paginacion_config.paginas_totales = meta.paginas_totales;
+                //this.paginacion_estado.filas_totales = meta.filas_totales;
+                //this.paginacion_estado.limite = meta.limite;
+                //this.paginacion_estado.pagina_actual = meta.pagina_actual;
+                //this.paginacion_estado.pagina_anterior = meta.pagina_anterior;
+                //this.paginacion_estado.pagina_siguiente = meta.pagina_siguiente;
+                //this.paginacion_estado.paginas_totales = meta.paginas_totales;
                 const tbody = document.querySelector(`#${tabla.id_tabla} #tbody-tabla-principal`);
                 if(!tabla.datos || tabla.datos.length === 0){
                   tbody.insertAdjacentHTML('beforeend',  `
@@ -806,17 +844,31 @@
                 }
                 console.log(tabla.datos);
             },
-            renderPaginacion : async function(){
-              document.querySelector("#paginacion_content #desde").textContent = tabla.paginacion_config.desde || "0";
-              document.querySelector("#paginacion_content #hasta").textContent = tabla.paginacion_config.hasta || "0";
-              document.querySelector("#paginacion_content #filas_totales").textContent = tabla.paginacion_config.filas_totales || "0";
+            actualizarPaginacion : async function(){
+              document.querySelector("#paginacion_content #desde").textContent = tabla.paginacion_estado.desde || "0";
+              document.querySelector("#paginacion_content #hasta").textContent = tabla.paginacion_estado.hasta || "0";
+              document.querySelector("#paginacion_content #filas_totales").textContent = tabla.paginacion_estado.filas_totales || "0";
+              
+              if(tabla.paginacion_estado.pagina_actual >= 3){
+                document.querySelector('#paginacion_content').classList().add('hidden');
+              }
+              if(tabla.paginacion_estado.pagina_actual >= 1){
+                document.querySelector("#paginacion_content #boton_pagina_1").setAttribute('disabled', true);
+              }
             },
+            siguientePagina : async function(){
+                console.log('siguiente pagina');
+            },
+            anteriorPagina : async function(){
+                console.log('anterior pagina');
+            }
           },
           inicializacionTabla : async function(){
             await this.obtenerDatos();
             await this.funciones_tabla.renderTableHead();
             await this.funciones_tabla.renderTableBody();
-            //await this.renderPaginacion();
+            await this.funciones_tabla.actualizarPaginacion();
+            console.log(tabla.paginacion_estado);
             //
           },
           
@@ -1002,6 +1054,8 @@
       inicializar();
       modal.inicializarModal();
       tabla.inicializacionTabla();
+
+
       
     </script>
 
