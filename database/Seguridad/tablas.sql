@@ -59,3 +59,12 @@ CREATE TABLE seguridad.tipos_permisos(
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
 	activo SMALLINT DEFAULT 1
 );
+--Tabla: Tipos de Usuarios
+CREATE TABLE seguridad.tipos_usuarios(
+	id_tipo_usuario BIGSERIAL PRIMARY KEY,
+	nombre_tipo_usuario VARCHAR(150) NOT NULL,
+	descripcion TEXT DEFAULT NULL,
+	fecha_registro TIMESTAMP DEFAULT NOW(),
+	fecha_actualizacion TIMESTAMP DEFAULT NULL,
+	activo BOOLEAN NOT NULL DEFAULT TRUE
+);

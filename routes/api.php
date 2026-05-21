@@ -1,19 +1,27 @@
 <?php
 use Slim\Routing\RouteCollectorProxy;
+/**
+ * ORDEN DE LOS ESQUEMAS Reclutamiento - Reportes - Catálogos - 
+ * Controladores del Esquema de Reclutamiento
+ */
 use App\Controllers\Reclutamiento\EmpresaController;
-use App\Controllers\Seguridad\UsuarioController;
-use App\Controllers\Catalogos\GeneroController;
 use App\Controllers\Reclutamiento\VacanteController;
 use App\Controllers\Reclutamiento\TipoCampoController;
 use App\Controllers\Reclutamiento\TipoCondicionalController;
+/**
+ * Controladores del Esquema de Catalogos
+ */
+use App\Controllers\Catalogos\EstadoController;
 use App\Controllers\Catalogos\EscolaridadController;
-/*
-$app->group("/api", function($group){
-    $group->get('/usuarios', function ($request, $response, array $args) {
-        die('hola');
-        return $response;
-    });
-});*/
+use App\Controllers\Catalogos\GeneroController;
+use App\Controllers\Catalogos\EstadoCivilController;
+use App\Controllers\Catalogos\TiempoUltimoTrabajoController;
+use App\Controllers\Catalogos\DocumentoController;
+
+/**
+ * Controladores del Esquema de Seguridad
+ */
+use App\Controllers\Seguridad\UsuarioController;
 
 $app->group('/api', function(RouteCollectorProxy $apiGroup){
     /**
@@ -97,13 +105,93 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
         $entityGroup->get('/obtenerdatos', GeneroController::class . ':obtenerDatos')->setName('api.genero.obtenerdatos');
     });
     
+    
     /**
-     * Peticiones para entidad de Escolaridades
-    */
-    $apiGroup->group('/escolaridad', function(RouteCollectorProxy $entityGroup){
-        $entityGroup->get('/obtenerdatos', EscolaridadController::class . ':obtenerDatos')->setName('api.escolaridad.obtenerdatos');
-        $entityGroup->post('/guardardatos', EscolaridadController::class . ':guardarDatos')->setName('api.escolaridad.guardardatos');
-        $entityGroup->post('/cambiarestatus', EscolaridadController::class . ':cambiarEstatus')->setName('api.escolaridad.cambiarestatus');
+     * Esquema de Catálogos
+     */
+    $apiGroup->group('/catalogos', function(RouteCollectorProxy $schemeGroup){
+        /**
+         * ESTADOS
+         */
+        $schemeGroup->group('/estados', function(RouteCollectorProxy $entityGroup){
+            //OBTENER DATOS
+            $entityGroup->get('/obtenerdatos', EstadoController::class . ':obtenerDatos')->setName('api.catalogos.estados.obtenerdatos');
+            //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
+            $entityGroup->post('/guardardatos', EstadoController::class . ':guardarDatos')->setName('api.catalogos.estados.guardardatos');
+            //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
+            $entityGroup->post('/cambiarestatus', EstadoController::class . ':cambiarEstatus')->setName('api.catalogos.estados.cambiarestatus');
+        });
+        /**
+         * LOCALIDADES
+         */
+
+        /**
+         * GÉNEROS
+         */
+        $schemeGroup->group('/generos', function(RouteCollectorProxy $entityGroup){
+            //OBTENER DATOS
+            $entityGroup->get('/obtenerdatos', GeneroController::class . ':obtenerDatos')->setName('api.catalogos.generos.obtenerdatos');
+            //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
+            $entityGroup->post('/guardardatos', GeneroController::class . ':guardarDatos')->setName('api.catalogos.generos.guardardatos');
+            //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
+            $entityGroup->post('/cambiarestatus', GeneroController::class . ':cambiarEstatus')->setName('api.catalogos.generos.cambiarestatus');
+        });
+        /**
+         * ESTADOS CIVILES
+         */
+        $schemeGroup->group('/estadosciviles', function(RouteCollectorProxy $entityGroup){
+            //OBTENER DATOS
+            $entityGroup->get('/obtenerdatos', EstadoCivilController::class . ':obtenerDatos')->setName('api.catalogos.estadosciviles.obtenerdatos');
+            //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
+            $entityGroup->post('/guardardatos', EstadoCivilController::class . ':guardarDatos')->setName('api.catalogos.estadosciviles.guardardatos');
+            //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
+            $entityGroup->post('/cambiarestatus', EstadoCivilController::class . ':cambiarEstatus')->setName('api.catalogos.estadosciviles.cambiarestatus');
+        });
+        /**
+         * ESCOLARIDADES
+        */
+        $schemeGroup->group('/escolaridades', function(RouteCollectorProxy $entityGroup){
+            //OBTENER DATOS
+            $entityGroup->get('/obtenerdatos', EscolaridadController::class . ':obtenerDatos')->setName('api.catalogos.escolaridades.obtenerdatos');
+            //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
+            $entityGroup->post('/guardardatos', EscolaridadController::class . ':guardarDatos')->setName('api.catalogos.escolaridades.guardardatos');
+            //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
+            $entityGroup->post('/cambiarestatus', EscolaridadController::class . ':cambiarEstatus')->setName('api.catalogos.escolaridades.cambiarestatus');
+        });
+        /**
+         * TIEMPO DE ÚLTIMO TRABAJO
+         */
+        $schemeGroup->group('/tiemposultimotrabajo', function(RouteCollectorProxy $entityGroup){
+            //OBTENER DATOS
+            $entityGroup->get('/obtenerdatos', TiempoUltimoTrabajoController::class . ':obtenerDatos')->setName('api.catalogos.tiemposultimotrabajo.obtenerdatos');
+            //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
+            $entityGroup->post('/guardardatos', TiempoUltimoTrabajoController::class . ':guardarDatos')->setName('api.catalogos.tiemposultimotrabajo.guardardatos');
+            //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
+            $entityGroup->post('/cambiarestatus', TiempoUltimoTrabajoController::class . ':cambiarEstatus')->setName('api.catalogos.tiemposultimotrabajo.cambiarestatus');
+        });
+        /**
+         * DOCUMENTOS
+         */
+        $schemeGroup->group('/documentos', function(RouteCollectorProxy $entityGroup){
+            //OBTENER DATOS
+            $entityGroup->get('/obtenerdatos', DocumentoController::class . ':obtenerDatos')->setName('api.catalogos.documentos.obtenerdatos');
+            //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
+            $entityGroup->post('/guardardatos', DocumentoController::class . ':guardarDatos')->setName('api.catalogos.documentos.guardardatos');
+            //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
+            $entityGroup->post('/cambiarestatus', DocumentoController::class . ':cambiarEstatus')->setName('api.catalogos.documentos.cambiarestatus');
+        });
+        /**
+         * ESTATUS DE POSTULACION
+         */
+        /**
+         * TIPOS DE MODALIDADES
+         */
+        /**
+         * TIPOS DE JORNADA
+         */
+        /**
+         * DE ESTATUS DE VACANTE
+         */
     });
 });
 

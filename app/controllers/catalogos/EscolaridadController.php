@@ -84,7 +84,9 @@ class EscolaridadController extends BaseController {
 
         return $this->jsonResponse($response, $res, $code);
     }
-
+    /**
+     * Genera registros y actualizaciones de la entidad
+     */
     public function guardarDatos(Request $request, Response $response, $args){
         $code = 200;
         $detalles_campos = [];
@@ -165,13 +167,23 @@ class EscolaridadController extends BaseController {
                     //Si no existe, se ejecuta la actualizacion
                     }else{
                         $update_data = EscolaridadesModel::find($id_escolaridad);
-                        $update_data->nombre_escolaridad = $nombre_escolaridad;
-                        $update_data->descripcion = $descripcion;
-                        $update_data->fecha_actualizacion = date('Y-m-d H:i:s');
-                        $update_data->save();
-                        $res['estatus'] = true;
-                        $res['mensaje'] = "Datos guardados correctamente.";
-                        $res['data'] = $update_data;
+                        if($update_data){
+                            $update_data->nombre_escolaridad = $nombre_escolaridad;
+                            $update_data->descripcion = $descripcion;
+                            $update_data->fecha_actualizacion = date('Y-m-d H:i:s');
+                            $update_data->save();
+                            $res['estatus'] = true;
+                            $res['mensaje'] = "Datos guardados correctamente.";
+                            $res['data'] = $update_data;
+                        }else{
+                            $res['estatus'] = false;
+                            $res['mensaje'] = "Escolaridad no encontrada";
+                            $code = 400;
+                            $res['detalles'] = [
+                                "mensaje" => "La escolaridad no fue encontrada, revice sus parametros."
+                            ];
+                        }
+                        
                     }
                 }
             }
@@ -191,7 +203,9 @@ class EscolaridadController extends BaseController {
         return $this->jsonResponse($response, $res, $code);
         
     }
-
+    /**
+     * Genera una actualizacion del campo de activo de la entidad
+     */
     public function cambiarEstatus(Request $request, Response $response, $args){
         $code = 200;
         $detalles_campos = [];
@@ -205,35 +219,33 @@ class EscolaridadController extends BaseController {
             $datos_obtenidos = json_decode($request->getBody()->getContents(), true);
             //Asignacion de valores
             $id_escolaridad = (isset($datos_obtenidos['id_escolaridad'])) ? $datos_obtenidos['id_escolaridad'] : 0;
-            $activo = (isset($datos_obtenidos['activo'])) ? (int) $datos_obtenidos['activo'] : "";
+            $activo = filter_var($datos_obtenidos['activo'] ?? null, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
             //die(json_encode($activo));
             //El id de escolaridad debe ser numerico
-
-            if(!is_numeric($id_escolaridad)){
+            if($id_escolaridad == 0){
                 array_push($detalles_campos, [
                     "campo" => "id_escolaridad",
-                    "mensaje" => "El id de la escolaridad debe ser numerica."
+                    "mensaje" => "El id de escolaridad es obligatoria."
                 ]);
+            }else{
+                if(!is_numeric($id_escolaridad)){
+                    array_push($detalles_campos, [
+                        "campo" => "id_escolaridad",
+                        "mensaje" => "El id de la escolaridad debe ser numerica."
+                    ]);
+                }
             }
-            //El id de escolaridad debe ser numerico
-            if($activo == ""){
+            if($activo === null){
                 array_push($detalles_campos, [
                         "campo" => "activo",
                         "mensaje" => "El parametro activo es obligatorio."
                     ]);
             }else{
-                if(!is_numeric($activo)){
+                if(!is_bool($activo)){
                     array_push($detalles_campos, [
                         "campo" => "activo",
-                        "mensaje" => "El parametro activo debe ser numérico."
+                        "mensaje" => "El parametro activo debe ser de tipo booleano."
                     ]);
-                }else{
-                    if(!in_array($activo, [0,1])){
-                        array_push($detalles_campos, [
-                            "campo" => "activo",
-                            "mensaje" => "El parametro activo debe ser 0 o 1."
-                        ]);
-                    }
                 }
             }
             //Si hay errores, reasignar valores de la repuesta

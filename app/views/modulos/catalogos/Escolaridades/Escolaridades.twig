@@ -191,7 +191,7 @@
 
             </div>
             <!--TABLA-->
-            <table id="tabla-principal" class="min-w-full">
+            <table id="tabla-principal" class="min-w-full border-t border-zinc-200">
               <thead id="thead-tabla-principal" class="bg-zinc-50">
               </thead>
               <tbody id="tbody-tabla-principal" class="divide-y divide-zinc-200">
@@ -283,22 +283,22 @@
           {
               key : 'id_escolaridad',
               label : 'Id',
-              customStyle : "text-center"
+              customStyle : "w-16 text-center"
           },
           {
               key : 'nombre_escolaridad',
               label : 'Escolaridad',
-              customStyle : "text-left"
+              customStyle : "w-64 text-left"
           },
           {
               key : 'descripcion',
               label : 'Descripción',
-              customStyle : "text-left"
+              customStyle : "w-96 text-left"
           },
           {
               key : 'fecha_registro',
               label : 'Fecha Registro',
-              customStyle : "text-left",
+              customStyle : "w-40 text-left",
               customRender : function(fila){
                 
                 if(fila.fecha_registro === null){
@@ -316,7 +316,7 @@
           {
               key : 'fecha_actualizacion',
               label : 'Fecha Actualización',
-              customStyle : "text-left",
+              customStyle : "w-40 text-left",
               customRender : function(fila){
                 if(fila.fecha_actualizacion === null){
                   return '---';
@@ -387,6 +387,7 @@
     funciones_tabla : {
         renderTableHead: async function () {
             const thead = document.querySelector(`#${tabla.id_tabla} #thead-tabla-principal`);
+            console.log(thead);
             thead.insertAdjacentHTML('beforeend', `
                     <tr>
                         ${tabla.columnas.map(columna => `

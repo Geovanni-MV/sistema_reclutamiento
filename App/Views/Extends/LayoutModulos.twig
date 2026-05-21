@@ -20,7 +20,16 @@
 
 <body class="bg-zinc-100 overflow-hidden">
     <div class="flex h-screen overflow-hidden">
-
+    <!--
+        <div class="sk-chase" id="loader_global">
+            <div class="sk-chase-dot"></div>
+            <div class="sk-chase-dot"></div>
+            <div class="sk-chase-dot"></div>
+            <div class="sk-chase-dot"></div>
+            <div class="sk-chase-dot"></div>
+            <div class="sk-chase-dot"></div>
+        </div>
+    -->
         <!--Sidebar-->
         {% include "Extends/SideBar.twig" %}
         <!--Content-->
@@ -28,28 +37,22 @@
             <!--Navbar-->
             {% include "Extends/NavBar.twig" %}
             {% block content %}{% endblock %}
+
         </div>
     </div>
-    <div class="sk-chase">
-        <div class="sk-chase-dot"></div>
-        <div class="sk-chase-dot"></div>
-        <div class="sk-chase-dot"></div>
-        <div class="sk-chase-dot"></div>
-        <div class="sk-chase-dot"></div>
-        <div class="sk-chase-dot"></div>
-    </div>
+    
     <!--Scripts-->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/tom-select@2.6.1/dist/js/tom-select.complete.min.js"></script>
     <script>
         const loader = {
             abrirLoader : function(){
-                document.querySelector('#loader_global').classList.remove('hidden');
+                //document.querySelector('#loader_global').classList.remove('hidden');
                 this.estado = true;
                 
             },
             cerrarLoader : function(){
-                document.querySelector('#loader_global').classList.add('hidden');
+                //document.querySelector('#loader_global').classList.add('hidden');
                 this.estado = false;
             },
             estado :false //False = Cerrado, True = Abierto

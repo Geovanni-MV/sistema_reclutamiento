@@ -18,7 +18,7 @@ use App\Controllers\Seguridad\UsuarioController;
 /**
  * Group de dashboard dentro del sistema
  */
-$app->group('/dashboard', function(RouteCollectorProxy $group){
+$app->group('/sistemareclu', function(RouteCollectorProxy $group){
     //Pagina de Home/Inicio
     $group->get('/home', HomeController::class . ":home")->setName('dashboard.home');
     //Esquema de reclutamiento

@@ -2,34 +2,44 @@ CREATE SCHEMA catalogos;
 ---------------------------------------------
 -----TABLAS DEL ESQUEMA DE CATALOGOS---------
 ---------------------------------------------
---Tabla: Localidades
+--Tabla: Localidades - PENDIENTE
+CREATE TABLE catalogos.estados(
+    id_estado BIGSERIAL PRIMARY KEY,
+    nombre_estado VARCHAR(150) NOT NULL,
+    clave_estado VARCHAR(10),
+    fecha_registro TIMESTAMP DEFAULT NOW(),
+    fecha_actualizacion TIMESTAMP DEFAULT NULL,
+    activo BOOLEAN NOT NULL DEFAULT TRUE
+);
+--Tabla: Localidades - PENDIENTE
 CREATE TABLE catalogos.localidades(
 	id_localidad BIGSERIAL PRIMARY KEY,
-	nombre_localidad VARCHAR(150),
+	id_estado int NOT NULL,
 	nombre_estado VARCHAR(150) NOT NULL,
 	codigo_postal VARCHAR(10) NOT NULL,
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
-	activo SMALLINT NOT NULL DEFAULT 1
+	activo BOOLEAN NOT NULL DEFAULT TRUE
 );
 
---Tabla: Genero
+--Tabla: Genero ✅
 CREATE TABLE catalogos.generos(
 	id_genero BIGSERIAL PRIMARY KEY,
 	nombre_genero VARCHAR(150) NOT NULL,
+	descripcion TEXT DEFAULT NULL,
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
-	activo SMALLINT NOT NULL DEFAULT 1
+	activo BOOLEAN NOT NULL DEFAULT TRUE
 );
 --INSERT INTO catalogos.generos(nombre_genero)VALUES('Masculino'),('Femenino')
 --Tabla: Estados Civiles
-
 CREATE TABLE catalogos.estados_civiles(
 	id_estado_civil BIGSERIAL PRIMARY KEY,
 	nombre_estado_civil VARCHAR(150) NOT NULL,
+	descripcion TEXT DEFAULT NULL,
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
-	activo SMALLINT NOT NULL DEFAULT 1
+	activo BOOLEAN NOT NULL DEFAULT TRUE
 );
 --Tabla: Escolaridades
 CREATE TABLE catalogos.escolaridades(
@@ -38,40 +48,36 @@ CREATE TABLE catalogos.escolaridades(
 	descripcion TEXT NOT NULL,
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
-	activo SMALLINT NOT NULL DEFAULT 1
+	activo BOOLEAN NOT NULL DEFAULT TRUE
 );
 --Tabla: Tiempo de Labor del Ultimo Trabajo
 CREATE TABLE catalogos.tiempos_ultimo_trabajo(
 	id_tiempo_ultimo_trabajo BIGSERIAL PRIMARY KEY,
 	nombre_tiempo_ultimo_trabajo VARCHAR(150) NOT NULL,
+	descripcion TEXT DEFAULT NULL,
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
-	activo SMALLINT NOT NULL DEFAULT 1
+	activo BOOLEAN NOT NULL DEFAULT TRUE
 );
 --Tabla: Estatus de Documentos
-CREATE TABLE catalogos.estatus_documentos(
-	id_estatus_documento BIGSERIAL PRIMARY KEY,
-	nombre_estatus_documentos VARCHAR(150) NOT NULL,
+CREATE TABLE catalogos.documentos(
+	id_documento BIGSERIAL PRIMARY KEY,
+	nombre_documentos VARCHAR(150) NOT NULL,
+	descripcion TEXT DEFAULT NULL,
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
-	activo SMALLINT NOT NULL DEFAULT 1
+	activo BOOLEAN NOT NULL DEFAULT TRUE
 );
 --Tabla: Estatus de Postulacion
 CREATE TABLE catalogos.estatus_postulacion(
 	id_estatus_postulacion BIGSERIAL PRIMARY KEY,
 	nombre_estatus_postulacion VARCHAR(150) NOT NULL,
+	descripcion TEXT DEFAULT NULL,
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
-	activo SMALLINT NOT NULL DEFAULT 1
+	activo BOOLEAN NOT NULL DEFAULT TRUE
 );
---Tabla: Tipos de Usuarios
-CREATE TABLE catalogos.tipos_usuarios(
-	id_tipo_usuario BIGSERIAL PRIMARY KEY,
-	nombre_tipo_usuario VARCHAR(150) NOT NULL,
-	fecha_registro TIMESTAMP DEFAULT NOW(),
-	fecha_actualizacion TIMESTAMP DEFAULT NULL,
-	activo SMALLINT NOT NULL DEFAULT 1
-);/* DATOS DE EJEMPLO PARA TIPOS DE USUARIOS
+/* DATOS DE EJEMPLO PARA TIPOS DE USUARIOS
 insert into catalogos.tipos_usuarios(nombre_tipo_usuario)
 values('Administrador'), ('Reclutador'), ('Cliente')*/
 
@@ -84,7 +90,7 @@ CREATE TABLE catalogos.beneficios (
     descripcion TEXT DEFAULT '',
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
-    activo SMALLINT DEFAULT 1
+    activo BOOLEAN NOT NULL DEFAULT TRUE
 );
 --Datos kernel
 INSERT INTO catalogos.beneficios 
@@ -106,7 +112,7 @@ CREATE TABLE catalogos.modalidades(
 	descripcion TEXT DEFAULT '',
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
-	activo SMALLINT DEFAULT 1
+	activo BOOLEAN NOT NULL DEFAULT TRUE
 );
 
 INSERT INTO catalogos.modalidades
