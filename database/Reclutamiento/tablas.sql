@@ -41,7 +41,18 @@ CREATE TABLE  reclutamiento.postulaciones (
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
 	activo SMALLINT NOT NULL DEFAULT 1
 );
-
+--Tabla: Citas
+CREATE TABLE catalogos.citas(
+	id_citas BIGSERIAL PRIMARY KEY,
+	id_postulacion INT NOT NULL,
+	estatus_cita INT NOT NULL,
+	fecha_cita TIMESTAMP DEFAULT NULL,
+	notas TEXT DEFAULT NULL,
+	fecha_registro TIMESTAMP DEFAULT NOW(),
+	fecha_actualizacion TIMESTAMP DEFAULT NULL,
+	activo BOOLEAN NOT NULL DEFAULT TRUE
+);
+--Tabla: Vacantes
 CREATE TABLE reclutamiento.vacantes(
 	id_vacante BIGSERIAL PRIMARY KEY,
 	--Relacion con Empresa

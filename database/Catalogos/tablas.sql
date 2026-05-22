@@ -68,11 +68,32 @@ CREATE TABLE catalogos.documentos(
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
 	activo BOOLEAN NOT NULL DEFAULT TRUE
 );
---Tabla: Estatus de Postulacion
-CREATE TABLE catalogos.estatus_postulacion(
-	id_estatus_postulacion BIGSERIAL PRIMARY KEY,
-	nombre_estatus_postulacion VARCHAR(150) NOT NULL,
+--Tabla: Condicionantes
+CREATE TABLE catalogos.condicionantes(
+	id_condicionante BIGSERIAL PRIMARY KEY,
+	nombre_condicionante VARCHAR(150) NOT NULL,
 	descripcion TEXT DEFAULT NULL,
+	orden INT DEFAULT 0,
+	fecha_registro TIMESTAMP DEFAULT NOW(),
+	fecha_actualizacion TIMESTAMP DEFAULT NULL,
+	activo BOOLEAN NOT NULL DEFAULT TRUE
+);
+--Tabla: Estatus de Cita
+CREATE TABLE catalogos.estatus_citas(
+	id_estatus_cita BIGSERIAL PRIMARY KEY,
+	nombre_estatus_cita VARCHAR(150) NOT NULL,
+	descripcion TEXT DEFAULT NULL,
+	orden INT DEFAULT 0,
+	fecha_registro TIMESTAMP DEFAULT NOW(),
+	fecha_actualizacion TIMESTAMP DEFAULT NULL,
+	activo BOOLEAN NOT NULL DEFAULT TRUE
+);
+--Tabla: Etapas Finales
+CREATE TABLE catalogos.etapas_finales(
+	id_etapa_final BIGSERIAL PRIMARY KEY,
+	nombre_etapa_final VARCHAR(150) NOT NULL,
+	descripcion TEXT DEFAULT NULL,
+	orden INT DEFAULT 0,
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
 	activo BOOLEAN NOT NULL DEFAULT TRUE
@@ -128,7 +149,7 @@ CREATE TABLE catalogos.tipos_jornada(
 	descripcion TEXT DEFAULT '',
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
-	activo SMALLINT DEFAULT 1
+	activo BOOLEAN NOT NULL DEFAULT TRUE
 );
 
 INSERT INTO catalogos.tipos_jornada
@@ -146,7 +167,7 @@ CREATE TABLE catalogos.tipos_turno (
 	descripcion TEXT DEFAULT '',
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
-	activo SMALLINT DEFAULT 1
+	activo BOOLEAN NOT NULL DEFAULT TRUE
 );
 INSERT INTO catalogos.tipos_turno
 (nombre_tipo_turno, descripcion)
@@ -160,13 +181,14 @@ CREATE TABLE catalogos.estatus_vacante(
 	id_estatus_vacante BIGSERIAL PRIMARY KEY,
 	nombre_estatus_vacante VARCHAR(150) NOT NULL,
 	descripcion TEXT DEFAULT '',
-	permite_postulaciones SMALLINT DEFAULT 0,
-	es_final SMALLINT DEFAULT 0,
+	permite_postulaciones BOOLEAN NOT NULL DEFAULT FALSE,
+	es_final BOOLEAN NOT NULL DEFAULT FALSE,
+	orden INT NOT NULL DEFAULT 1,
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
-	activo SMALLINT DEFAULT 1
+	activo BOOLEAN NOT NULL DEFAULT TRUE
 );
-INSERT INTO catalogos.estatus_vacante
+INSERT INTO catalogos.estatus_vacantes
 (nombre_estatus_vacante, descripcion, permite_postulaciones, es_final)
 VALUES
 ('Borrador', 'La vacante está capturada pero aún no se publica', 0, 0),
