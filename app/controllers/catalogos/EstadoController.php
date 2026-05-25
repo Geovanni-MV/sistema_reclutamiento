@@ -26,11 +26,6 @@ class EstadoController extends BaseController{
         try {
             //Obtiene los parametros del endpoint
             $parametros = $request->getQueryParams();
-            //Genera la configuracion para sistema de paginacion
-            $pagina = isset($parametros['pagina']) ? (int) $parametros['pagina'] : 1;
-            $limite = isset($parametros['limite']) ? (int) $parametros['limite'] : 10;
-            $paginacion_config = $this->generarConfiguracionPaginacion($pagina, $limite);
-            /** Filtros */
             $filtros = [];
             if(isset($parametros['buscador'])){
                 $filtros['buscador']=$parametros['buscador'];
@@ -39,13 +34,9 @@ class EstadoController extends BaseController{
                 $filtros['activo']=$parametros['activo'];
             }
             /** datos paginados */
-            $datos = EstadosModel::datosPaginados($paginacion_config, $filtros);
+            $res['data'] = EstadosModel::obtenerDatos($filtros);
 
-            $res['mensaje'] = (count($datos) > 0) ? "Datos encontrados." : "Sin datos";
-
-            $res['data'] = $datos;
-            $total = EstadosModel::count();
-            $res['meta'] = $this->constructorMeta($paginacion_config['pagina'], $paginacion_config['limite'], $paginacion_config['offset'], $total);
+            $res['mensaje'] = (count($res['data']) > 0) ? "Datos encontrados." : "Sin datos";
 
         } catch (\Throwable $e) {
             $res['estatus'] = false;

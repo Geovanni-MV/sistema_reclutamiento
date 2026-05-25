@@ -15,6 +15,7 @@ class GenerosModel extends Model {
     ];
     public $timestamps = false;
 
+    /*
     public static function obtenerDatos(array $filtros = []){
         $query = Self::query();
 
@@ -27,9 +28,9 @@ class GenerosModel extends Model {
         return $query
             ->orderBy('id_genero', 'ASC')
             ->get();
-    }
+    }*/
 
-    public static function datosPaginados(array $paginacion = [], array $filtros = [])
+    public static function obtenerDatos(array $filtros = [])
     {
         $query = self::query();
         // FILTROS
@@ -48,16 +49,6 @@ class GenerosModel extends Model {
 
         if(isset($filtros['activo'])){
             $query->where('activo', $filtros['activo']);
-        }
-
-        // PAGINACIÓN
-        if(
-            isset($paginacion['pagina']) &&
-            isset($paginacion['limite']) &&
-            isset($paginacion['offset'])
-        ){
-            $query->offset($paginacion['offset'])
-                ->limit($paginacion['limite']);
         }
 
         return $query

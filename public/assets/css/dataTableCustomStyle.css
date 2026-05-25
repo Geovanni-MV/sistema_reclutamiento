@@ -1,0 +1,138 @@
+
+/* WRAPPER */
+div.dataTables_wrapper{
+    width:100%;
+}
+
+/* HEADER CONTROLS */
+.dataTables_length,
+.dataTables_filter{
+    margin:0 0 1.25rem 0 !important;
+}
+
+.dataTables_length label,
+.dataTables_filter label{
+    display:flex !important;
+    align-items:center !important;
+    gap:.75rem !important;
+    font-size:.875rem !important;
+    color:#71717a !important;
+}
+
+/* INPUTS */
+.dataTables_filter input,
+.dataTables_length select{
+    height:44px !important;
+    padding:0 1rem !important;
+    border-radius:1rem !important;
+    border:1px solid #e4e4e7 !important;
+    background:#fff !important;
+    outline:none !important;
+    box-shadow:none !important;
+}
+
+/* TABLA */
+table.dataTable{
+    border-collapse:collapse !important;
+    border-top:1px solid #e4e4e7 !important;
+}
+
+table.dataTable thead th{
+    background:#fafafa !important;
+    padding:1rem 1.5rem !important;
+    font-size:.875rem !important;
+    font-weight:600 !important;
+    color:#52525b !important;
+    border-bottom:1px solid #e4e4e7 !important;
+}
+
+table.dataTable tbody td{
+    padding:1rem 1.5rem !important;
+    border-bottom:1px solid #e4e4e7 !important;
+}
+
+table.dataTable tbody tr:hover{
+    background:#fafafa !important;
+}
+
+/* FOOTER */
+.dataTables_info{
+    font-size:.875rem !important;
+    color:#71717a !important;
+    padding-top:1rem !important;
+}
+
+/* PAGINACION */
+.dataTables_paginate{
+    display:flex !important;
+    align-items:center !important;
+    gap:.5rem !important;
+    padding-top:1rem !important;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button{
+    min-width:44px !important;
+    height:44px !important;
+    padding:0 1rem !important;
+    border-radius:1rem !important;
+    border:1px solid #e4e4e7 !important;
+    background:#fff !important;
+    color:#3f3f46 !important;
+    display:flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    transition:.2s ease !important;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button:hover{
+    background:#f4f4f5 !important;
+    border-color:#e4e4e7 !important;
+    color:#18181b !important;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button.current{
+    background:#18181b !important;
+    color:#fff !important;
+    border-color:#18181b !important;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button.disabled{
+    opacity:.45 !important;
+}
+
+/* QUITA EL AZUL FEO */
+.dataTables_wrapper .dataTables_paginate .paginate_button:active{
+    box-shadow:none !important;
+}
+
+/* ORDERS */
+table.dataTable thead .sorting:before,
+table.dataTable thead .sorting:after,
+table.dataTable thead .sorting_asc:before,
+table.dataTable thead .sorting_desc:before{
+    color:#a1a1aa !important;
+}
+.dataTables_wrapper .dataTables_paginate{
+    display:flex !important;
+    flex-direction:row !important;
+    flex-wrap:wrap !important;
+    justify-content:flex-end !important;
+    align-items:center !important;
+    gap:.5rem !important;
+    
+}
+
+.dataTables_wrapper .dataTables_paginate span{
+    display:flex !important;
+    flex-direction:row !important;
+    gap:.5rem !important;
+}
+
+.dataTables_wrapper .dataTables_info{
+    padding-left: 1.5rem !important;
+}
+
+.dataTables_wrapper .dataTables_paginate{
+    padding-right: 1.5rem !important;
+    padding-bottom: 1rem !important;
+}

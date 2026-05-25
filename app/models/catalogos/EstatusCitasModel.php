@@ -16,21 +16,7 @@ class EstatusCitasModel extends Model {
     ];
     public $timestamps = false;
 
-    public static function obtenerDatos(array $filtros = []){
-        $query = Self::query();
-
-        if(isset($filtros['activo'])){
-            if(!empty($filtros['activo'])){
-                $query->where('activo', $filtros['activo']);
-            }
-        }
-
-        return $query
-            ->orderBy('id_estatus_cita', 'ASC')
-            ->get();
-    }
-
-    public static function datosPaginados(array $paginacion = [], array $filtros = [])
+    public static function obtenerDatos(array $filtros = [])
     {
         $query = self::query();
         // FILTROS
@@ -38,27 +24,14 @@ class EstatusCitasModel extends Model {
             isset($filtros['buscador']) &&
             trim($filtros['buscador']) !== ''
         ) {
-
             $query->where(
                 'nombre_estatus_cita',
                 'ILIKE',
                 '%' . trim($filtros['buscador']) . '%'
             );
-
         }
-
         if(isset($filtros['activo'])){
             $query->where('activo', $filtros['activo']);
-        }
-
-        // PAGINACIÓN
-        if(
-            isset($paginacion['pagina']) &&
-            isset($paginacion['limite']) &&
-            isset($paginacion['offset'])
-        ){
-            $query->offset($paginacion['offset'])
-                ->limit($paginacion['limite']);
         }
 
         return $query

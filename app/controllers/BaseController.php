@@ -67,43 +67,6 @@ abstract class BaseController{
         }
         return $template_vars;
     }
-    /**Genera configuracion para las paginaciones al obtener datos */
-    protected function generarConfiguracionPaginacion(int $pagina = 1, int $limite = 10){
-        
-        $pagina = max($pagina, 1);
-        $limite = min(max($limite, 1), 100);
-        $offset = ($pagina - 1) * $limite;
-        return [
-            'pagina' => $pagina,
-            'limite' => $limite,
-            'offset' => $offset
-        ];
-    }
-    /**
-     * Construye la propiedad meta para el response
-     */
-    protected function constructorMeta(int $pagina, int $limite, int $offset, int $total){
-        
-         /** total de páginas */
-        $paginas_totales = (int) ceil($total / $limite);
-        /**Calcula la siguiente pagina */
-        $pagina_siguiente = ($pagina < $paginas_totales) ? $pagina + 1 : null;
-        /**Calcula la anterior pagina */
-        $pagina_anterior = ($pagina > 1) ? $pagina - 1 : null;
-        /**Informacion extra mostrando desde x hasta x */
-        $desde = ($total > 0) ? $offset + 1 : 0;
-        $hasta = min($offset + $limite, $total);
 
-        return [
-            'pagina_actual' => $pagina,
-            'limite' => $limite,
-            'filas_totales' => $total,
-            'paginas_totales' => $paginas_totales,
-            'pagina_siguiente' => $pagina_siguiente,
-            'pagina_anterior' => $pagina_anterior,
-            'desde' => $desde,
-            'hasta' => $hasta
-        ];
-    }
 }
 ?>

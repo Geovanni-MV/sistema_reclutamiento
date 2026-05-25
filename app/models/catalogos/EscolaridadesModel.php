@@ -14,7 +14,7 @@ class EscolaridadesModel extends Model {
         'activo',
         'fecha_actualizacion'
     ];
-
+/*
     public static function obtenerDatos(array $filtros = []){
         $query = Self::query();
 
@@ -37,8 +37,8 @@ class EscolaridadesModel extends Model {
             ->orderBy('id_escolaridad', 'ASC')
             ->get();
     }
-
-    public static function datosPaginados(array $paginacion = [], array $filtros = [])
+*/
+    public static function obtenerDatos(array $filtros = [])
     {
         $query = self::query();
         // FILTROS
@@ -58,17 +58,6 @@ class EscolaridadesModel extends Model {
         if(isset($filtros['activo'])){
             $query->where('activo', $filtros['activo']);
         }
-
-        // PAGINACIÓN
-        if(
-            isset($paginacion['pagina']) &&
-            isset($paginacion['limite']) &&
-            isset($paginacion['offset'])
-        ){
-            $query->offset($paginacion['offset'])
-                ->limit($paginacion['limite']);
-        }
-
         return $query
             ->orderBy('id_escolaridad', 'ASC')
             ->get();

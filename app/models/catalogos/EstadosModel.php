@@ -14,7 +14,7 @@ class EstadosModel extends Model{
     ];
     public $timestamp = false;
 
-    public static function datosPaginados(array $paginacion = [], array $filtros = [])
+    public static function obtenerDatos(array $filtros = [])
     {
         $query = self::query();
         // FILTROS
@@ -33,16 +33,6 @@ class EstadosModel extends Model{
 
         if(isset($filtros['activo'])){
             $query->where('activo', $filtros['activo']);
-        }
-
-        // PAGINACIÓN
-        if(
-            isset($paginacion['pagina']) &&
-            isset($paginacion['limite']) &&
-            isset($paginacion['offset'])
-        ){
-            $query->offset($paginacion['offset'])
-                ->limit($paginacion['limite']);
         }
 
         return $query

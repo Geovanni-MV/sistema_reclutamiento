@@ -15,7 +15,7 @@ class CondicionantesModel extends Model {
         'activo'
     ];
     public $timestamps = false;
-
+    /*
     public static function obtenerDatos(array $filtros = []){
         $query = Self::query();
 
@@ -28,9 +28,9 @@ class CondicionantesModel extends Model {
         return $query
             ->orderBy('id_condicionante', 'ASC')
             ->get();
-    }
+    }*/
 
-    public static function datosPaginados(array $paginacion = [], array $filtros = [])
+    public static function obtenerDatos(array $filtros = [])
     {
         $query = self::query();
         // FILTROS
@@ -50,17 +50,6 @@ class CondicionantesModel extends Model {
         if(isset($filtros['activo'])){
             $query->where('activo', $filtros['activo']);
         }
-
-        // PAGINACIÓN
-        if(
-            isset($paginacion['pagina']) &&
-            isset($paginacion['limite']) &&
-            isset($paginacion['offset'])
-        ){
-            $query->offset($paginacion['offset'])
-                ->limit($paginacion['limite']);
-        }
-
         return $query
             ->orderBy('id_condicionante', 'ASC')
             ->get();

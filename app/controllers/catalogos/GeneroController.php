@@ -3,10 +3,31 @@
 namespace App\Controllers\Catalogos;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
+use Slim\Views\Twig;
+
 use App\Helpers\ResponseHelper;
 use App\Controllers\BaseController;
 use App\Models\Catalogos\GenerosModel;
 class GeneroController extends BaseController {
+    public function renderModule(Request $request, Response $response, $args){
+        $template_vars = [
+            "titulo" => "Géneros",
+            "titulo_tabla" => "Registros de Géneros",
+            "esquema" => "Catálogos",
+            "entidad" => "Géneros"
+        ];/*
+        session_start();
+        $usuario = $_SESSION['usuario'] ?? [];
+        if(empty($usuario)){
+            $template_vars['nombre_usuario'] = 'Invitado';
+            //El return debe redireccionar, no renderisar
+            //return Twig::fromRequest($request)->render($response, 'seguridad/login.twig', $template_vars);
+        }else{
+            $template_vars['nombre_usuario'] = $usuario['nombre_usuario'] ?? 'Usuario sin nombre';
+        }
+        session_destroy();*/
+        return Twig::fromRequest($request)->render($response, '/modulos/catalogos/Generos/Generos.twig', $template_vars);
+    }
      /**
      * Genera peticion para obtener datos de la entidad
      */
@@ -18,18 +39,12 @@ class GeneroController extends BaseController {
             "estatus" => true,
             "mensaje" => "Operación pendiente",
             "data" => [],
-            "meta" => [],
             "detalles" => []
         ];
 
         try {
             //Obtiene los parametros del endpoint
             $parametros = $request->getQueryParams();
-            //Genera la configuracion para sistema de paginacion
-            $pagina = isset($parametros['pagina']) ? (int) $parametros['pagina'] : 1;
-            $limite = isset($parametros['limite']) ? (int) $parametros['limite'] : 10;
-            $paginacion_config = $this->generarConfiguracionPaginacion($pagina, $limite);
-            /** Filtros */
             $filtros = [];
             if(isset($parametros['buscador'])){
                 $filtros['buscador']=$parametros['buscador'];
@@ -38,14 +53,9 @@ class GeneroController extends BaseController {
                 $filtros['activo']=$parametros['activo'];
             }
             /** datos paginados */
-            $datos = GenerosModel::datosPaginados($paginacion_config, $filtros);
+            $res['data'] = GenerosModel::obtenerDatos($filtros);
 
-            $res['mensaje'] = (count($datos) > 0) ? "Datos encontrados." : "Sin datos";
-
-            $res['data'] = $datos;
-            $total = GenerosModel::count();
-            $res['meta'] = $this->constructorMeta($paginacion_config['pagina'], $paginacion_config['limite'], $paginacion_config['offset'], $total);
-
+            $res['mensaje'] = (count($res['data']) > 0) ? "Datos encontrados." : "Sin datos";
         } catch (\Throwable $e) {
             $res['estatus'] = false;
             $res['mensaje'] = IS_PRODUC

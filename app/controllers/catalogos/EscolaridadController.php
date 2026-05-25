@@ -11,6 +11,10 @@ use App\Models\Catalogos\EscolaridadesModel;
 class EscolaridadController extends BaseController {
     public function renderModule(Request $request, Response $response, $args){
         $template_vars = [
+            "titulo" => "Escolaridades",
+            "titulo_tabla" => "Registros de Escolaridades",
+            "esquema" => "Catálogos",
+            "entidad" => "Escolaridades"
         ];/*
         session_start();
         $usuario = $_SESSION['usuario'] ?? [];
@@ -27,7 +31,7 @@ class EscolaridadController extends BaseController {
     /**
      * Genera peticion para obtener datos de la entidad
      */
-    public function obtenerDatos(Request $request, Response $response, $args)
+        public function obtenerDatos(Request $request, Response $response, $args)
     {
         //Inicializa datos de response
         $code = 200;
@@ -35,18 +39,12 @@ class EscolaridadController extends BaseController {
             "estatus" => true,
             "mensaje" => "Operación pendiente",
             "data" => [],
-            "meta" => [],
             "detalles" => []
         ];
 
         try {
             //Obtiene los parametros del endpoint
             $parametros = $request->getQueryParams();
-            //Genera la configuracion para sistema de paginacion
-            $pagina = isset($parametros['pagina']) ? (int) $parametros['pagina'] : 1;
-            $limite = isset($parametros['limite']) ? (int) $parametros['limite'] : 10;
-            $paginacion_config = $this->generarConfiguracionPaginacion($pagina, $limite);
-            /** Filtros */
             $filtros = [];
             if(isset($parametros['buscador'])){
                 $filtros['buscador']=$parametros['buscador'];
@@ -55,13 +53,9 @@ class EscolaridadController extends BaseController {
                 $filtros['activo']=$parametros['activo'];
             }
             /** datos paginados */
-            $datos = EscolaridadesModel::datosPaginados($paginacion_config, $filtros);
+            $res['data'] = EscolaridadesModel::obtenerDatos($filtros);
 
-            $res['mensaje'] = (count($datos) > 0) ? "Datos encontrados." : "Sin datos";
-
-            $res['data'] = $datos;
-            $total = EscolaridadesModel::count();
-            $res['meta'] = $this->constructorMeta($paginacion_config['pagina'], $paginacion_config['limite'], $paginacion_config['offset'], $total);
+            $res['mensaje'] = (count($res['data']) > 0) ? "Datos encontrados." : "Sin datos";
 
         } catch (\Throwable $e) {
             $res['estatus'] = false;

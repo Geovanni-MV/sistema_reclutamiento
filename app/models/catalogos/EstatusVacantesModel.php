@@ -18,21 +18,7 @@ class EstatusVacantesModel extends Model {
     ];
     public $timestamps = false;
 
-    public static function obtenerDatos(array $filtros = []){
-        $query = Self::query();
-
-        if(isset($filtros['activo'])){
-            if(!empty($filtros['activo'])){
-                $query->where('activo', $filtros['activo']);
-            }
-        }
-
-        return $query
-            ->orderBy('id_estatus_vacante', 'ASC')
-            ->get();
-    }
-
-    public static function datosPaginados(array $paginacion = [], array $filtros = [])
+    public static function obtenerDatos(array $filtros = [])
     {
         $query = self::query();
         // FILTROS
@@ -51,16 +37,6 @@ class EstatusVacantesModel extends Model {
 
         if(isset($filtros['activo'])){
             $query->where('activo', $filtros['activo']);
-        }
-
-        // PAGINACIÓN
-        if(
-            isset($paginacion['pagina']) &&
-            isset($paginacion['limite']) &&
-            isset($paginacion['offset'])
-        ){
-            $query->offset($paginacion['offset'])
-                ->limit($paginacion['limite']);
         }
 
         return $query

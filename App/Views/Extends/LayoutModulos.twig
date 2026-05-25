@@ -13,7 +13,9 @@
     <!-- FONT AWESOME -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link href="https://cdn.jsdelivr.net/npm/tom-select@2.6.1/dist/css/tom-select.css" rel="stylesheet">
-
+    
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
+    <link href="{{base_path}}{{asset_url}}/css/dataTableCustomStyle.css" rel="stylesheet">
     {% block head %}{% endblock %}
 
 </head>
@@ -44,6 +46,8 @@
     <!--Scripts-->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/tom-select@2.6.1/dist/js/tom-select.complete.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
     <script>
         const loader = {
             abrirLoader : function(){
@@ -109,6 +113,79 @@
                 }
             }
         };
+        function createSelect(selector, extraSettings = {}) {
+            const {
+                wrapperClass = '',
+                ...tomSettings
+            } = extraSettings;
+            const select = new TomSelect(selector, {
+                create: false,
+                allowEmptyOption: true,
+                controlInput: null,
+                copyClassesToDropdown: false,
+                hidePlaceholder: false,
+                maxOptions: 1000,
+                render: {
+                    option(data, escape) {
+                        return `
+                            <div class="px-4 py-3 text-sm">
+                                ${escape(data.text)}
+                            </div>
+                        `;
+                    },
+                    item(data, escape) {
+                        return `
+                            <div>
+                                ${escape(data.text)}
+                            </div>
+                        `;
+                    }
+                },
+                ...tomSettings
+            });
+            // CUSTOM WIDTH
+            if (wrapperClass) {
+                select.wrapper.classList.add(...wrapperClass.split(' '));
+            }
+            return select;
+    }
+
+        $('#menuBtn').on('click', function () {
+            $('#sidebar').toggleClass('-translate-x-full');
+            $('#overlay').toggleClass('hidden');
+        });
+
+        $('#overlay').on('click', function () {
+            $('#sidebar').addClass('-translate-x-full');
+            $('#overlay').addClass('hidden');
+        });
+
+        $('.collapse-btn').on('click', function () {
+            const content = $(this).next();
+            const icon = $(this).find('.fa-chevron-down');
+
+            content.css(
+                'max-height',
+                content.css('max-height') !== '0px'
+                    ? '0px'
+                    : content[0].scrollHeight + 'px'
+            );
+
+            icon.toggleClass('rotate-180');
+        });
+
+        $('#profileBtn').on('click', function () {
+            $('#profileDropdown').toggleClass('hidden');
+        });
+
+        $(window).on('click', function (e) {
+            if (
+                !$(e.target).closest('#profileBtn').length &&
+                !$(e.target).closest('#profileDropdown').length
+            ) {
+                $('#profileDropdown').addClass('hidden');
+            }
+        });
     </script>
 
     {% block scripts %}{% endblock %}

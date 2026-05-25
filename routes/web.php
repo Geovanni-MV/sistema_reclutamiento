@@ -36,8 +36,9 @@ $app->group('/sistemareclu', function(RouteCollectorProxy $group){
     });
     //Esquema de Catalogos
     $group->group('/catalogos', function(RouteCollectorProxy $schemaGroup){
-        //Modulo  de 
-        $schemaGroup->get('/generos', GeneroController::class . ":renderModule")->setName('view.genero');
+        //Modulo de Géneros
+        $schemaGroup->get('/generos', GeneroController::class . ":renderModule")->setName('view.catalogos.generos');
+        //Modulo de Escolaridades
         $schemaGroup->get('/escolaridades', App\Controllers\Catalogos\EscolaridadController::class . ":renderModule")->setName('view.escolaridad');
     });
     

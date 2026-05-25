@@ -16,19 +16,7 @@ class TiposTurnoModel extends Model {
     ];
     public $timestamps = false;
 
-    public static function obtenerDatos(array $filtros = []){
-        $query = Self::query();
-        if(isset($filtros['activo'])){
-            if(!empty($filtros['activo'])){
-                $query->where('activo', $filtros['activo']);
-            }
-        }
-        return $query
-            ->orderBy('id_tipo_turno', 'ASC')
-            ->get();
-    }
-
-    public static function datosPaginados(array $paginacion = [], array $filtros = [])
+    public static function obtenerDatos(array $paginacion = [], array $filtros = [])
     {
         $query = self::query();
         // FILTROS
@@ -48,17 +36,6 @@ class TiposTurnoModel extends Model {
         if(isset($filtros['activo'])){
             $query->where('activo', $filtros['activo']);
         }
-
-        // PAGINACIÓN
-        if(
-            isset($paginacion['pagina']) &&
-            isset($paginacion['limite']) &&
-            isset($paginacion['offset'])
-        ){
-            $query->offset($paginacion['offset'])
-                ->limit($paginacion['limite']);
-        }
-
         return $query
             ->orderBy('id_tipo_turno', 'ASC')
             ->get();
