@@ -1,0 +1,234 @@
+{% extends 'Extends/LayoutModulos.twig' %}
+
+{% block titulo %}Dashboard Reclutamiento{% endblock %}
+
+{% block head %}
+{% endblock %}
+
+{% block content %}
+<main class="flex-1 overflow-y-auto p-4 md:p-6 bg-zinc-50">
+
+    <!-- HEADER -->
+    <div class="mb-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+            <h1 class="text-3xl font-bold text-zinc-900">
+                Dashboard de Reclutamiento
+            </h1>
+            <p class="text-zinc-500 mt-1">
+                Resumen general de atracción de talento y seguimiento de candidatos
+            </p>
+        </div>
+
+        <div class="flex gap-3">
+            <button class="h-11 px-5 rounded-2xl border border-zinc-200 bg-white hover:bg-zinc-50 transition">
+                <i class="fa-solid fa-filter mr-2"></i>
+                Filtrar
+            </button>
+            <button class="h-11 px-5 rounded-2xl bg-zinc-900 text-white hover:bg-zinc-800 transition">
+                <i class="fa-solid fa-plus mr-2"></i>
+                Nueva Vacante
+            </button>
+        </div>
+    </div>
+
+    <!-- KPIS -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-8">
+
+        <div class="bg-white rounded-3xl border border-zinc-200 p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-zinc-100 flex items-center justify-center">
+                    <i class="fa-solid fa-briefcase text-zinc-700"></i>
+                </div>
+                <span class="text-xs px-3 py-1 rounded-full bg-green-100 text-green-700">
+                    +8%
+                </span>
+            </div>
+            <h3 class="text-sm text-zinc-500">Vacantes activas</h3>
+            <p class="text-3xl font-bold text-zinc-900 mt-2">24</p>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-zinc-200 p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-zinc-100 flex items-center justify-center">
+                    <i class="fa-solid fa-users text-zinc-700"></i>
+                </div>
+                <span class="text-xs px-3 py-1 rounded-full bg-green-100 text-green-700">
+                    +14%
+                </span>
+            </div>
+            <h3 class="text-sm text-zinc-500">Candidatos registrados</h3>
+            <p class="text-3xl font-bold text-zinc-900 mt-2">182</p>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-zinc-200 p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-zinc-100 flex items-center justify-center">
+                    <i class="fa-solid fa-calendar-check text-zinc-700"></i>
+                </div>
+                <span class="text-xs px-3 py-1 rounded-full bg-blue-100 text-blue-700">
+                    Hoy
+                </span>
+            </div>
+            <h3 class="text-sm text-zinc-500">Entrevistas programadas</h3>
+            <p class="text-3xl font-bold text-zinc-900 mt-2">17</p>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-zinc-200 p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-zinc-100 flex items-center justify-center">
+                    <i class="fa-solid fa-user-check text-zinc-700"></i>
+                </div>
+                <span class="text-xs px-3 py-1 rounded-full bg-amber-100 text-amber-700">
+                    Mensual
+                </span>
+            </div>
+            <h3 class="text-sm text-zinc-500">Contrataciones</h3>
+            <p class="text-3xl font-bold text-zinc-900 mt-2">31</p>
+        </div>
+
+    </div>
+
+    <!-- GRID -->
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-8">
+
+        <!-- PIPELINE -->
+        <div class="xl:col-span-2 bg-white rounded-3xl border border-zinc-200 p-6 shadow-sm">
+            <div class="mb-6">
+                <h2 class="text-xl font-bold text-zinc-900">
+                    Pipeline de Reclutamiento
+                </h2>
+                <p class="text-sm text-zinc-500">
+                    Flujo actual de candidatos
+                </p>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+
+                <div class="bg-zinc-50 rounded-2xl p-4 text-center">
+                    <p class="text-sm text-zinc-500">Aplicados</p>
+                    <p class="text-2xl font-bold mt-2">182</p>
+                </div>
+
+                <div class="bg-zinc-50 rounded-2xl p-4 text-center">
+                    <p class="text-sm text-zinc-500">Filtro CV</p>
+                    <p class="text-2xl font-bold mt-2">96</p>
+                </div>
+
+                <div class="bg-zinc-50 rounded-2xl p-4 text-center">
+                    <p class="text-sm text-zinc-500">Entrevista</p>
+                    <p class="text-2xl font-bold mt-2">54</p>
+                </div>
+
+                <div class="bg-zinc-50 rounded-2xl p-4 text-center">
+                    <p class="text-sm text-zinc-500">Proceso final</p>
+                    <p class="text-2xl font-bold mt-2">19</p>
+                </div>
+
+                <div class="bg-zinc-900 text-white rounded-2xl p-4 text-center">
+                    <p class="text-sm opacity-80">Contratados</p>
+                    <p class="text-2xl font-bold mt-2">31</p>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- SOURCES -->
+        <div class="bg-white rounded-3xl border border-zinc-200 p-6 shadow-sm">
+            <h2 class="text-xl font-bold text-zinc-900 mb-5">
+                Fuentes de Reclutamiento
+            </h2>
+
+            <div class="space-y-4">
+
+                <div>
+                    <div class="flex justify-between text-sm mb-2">
+                        <span>Indeed</span>
+                        <span>42%</span>
+                    </div>
+                    <div class="h-3 bg-zinc-100 rounded-full">
+                        <div class="h-3 bg-zinc-900 rounded-full w-[42%]"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-sm mb-2">
+                        <span>Facebook</span>
+                        <span>31%</span>
+                    </div>
+                    <div class="h-3 bg-zinc-100 rounded-full">
+                        <div class="h-3 bg-zinc-700 rounded-full w-[31%]"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-sm mb-2">
+                        <span>LinkedIn</span>
+                        <span>18%</span>
+                    </div>
+                    <div class="h-3 bg-zinc-100 rounded-full">
+                        <div class="h-3 bg-zinc-500 rounded-full w-[18%]"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-sm mb-2">
+                        <span>Referidos</span>
+                        <span>9%</span>
+                    </div>
+                    <div class="h-3 bg-zinc-100 rounded-full">
+                        <div class="h-3 bg-zinc-400 rounded-full w-[9%]"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- TABLE -->
+    <div class="bg-white rounded-3xl border border-zinc-200 shadow-sm overflow-hidden">
+
+        <div class="p-6 border-b border-zinc-200">
+            <h2 class="text-xl font-bold text-zinc-900">
+                Actividad reciente
+            </h2>
+            <p class="text-sm text-zinc-500">
+                Últimos movimientos del sistema
+            </p>
+        </div>
+
+        <div class="divide-y divide-zinc-100">
+
+            <div class="p-5 flex justify-between items-center">
+                <div>
+                    <p class="font-medium">Juan Pérez avanzó a entrevista técnica</p>
+                    <p class="text-sm text-zinc-500">Vacante: Mecánico Diésel</p>
+                </div>
+                <span class="text-sm text-zinc-400">Hace 15 min</span>
+            </div>
+
+            <div class="p-5 flex justify-between items-center">
+                <div>
+                    <p class="font-medium">Nueva vacante publicada</p>
+                    <p class="text-sm text-zinc-500">Chofer de Pipa</p>
+                </div>
+                <span class="text-sm text-zinc-400">Hace 1 hora</span>
+            </div>
+
+            <div class="p-5 flex justify-between items-center">
+                <div>
+                    <p class="font-medium">María López fue contratada</p>
+                    <p class="text-sm text-zinc-500">Auxiliar Administrativo</p>
+                </div>
+                <span class="text-sm text-zinc-400">Hace 3 horas</span>
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+{% endblock %}
+
+{% block scripts %}
+{% endblock %}

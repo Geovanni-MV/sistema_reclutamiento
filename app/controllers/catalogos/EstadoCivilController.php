@@ -2,11 +2,31 @@
 namespace App\Controllers\Catalogos;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
+use Slim\Views\Twig;
 use App\Helpers\ResponseHelper;
 use App\Controllers\BaseController;
 use App\Models\Catalogos\EstadosCivilesModel;
 
 class EstadoCivilController extends BaseController{
+    public function renderModule(Request $request, Response $response, $args){
+        $template_vars = [
+            "titulo" => "Estados Civiles",
+            "titulo_tabla" => "Registros de Estado Civil",
+            "esquema" => "Catálogos",
+            "entidad" => "Estado Civil"
+        ];/*
+        session_start();
+        $usuario = $_SESSION['usuario'] ?? [];
+        if(empty($usuario)){
+            $template_vars['nombre_usuario'] = 'Invitado';
+            //El return debe redireccionar, no renderisar
+            //return Twig::fromRequest($request)->render($response, 'seguridad/login.twig', $template_vars);
+        }else{
+            $template_vars['nombre_usuario'] = $usuario['nombre_usuario'] ?? 'Usuario sin nombre';
+        }
+        session_destroy();*/
+        return Twig::fromRequest($request)->render($response, '/modulos/catalogos/EstadosCiviles/EstadosCiviles.twig', $template_vars);
+    }
     /**
      * Genera peticion para obtener datos de la entidad
      */

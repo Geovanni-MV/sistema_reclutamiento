@@ -24,7 +24,10 @@ use App\Controllers\Catalogos\ModalidadController;
 use App\Controllers\Catalogos\TipoJornadaController;
 use App\Controllers\Catalogos\TipoTurnoController;
 use App\Controllers\Catalogos\EstatusVacanteController;
-
+/**
+ * Controladores del Esquema de Seguridad
+ */
+use App\Controllers\Seguridad\MenuController;
 /**
  * Controladores del Esquema de Seguridad
  */
@@ -252,6 +255,22 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
             $entityGroup->post('/guardardatos', EstatusVacanteController::class . ':guardarDatos')->setName('api.catalogos.estatusvacantes.guardardatos');
             //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
             $entityGroup->post('/cambiarestatus', EstatusVacanteController::class . ':cambiarEstatus')->setName('api.catalogos.estatusvacantes.cambiarestatus');
+        });
+    });
+    /**
+     * Esquema de Seguridad
+     */
+    $apiGroup->group('/seguridad', function(RouteCollectorProxy $schemeGroup){
+        /**
+         * MENU
+         */
+        $schemeGroup->group('/menu', function(RouteCollectorProxy $entityGroup){
+            //OBTENER DATOS
+            $entityGroup->get('/obtenerdatos', MenuController::class . ':obtenerDatos')->setName('api.seguridad.menu.obtenerdatos');
+            //GUARDAR DATOS - NUEVO REGISTRO/ACTUALZIAR REGISTROS BASICOS
+            $entityGroup->post('/guardardatos', MenuController::class . ':guardarDatos')->setName('api.seguridad.menu.guardardatos');
+            //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
+            $entityGroup->post('/cambiarestatus', MenuController::class . ':cambiarEstatus')->setName('api.seguridad.menu.cambiarestatus');
         });
     });
 });

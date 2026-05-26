@@ -1,0 +1,536 @@
+{% extends 'Extends/LayoutModulos.twig' %}
+
+
+{% block titulo %} {{ titulo|default('Sin título') }} {% endblock %}
+
+
+{% block head %}
+
+{% endblock %}
+
+{% block content %}
+<!-- MAIN -->
+<main class="flex-1 overflow-y-auto p-4 md:p-6">
+    <!-- FILTERS -->
+    <div class="bg-white border border-zinc-200 rounded-3xl p-5 shadow-sm mb-6">
+        <div class="mb-5">
+            <h2 class="text-lg font-semibold text-zinc-900 flex items-center gap-2">
+                <i class="fa-solid fa-filter text-sm text-zinc-500"></i>
+                Filtros
+            </h2>
+            <p class="text-sm text-zinc-500 mt-1">
+                Filtra y busca registros de géneros
+            </p>
+        </div>
+        <div class="flex flex-col xl:flex-row xl:items-end gap-4">
+            <div class="flex-1">
+                <label class="block text-sm font-medium text-zinc-700 mb-2">
+                    Buscar Menu
+                </label>
+                <div class="relative">
+                    <i
+                        class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 text-sm"></i>
+                    <input type="text" placeholder="Buscar..."
+                        class="w-full h-12 pl-11 pr-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10" id="buscar_por_nombre">
+                </div>
+            </div>
+            <div class="w-full xl:w-60">
+                <label class="block text-sm font-medium text-zinc-700 mb-2">
+                    Estado
+                </label>
+                <select id="select_estado">
+                    <option value="">
+                        Todos
+                    </option value="1">
+                    <option>
+                        Activo
+                    </option>
+                    <option value="0">
+                        Inactivo
+                    </option>
+                </select>
+            </div>
+            <button class="h-12 px-6 rounded-2xl bg-zinc-900 text-white hover:bg-zinc-800 transition" onclick="tabla.filtrarTabla()">
+                <i class="fa-solid fa-magnifying-glass"></i> Buscar
+            </button>
+            <button class="h-12 px-6 rounded-2xl bg-zinc-900 text-white hover:bg-zinc-800 transition">
+                <i class="fa-solid fa-arrow-rotate-left"></i> Reestablecer
+            </button>
+        </div>
+    </div>
+    <!-- TABLE -->
+    <div class="bg-white border border-zinc-200 rounded-3xl shadow-sm overflow-hidden">
+        <!-- TABLE HEADER -->
+        <div
+            class="p-6 border-b border-zinc-200 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+                <h2 class="text-xl font-bold text-zinc-900">
+                    {{ titulo_tabla|default('Sin título') }}
+                </h2>
+                <p class="text-sm text-zinc-500 mt-1">
+                    Lista general de menu registrados
+                </p>
+            </div>
+            <button id="openModal"
+                class="h-11 px-5 rounded-2xl bg-zinc-900 text-white hover:bg-zinc-800 transition">
+                <i class="fa-solid fa-plus mr-2"></i>
+                Nuevo menu
+            </button>
+        </div>
+
+        <!-- TABLE -->
+        <div class="overflow-x-auto">
+            
+            <!--TABLA-->
+            <table id="tabla-principal" class="min-w-full border-t border-zinc-200 w-full">
+                
+            </table>
+        </div>
+    
+    </div>
+    <!-- MODAL -->
+    <div id="modal" class="fixed inset-0 bg-black/50 z-[100] hidden items-center justify-center p-4">
+        <div class="w-full max-w-3xl bg-white rounded-3xl shadow-2xl overflow-hidden">
+
+            <!-- HEADER -->
+            <div class="flex items-center justify-between p-6 border-b border-zinc-200">
+                <div>
+                    <h2 class="text-2xl font-bold text-zinc-900" id="formulario_principal_title">
+                        Registrar Menú
+                    </h2>
+                    <p class="text-sm text-zinc-500 mt-1">
+                        Configura la información del menú y su comportamiento dentro del sistema
+                    </p>
+                </div>
+
+                <button id="closeModal" class="w-11 h-11 rounded-2xl hover:bg-zinc-100 transition">
+                    <i class="fa-solid fa-xmark text-zinc-600"></i>
+                </button>
+            </div>
+
+            <!-- BODY -->
+            <div class="p-6">
+                <form id="formulario_principal" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+                    <!-- Nombre -->
+                    <div>
+                        <label class="block text-sm font-medium text-zinc-700 mb-2">
+                            Nombre del menú <span class="text-red-700">*</span>
+                        </label>
+                        <input
+                            type="text"
+                            name="nombre_menu"
+                            class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10"
+                            placeholder="Ej. Reclutamiento"
+                            required>
+                    </div>
+                    <!-- Nombre -->
+                    <div>
+                        <label class="block text-sm font-medium text-zinc-700 mb-2">
+                            Ruta <span class="text-red-700">*</span>
+                        </label>
+                        <input
+                            type="text"
+                            name="ruta"
+                            class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10"
+                            placeholder="sistemareclu.view.dashboard"
+                            required>
+                    </div>
+
+                    <!-- Icono -->
+                    <div>
+                        <label class="block text-sm font-medium text-zinc-700 mb-2">
+                            Clase de ícono
+                        </label>
+                        <input
+                            type="text"
+                            name="icono_clase"
+                            class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10"
+                            placeholder="fa-solid fa-house">
+                    </div>
+
+                    <!-- Menú Padre -->
+                    <div>
+                        <label class="block text-sm font-medium text-zinc-700 mb-2">
+                            Menú padre
+                        </label>
+                        <select
+                            name="id_menu_padre"
+                            class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
+                            <option value="0">Ninguno</option>
+                        </select>
+                    </div>
+
+                    <!-- Descripción -->
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-zinc-700 mb-2">
+                            Descripción
+                        </label>
+                        <textarea
+                            rows="3"
+                            name="descripcion"
+                            class="w-full px-4 py-3 rounded-2xl border border-zinc-200 outline-none resize-none focus:ring-2 focus:ring-zinc-900/10"
+                            placeholder="Descripción interna del menú"></textarea>
+                    </div>
+
+                    <!-- CHECKS -->
+                    <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                        <label class="flex items-center justify-between p-4 border border-zinc-200 rounded-2xl cursor-pointer hover:bg-zinc-50">
+                            <span class="text-sm font-medium text-zinc-700">Contenedor</span>
+                            <input type="checkbox" name="es_padre" class="w-4 h-4">
+                        </label>
+
+                        <label class="flex items-center justify-between p-4 border border-zinc-200 rounded-2xl cursor-pointer hover:bg-zinc-50">
+                            <span class="text-sm font-medium text-zinc-700">Colapsable</span>
+                            <input type="checkbox" name="es_colapsable" class="w-4 h-4">
+                        </label>
+
+                    </div>
+
+                    <input type="hidden" name="id_menu" value="0">
+
+                </form>
+            </div>
+
+            <!-- FOOTER -->
+            <div class="flex flex-col-reverse md:flex-row items-center justify-end gap-3 p-6 border-t border-zinc-200">
+
+                <button id="cancelModal"
+                    class="w-full md:w-auto h-12 px-6 rounded-2xl border border-zinc-200 hover:bg-zinc-100 transition">
+                    Cancelar
+                </button>
+
+                <button id="guardar_datos"
+                    class="w-full md:w-auto h-12 px-6 rounded-2xl bg-zinc-900 text-white hover:bg-zinc-800 transition">
+                    Guardar Menú
+                </button>
+
+            </div>
+        </div>
+    </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const peticiones_modulo = {
+        getObtenerMenu : async function(){
+            try{
+                const data = await $.ajax({
+                    method : "GET",
+                    url: "{{ url_for('api.seguridad.menu.obtenerdatos') }}"
+                });
+                tabla.datos_principales = data.data || [];
+                await modal.menuPadreSelect(data.data);
+                return data;
+            }catch(error){
+                console.error(error);
+                throw error;
+            }finally{
+                console.log("finalizacion de peticion");
+            }
+        },
+        postGuardarDatosMenu: async function(payload){
+            try{
+                const data = await $.ajax({
+                    method : "POST",
+                    url : "{{ url_for('api.seguridad.menu.guardardatos') }}",
+                    contentType: "application/json",
+                    dataType: "json",
+                    data: JSON.stringify(payload)
+                });
+                return data;
+            }catch(error){
+                console.error(error);
+            }finally{
+                console.log("Finalizado")
+            }
+        },
+        postCambioEstatusGenero: async function(payload){
+            try{
+                const data = await $.ajax({
+                    method: "POST",
+                    url: "{{ url_for('api.catalogos.generos.cambiarestatus') }}",
+                    contentType: "application/json",
+                    dataType: "json",
+                    data: JSON.stringify(payload)
+                });
+                return data;
+            }catch(error){
+                console.error(error);
+            }finally{
+                console.log("finalizado");
+            }
+        }
+    };
+    const tabla = {
+        instancia: null,
+        datos: [],
+        id_tabla : "#tabla-principal",
+        recargarTabla: function(){
+            if(this.instancia){
+                this.instancia.ajax.reload(null, false);
+            }
+        },
+        datos_principales : [],
+
+        inicializacionTabla : async function() {
+            this.instancia = $(this.id_tabla).DataTable({
+                ajax: function(data, callback, settings){
+                    peticiones_modulo.getObtenerMenu().then(function(respuesta){
+                        callback({
+                            data: respuesta.data || []
+                        });
+                    });
+                },
+                processing: true,
+                serverSide: false,
+                responsive: true,
+                autoWidth: false,
+                scrollX: false,
+                paging: true,
+                columns: [
+                    { title: "Id", data: "id_menu", width: "6%" , className:"text-center"},
+                    { title: "Nombre", data: "nombre_menu", width: "16%" },
+                    { title: "Ruta", data: "ruta", width: "16%" },
+                    { title: "Descripcion", data: "descripcion", width: "28%" },
+                    { title: "Contenedor", data: "es_padre", orderable: false, width: "12%", className:"text-center" },
+                    { title: "Colapsable", data: "es_colapsable", orderable: false, width: "12%", className:"text-center" },
+                    { title: "Estado", data: "activo", width: "12%", className:"text-center" },
+                    { title: "F. Registro", data: "fecha_registro", width: "14%" },
+                    { title: "F. Actualización", data: "fecha_actualizacion", width: "14%" }
+                    
+                    
+                    
+                ],
+                columnDefs: [
+                    {
+                        targets : 0,
+                        render : function(data){
+                            return `
+                                <button
+                                    class="btn-editar inline-flex items-center gap-2 font-semibold text-zinc-900 hover:text-zinc-600 transition"
+                                    data-id_menu="${data}">
+                                    <i class="fa-solid fa-pen-to-square text-sm"></i>
+                                    ${data}
+                                </button>
+                            `;
+                        }
+                    },
+                    {
+                        targets: [4, 5],
+                        render: function(data) {
+                            return `
+                                <div class="flex justify-center">
+                                    <span
+                                        class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium
+                                        ${data
+                                            ? 'bg-green-100 text-green-700'
+                                            : 'bg-red-100 text-red-700'
+                                        }">
+                                        ${data ? 'SI' : 'NO'}
+                                    </span>
+                                </div>
+                            `;
+                        }
+                    },
+                    
+                    {
+                        targets: 6,
+                        render: function(data, type, row) {
+                            return `
+                                <div class="flex justify-center">
+                                    <button
+                                        type="button"
+                                        class="px-3 py-1 rounded-full transition hover:opacity-80 btn-cambiar-estatus
+                                        ${data 
+                                            ? 'bg-green-100 text-green-700 hover:bg-green-200'
+                                            : 'bg-red-100 text-red-700 hover:bg-red-200'
+                                        }"
+                                        data-id_menu="${row.id_menu}"
+                                        data-activo="${data}">
+                                        ${data ? 'Activo' : 'Inactivo'}
+                                    </button>
+                                </div>
+                            `;
+                        }
+                    },
+                    
+                    {
+                        targets: [7,8],
+                        render: function (data){
+                            if (!data) return '---';
+
+                            const fecha = new Date(data);
+
+                            const dia = String(fecha.getDate()).padStart(2, '0');
+                            const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+                            const anio = fecha.getFullYear();
+                            const hora = String(fecha.getHours()).padStart(2, '0');
+                            const minutos = String(fecha.getMinutes()).padStart(2, '0');
+
+                            return `${dia}/${mes}/${anio} ${hora}:${minutos}`;
+                        }
+                    }
+                ],
+                pageLength: 10,
+                searching: false,
+                lengthChange: false,
+                ordering: false,
+
+                language: {
+                    info: "Mostrando _START_ a _END_ de _TOTAL_ registros",
+                    infoEmpty: "Mostrando 0 a 0 de 0 registros",
+                    zeroRecords: "Sin resultados",
+                    paginate: {
+                        previous: "‹",
+                        next: "›"
+                    }
+                }
+            });
+
+            $(document).on('click', tabla.id_tabla + " .btn-cambiar-estatus", async function () {
+                const id_genero = $(this).data('id_genero');
+                const datos = tabla.datos_principales.find(
+                        dato => dato.id_genero == id_genero
+                    );
+                const payload = {
+                    id_genero : id_genero,
+                    activo : !datos.activo
+                }
+                peticiones_modulo.postCambioEstatusGenero(payload).then(async function(respuesta){
+                    console.log(respuesta);
+                    tabla.recargarTabla();
+                });
+            });
+
+        },
+
+        filtrarTabla() {
+            this.instancia.ajax.reload();
+        }
+    };
+
+    const modal = {
+        id_modal_principal : "#modal",
+        menuPadreSelect : async function(datos){
+
+            const menu_padre = datos.filter(
+                datos => datos.es_padre === true
+            );
+
+            let opciones = '<option value="0">Ninguno</option>';
+
+            menu_padre.forEach(function(menu){
+                opciones += `
+                    <option value="${menu.id_menu}">
+                        ${menu.nombre_menu}
+                    </option>
+                `;
+            });
+
+            $('select[name="id_menu_padre"]').html(opciones);
+
+        },
+        inicializarModal : async function (){
+            $("#openModal").on("click", async () => {
+                this.abrirModal(this.id_modal_principal);
+                
+            });
+
+            $("#closeModal, #cancelModal").on("click", () => {
+                this.cerrarModal(this.id_modal_principal);
+            });
+
+            $(this.id_modal_principal).on("click", (e) => {
+                if ($(e.target).is(this.id_modal_principal)) {
+                    this.cerrarModal(this.id_modal_principal);
+                }
+            });
+            $(document).on('click', tabla.id_tabla + " .btn-editar", async function () {
+                const id_menu = $(this).data('id_menu');
+
+                await modal.formularioPrincipal.llenarFormulario(id_menu);
+
+                modal.abrirModal(modal.id_modal_principal);
+            });
+            $(this.id_modal_principal+" #guardar_datos").on("click", (e)=>{
+                e.preventDefault();
+                console.log("guardar datos");
+                const payload = {
+                    nombre_menu : $(`${modal.formularioPrincipal.id_formulario} input[name="nombre_menu"]`).val(),
+                    ruta : $(`${modal.formularioPrincipal.id_formulario} input[name="ruta"]`).val(),
+                    icono_clase : $(`${modal.formularioPrincipal.id_formulario} input[name="icono_clase"]`).val(),
+                    id_menu_padre : $(`${modal.formularioPrincipal.id_formulario} input[name="id_menu_padre"]`).val(),
+                    descripcion : $(`${modal.formularioPrincipal.id_formulario} textarea[name="descripcion"]`).val(),
+                    es_padre : $(`${modal.formularioPrincipal.id_formulario} input[name="es_padre"]`).prop('checked'),
+                    es_colapsable : $(`${modal.formularioPrincipal.id_formulario} input[name="es_colapsable"]`).prop('checked'),
+                    id_menu : $(`${modal.formularioPrincipal.id_formulario} input[name="id_menu"]`).val()
+                };
+                peticiones_modulo.postGuardarDatosMenu(payload).then(async function(respuesta){
+                    console.log(respuesta);
+                    modal.cerrarModal(modal.id_modal_principal);
+                    tabla.recargarTabla();
+                    
+                });
+                console.log(payload);
+            });
+        },
+        abrirModal: function (id_modal) {
+            $(id_modal)
+                .removeClass("hidden")
+                .addClass("flex");
+        },
+
+        cerrarModal: function (id_modal) {
+            $(id_modal)
+                .removeClass("flex")
+                .addClass("hidden");
+
+            this.formularioPrincipal.vaciarFormulario();
+        },
+        
+        formularioPrincipal : {
+            id_formulario : "#formulario_principal",
+            vaciarFormulario : function(){
+                $(`${this.id_formulario} input[name="nombre_menu"]`).val("");
+                $(`${this.id_formulario} input[name="ruta"]`).val("");
+                $(`${this.id_formulario} input[name="icono_clase"]`).val("");
+                $(`${this.id_formulario} input[name="id_menu_padre"]`).val("0");
+                $(`${this.id_formulario} textarea[name="descripcion"]`).val("");
+                $(`${this.id_formulario} input[name="es_padre"]`).prop("checked", false);
+                $(`${this.id_formulario} input[name="es_colapsable"]`).prop("checked", false);
+                $(`${this.id_formulario} input[name="id_menu"]`).val("0");
+
+                $("formulario_principal_title").text("Registrar Menu");
+            },
+            llenarFormulario : async function(id_menu){
+                const datos = tabla.datos_principales.find(
+                    dato => dato.id_menu == id_menu
+                );
+                console.log(datos);
+                if(!datos) return;
+
+                $(`${this.id_formulario} input[name="nombre_menu"]`).val(datos.nombre_menu);
+                $(`${this.id_formulario} input[name="ruta"]`).val(datos.ruta);
+                $(`${this.id_formulario} input[name="icono_clase"]`).val(datos.icono_clase);
+                $(`${this.id_formulario} input[name="id_menu_padre"]`).val(datos.id_menu_padre);
+                $(`${this.id_formulario} textarea[name="descripcion"]`).val(datos.descripcion);
+                $(`${this.id_formulario} input[name="es_padre"]`).prop("checked", datos.es_padre);
+                $(`${this.id_formulario} input[name="es_colapsable"]`).prop("checked", datos.es_colapsable);
+                $(`${this.id_formulario} input[name="id_menu"]`).val(datos.id_menu);
+
+                $("formulario_principal_title").text("Actualizar Menu");
+            }
+        }
+    }
+
+    $(document).ready(async function(){
+        
+        await tabla.inicializacionTabla();
+        await modal.inicializarModal();
+    });
+  
+</script>
+{% endblock %}

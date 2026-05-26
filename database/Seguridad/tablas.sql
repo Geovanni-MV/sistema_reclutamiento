@@ -33,8 +33,8 @@ CREATE TABLE seguridad.permisos(
 CREATE TABLE seguridad.menu(
 	id_menu BIGSERIAL PRIMARY KEY,
 	id_menu_padre INT DEFAULT NULL,
-	es_padre BOOLEAN NOT NULL DEFAULT TRUE,
-	es_colapsable BOOLEAN NOT NULL DEFAULT TRUE,
+	es_padre BOOLEAN NOT NULL DEFAULT FALSE,
+	es_colapsable BOOLEAN NOT NULL DEFAULT FALSE,
 	nombre_menu VARCHAR(150) NOT NULL,
 	icono_clase VARCHAR(150) DEFAULT NULL,
 	descripcion TEXT DEFAULT NULL,
