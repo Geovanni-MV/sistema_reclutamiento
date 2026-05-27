@@ -3,10 +3,30 @@
 namespace App\Controllers\Catalogos;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
+use Slim\Views\Twig;
 use App\Helpers\ResponseHelper;
 use App\Controllers\BaseController;
 use App\Models\Catalogos\TiposJornadaModel;
 class TipoJornadaController extends BaseController {
+    public function renderModule(Request $request, Response $response, $args){
+        $template_vars = [
+            "titulo" => "Modalidades",
+            "titulo_tabla" => "Registros de Modalidades",
+            "esquema" => "Catálogos",
+            "entidad" => "Modalidades"
+        ];/*
+        session_start();
+        $usuario = $_SESSION['usuario'] ?? [];
+        if(empty($usuario)){
+            $template_vars['nombre_usuario'] = 'Invitado';
+            //El return debe redireccionar, no renderisar
+            //return Twig::fromRequest($request)->render($response, 'seguridad/login.twig', $template_vars);
+        }else{
+            $template_vars['nombre_usuario'] = $usuario['nombre_usuario'] ?? 'Usuario sin nombre';
+        }
+        session_destroy();*/
+        return Twig::fromRequest($request)->render($response, '/modulos/catalogos/TiposJornadas/TiposJornadas.twig', $template_vars);
+    }
      /**
      * Genera peticion para obtener datos de la entidad
      */
@@ -74,7 +94,7 @@ class TipoJornadaController extends BaseController {
             $datos_obtenidos = json_decode($request->getBody()->getContents(), true);
             //Asignacion de valores
             $id_tipo_jornada = (isset($datos_obtenidos['id_tipo_jornada'])) ? $datos_obtenidos['id_tipo_jornada'] : 0;
-            $nombre_tipo_jornada = isset($datos_obtenidos['nombre_tipo_jornada']) ? ucwords(mb_strtolower(trim($datos_obtenidos['nombre_tipo_jornada']))) : "";
+            $nombre_tipo_jornada = isset($datos_obtenidos['nombre_tipo_jornada']) ? trim($datos_obtenidos['nombre_tipo_jornada']) : "";
             $descripcion = (isset($datos_obtenidos['descripcion'])) ? trim($datos_obtenidos['descripcion']) : "";
             //Validacion de valor nombre_tipo_jornada Obligatorio no debe estar vacío
             if(empty($nombre_tipo_jornada)){
@@ -108,7 +128,7 @@ class TipoJornadaController extends BaseController {
                     //Si existe se reasignan los datos de respuesta
                     if($registro_existente){
                         $res['estatus'] = false;
-                        $res['mensaje'] = "Genero ya registrado";
+                        $res['mensaje'] = "Tipo de jornada ya registrado";
                         $code = 409;
                         $res['detalles'] = [
                             "mensaje" => "El tipo de jornada con el nombre introducido ya esta registrado y no paso filtro de duplicidad, verifique con los siguientes datos.",

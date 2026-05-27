@@ -224,26 +224,37 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
             $entityGroup->post('/cambiarestatus', EtapaFinalController::class . ':cambiarEstatus')->setName('api.catalogos.etapasfinales.cambiarestatus');
         });
         /**
+         * MODALIDADES
+         */
+        $schemeGroup->group('/modalidades', function(RouteCollectorProxy $entityGroup){
+            //OBTENER DATOS
+            $entityGroup->get('/obtenerdatos', ModalidadController::class . ':obtenerDatos')->setName('api.catalogos.modalidades.obtenerdatos');
+            //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
+            $entityGroup->post('/guardardatos', ModalidadController::class . ':guardarDatos')->setName('api.catalogos.modalidades.guardardatos');
+            //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
+            $entityGroup->post('/cambiarestatus', ModalidadController::class . ':cambiarEstatus')->setName('api.catalogos.modalidades.cambiarestatus');
+        });
+        /**
          * TIPOS DE JORNADAS
          */
         $schemeGroup->group('/tiposjornada', function(RouteCollectorProxy $entityGroup){
             //OBTENER DATOS
-            $entityGroup->get('/obtenerdatos', TipoJornadaController::class . ':obtenerDatos')->setName('api.catalogos.tiposjornada.obtenerdatos');
+            $entityGroup->get('/obtenerdatos', TipoJornadaController::class . ':obtenerDatos')->setName('api.catalogos.tiposjornadas.obtenerdatos');
             //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
-            $entityGroup->post('/guardardatos', TipoJornadaController::class . ':guardarDatos')->setName('api.catalogos.tiposjornada.guardardatos');
+            $entityGroup->post('/guardardatos', TipoJornadaController::class . ':guardarDatos')->setName('api.catalogos.tiposjornadas.guardardatos');
             //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
-            $entityGroup->post('/cambiarestatus', TipoJornadaController::class . ':cambiarEstatus')->setName('api.catalogos.tiposjornada.cambiarestatus');
+            $entityGroup->post('/cambiarestatus', TipoJornadaController::class . ':cambiarEstatus')->setName('api.catalogos.tiposjornadas.cambiarestatus');
         });
         /**
          * TIPOS DE TURNO
          */
         $schemeGroup->group('/tiposturno', function(RouteCollectorProxy $entityGroup){
             //OBTENER DATOS
-            $entityGroup->get('/obtenerdatos', TipoTurnoController::class . ':obtenerDatos')->setName('api.catalogos.tiposturno.obtenerdatos');
+            $entityGroup->get('/obtenerdatos', TipoTurnoController::class . ':obtenerDatos')->setName('api.catalogos.tiposturnos.obtenerdatos');
             //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
-            $entityGroup->post('/guardardatos', TipoTurnoController::class . ':guardarDatos')->setName('api.catalogos.tiposturno.guardardatos');
+            $entityGroup->post('/guardardatos', TipoTurnoController::class . ':guardarDatos')->setName('api.catalogos.tiposturnos.guardardatos');
             //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
-            $entityGroup->post('/cambiarestatus', TipoTurnoController::class . ':cambiarEstatus')->setName('api.catalogos.tiposturno.cambiarestatus');
+            $entityGroup->post('/cambiarestatus', TipoTurnoController::class . ':cambiarEstatus')->setName('api.catalogos.tiposturnos.cambiarestatus');
         });
         /**
          * DE ESTATUS DE VACANTE

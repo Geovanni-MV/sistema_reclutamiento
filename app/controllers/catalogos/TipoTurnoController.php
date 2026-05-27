@@ -3,10 +3,30 @@
 namespace App\Controllers\Catalogos;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
+use Slim\Views\Twig;
 use App\Helpers\ResponseHelper;
 use App\Controllers\BaseController;
 use App\Models\Catalogos\TiposTurnoModel;
 class TipoTurnoController extends BaseController {
+    public function renderModule(Request $request, Response $response, $args){
+        $template_vars = [
+            "titulo" => "Tipos de Turno",
+            "titulo_tabla" => "Registros de Tipos de Turnos",
+            "esquema" => "Catálogos",
+            "entidad" => "Tipos de Turnos"
+        ];/*
+        session_start();
+        $usuario = $_SESSION['usuario'] ?? [];
+        if(empty($usuario)){
+            $template_vars['nombre_usuario'] = 'Invitado';
+            //El return debe redireccionar, no renderisar
+            //return Twig::fromRequest($request)->render($response, 'seguridad/login.twig', $template_vars);
+        }else{
+            $template_vars['nombre_usuario'] = $usuario['nombre_usuario'] ?? 'Usuario sin nombre';
+        }
+        session_destroy();*/
+        return Twig::fromRequest($request)->render($response, '/modulos/catalogos/TiposTurnos/TiposTurnos.twig', $template_vars);
+    }
      /**
      * Genera peticion para obtener datos de la entidad
      */
@@ -74,7 +94,7 @@ class TipoTurnoController extends BaseController {
             $datos_obtenidos = json_decode($request->getBody()->getContents(), true);
             //Asignacion de valores
             $id_tipo_turno = (isset($datos_obtenidos['id_tipo_turno'])) ? $datos_obtenidos['id_tipo_turno'] : 0;
-            $nombre_tipo_turno = isset($datos_obtenidos['nombre_tipo_turno']) ? ucwords(mb_strtolower(trim($datos_obtenidos['nombre_tipo_turno']))) : "";
+            $nombre_tipo_turno = isset($datos_obtenidos['nombre_tipo_turno']) ? trim($datos_obtenidos['nombre_tipo_turno']) : "";
             $descripcion = (isset($datos_obtenidos['descripcion'])) ? trim($datos_obtenidos['descripcion']) : "";
             //Validacion de valor nombre_tipo_turno Obligatorio no debe estar vacío
             if(empty($nombre_tipo_turno)){

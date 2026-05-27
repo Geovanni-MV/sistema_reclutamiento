@@ -19,13 +19,13 @@
                 Filtros
             </h2>
             <p class="text-sm text-zinc-500 mt-1">
-                Filtra y busca registros de estados civiles
+                Filtra y busca registros de estado civíl
             </p>
         </div>
         <div class="flex flex-col xl:flex-row xl:items-end gap-4">
             <div class="flex-1">
                 <label class="block text-sm font-medium text-zinc-700 mb-2">
-                    Buscar Estado Civil
+                    Buscar estado civíl
                 </label>
                 <div class="relative">
                     <i
@@ -39,18 +39,18 @@
                     Estado
                 </label>
                 <select id="select_estado">
-                    <option value="">
+                    <option value="0">
                         Todos
                     </option value="1">
                     <option>
                         Activo
                     </option>
-                    <option value="0">
+                    <option value="2">
                         Inactivo
                     </option>
                 </select>
             </div>
-            <button class="h-12 px-6 rounded-2xl bg-zinc-900 text-white hover:bg-zinc-800 transition" onclick="tabla.filtrarTabla()">
+            <button class="h-12 px-6 rounded-2xl bg-zinc-900 text-white hover:bg-zinc-800 transition" >
                 <i class="fa-solid fa-magnifying-glass"></i> Buscar
             </button>
             <button class="h-12 px-6 rounded-2xl bg-zinc-900 text-white hover:bg-zinc-800 transition">
@@ -68,13 +68,13 @@
                     {{ titulo_tabla|default('Sin título') }}
                 </h2>
                 <p class="text-sm text-zinc-500 mt-1">
-                    Lista general de estados civiles registrados
+                    Lista general de estado civíl registrados
                 </p>
             </div>
             <button id="openModal"
                 class="h-11 px-5 rounded-2xl bg-zinc-900 text-white hover:bg-zinc-800 transition">
                 <i class="fa-solid fa-plus mr-2"></i>
-                Nuevo estado civil
+                Nuevo Estado Civíl
             </button>
         </div>
 
@@ -95,10 +95,10 @@
             <div class="flex items-center justify-between p-6 border-b border-zinc-200">
                 <div>
                     <h2 class="text-2xl font-bold text-zinc-900" id="formulario_principal_title">
-                        Registrar Estado Civil
+                        Registrar Estado Civíl
                     </h2>
                     <p class="text-sm text-zinc-500 mt-1">
-                        Completa la información del Estado Civil
+                        Completa la información del Estado Civíl
                     </p>
                 </div>
                 <button id="closeModal" class="w-11 h-11 rounded-2xl hover:bg-zinc-100 transition">
@@ -110,11 +110,11 @@
                 <form id="formulario_principal">
                 <div>
                     <label class="block text-sm font-medium text-zinc-700 mb-2" for="nombre_estado_civil" required>
-                        Nombre del estado civil<span class="text-red-700">*</span>
+                        Nombre del Estado Civíl<span class="text-red-700">*</span>
                     </label>
                     <input type="text"
                         name="nombre_estado_civil"
-                        class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10" required placeholder="Ej. Soltero">
+                        class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10" required placeholder="Ej. Menos de 1 año">
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-zinc-700 mb-2" for="descripcion">
@@ -125,7 +125,7 @@
                         id="descripcion"
                         name="descripcion"
                         class="w-full px-4 py-3 rounded-2xl border border-zinc-200 outline-none resize-none focus:ring-2 focus:ring-zinc-900/10"
-                        placeholder="Ej. Condición legal o situación conyugal"
+                        placeholder="Ej. Trabajo durante menos de un años"
                     ></textarea>
                 </div>
                 <input type="hidden" name="id_estado_civil" value="0">
@@ -161,6 +161,7 @@
                 return data;
             }catch(error){
                 console.error(error);
+                jqueryConfirm.msgError(error.responseJSON.mensaje);
                 throw error;
             }finally{
                 console.log("finalizacion de peticion");
@@ -175,11 +176,15 @@
                     dataType: "json",
                     data: JSON.stringify(payload)
                 });
+                console.log(data);
+                jqueryConfirm.msgSuccess(data.mensaje);
                 return data;
             }catch(error){
-                console.error(error);
+                //jqueryConfirm.msgError(data.mensaje);
+                jqueryConfirm.msgError(error.responseJSON.mensaje);
+                console.error(error.responseJSON.mensaje);
             }finally{
-                console.log("Finalizado")
+                console.log("Finalizado");
             }
         },
         postCambiarEstatusEstadoCivil: async function(payload){
@@ -194,6 +199,7 @@
                 return data;
             }catch(error){
                 console.error(error);
+                jqueryConfirm.msgError(error.responseJSON.mensaje);
             }finally{
                 console.log("finalizado");
             }
@@ -227,7 +233,7 @@
                 columns: [
                     { title: "Id", data: "id_estado_civil", width: "6%" },
                     { title: "Nombre", data: "nombre_estado_civil", width: "16%" },
-                    { title: "Descripcion", data: "descripcion", width: "28%" },
+                    { title: "Descripción", data: "descripcion", width: "28%" },
                     { title: "F. Registro", data: "fecha_registro", width: "14%" },
                     { title: "F. Actualización", data: "fecha_actualizacion", width: "14%" },
                     { title: "Estado", data: "activo", width: "10%" },
@@ -284,7 +290,7 @@
                 pageLength: 10,
                 searching: false,
                 lengthChange: false,
-                ordering: true,
+                ordering: false,
 
                 language: {
                     info: "Mostrando _START_ a _END_ de _TOTAL_ registros",
@@ -352,9 +358,11 @@
                 };
                 peticiones_modulo.postGuardarDatosEstadoCivil(payload).then(function(respuesta){
                     console.log(respuesta);
-                    modal.cerrarModal(modal.id_modal_principal);
-                    tabla.recargarTabla();
                     
+                    if(respuesta.estatus){
+                        tabla.recargarTabla();
+                        modal.cerrarModal(modal.id_modal_principal);
+                    }
                 });
                 console.log(payload);
             });
@@ -380,7 +388,7 @@
                 $(`${this.id_formulario} textarea[name="descripcion"]`).val("");
                 $(`${this.id_formulario} input[name="id_estado_civil"]`).val("0");
 
-                $("formulario_principal_title").text("Registrar Estado Civil");
+                $("#formulario_principal_title").text("Registrar Estado Civil");
             },
             llenarFormulario : async function(id_estado_civil){
                 const datos = tabla.datos_principales.find(
@@ -393,7 +401,7 @@
                 $(`${this.id_formulario} textarea[name="descripcion"]`).val(datos.descripcion);
                 $(`${this.id_formulario} input[name="id_estado_civil"]`).val(datos.id_estado_civil);
 
-                $("formulario_principal_title").text("Actualizar Estado Civil");
+                $("#formulario_principal_title").text("Actualizar Estado Civil");
                 modal.abrirModal();
             }
         }
@@ -402,6 +410,11 @@
     $(document).ready(function(){
         modal.inicializarModal();
         tabla.inicializacionTabla();
+        $('#select_estado').select2({
+            placeholder: 'Selecciona un estado',
+            allowClear: true,
+            width: '100%'
+        });
     });
   
 </script>

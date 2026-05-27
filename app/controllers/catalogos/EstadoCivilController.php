@@ -94,7 +94,7 @@ class EstadoCivilController extends BaseController{
             $datos_obtenidos = json_decode($request->getBody()->getContents(), true);
             //Asignacion de valores
             $id_estado_civil = (isset($datos_obtenidos['id_estado_civil'])) ? $datos_obtenidos['id_estado_civil'] : 0;
-            $nombre_estado_civil = isset($datos_obtenidos['nombre_estado_civil']) ? ucwords(mb_strtolower(trim($datos_obtenidos['nombre_estado_civil']))) : "";
+            $nombre_estado_civil = isset($datos_obtenidos['nombre_estado_civil']) ? trim($datos_obtenidos['nombre_estado_civil']) : "";
             $descripcion = (isset($datos_obtenidos['descripcion'])) ? trim($datos_obtenidos['descripcion']) : "";
             //Validacion de valor nombre_estado_civil Obligatorio no debe estar vacío
             if(empty($nombre_estado_civil)){

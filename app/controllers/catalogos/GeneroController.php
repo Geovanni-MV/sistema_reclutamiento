@@ -93,7 +93,7 @@ class GeneroController extends BaseController {
             $datos_obtenidos = json_decode($request->getBody()->getContents(), true);
             //Asignacion de valores
             $id_genero = (isset($datos_obtenidos['id_genero'])) ? $datos_obtenidos['id_genero'] : 0;
-            $nombre_genero = isset($datos_obtenidos['nombre_genero']) ? ucwords(mb_strtolower(trim($datos_obtenidos['nombre_genero']))) : "";
+            $nombre_genero = isset($datos_obtenidos['nombre_genero']) ? trim($datos_obtenidos['nombre_genero']) : "";
             $descripcion = (isset($datos_obtenidos['descripcion'])) ? trim($datos_obtenidos['descripcion']) : "";
             //Validacion de valor nombre_genero Obligatorio no debe estar vacío
             if(empty($nombre_genero)){

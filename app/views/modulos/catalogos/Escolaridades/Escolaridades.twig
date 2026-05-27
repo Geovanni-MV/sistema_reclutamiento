@@ -19,13 +19,13 @@
                 Filtros
             </h2>
             <p class="text-sm text-zinc-500 mt-1">
-                Filtra y busca registros de Escolaridades
+                Filtra y busca registros de escolaridades
             </p>
         </div>
         <div class="flex flex-col xl:flex-row xl:items-end gap-4">
             <div class="flex-1">
                 <label class="block text-sm font-medium text-zinc-700 mb-2">
-                    Buscar Escolaridad
+                    Buscar escolaridad
                 </label>
                 <div class="relative">
                     <i
@@ -39,18 +39,18 @@
                     Estado
                 </label>
                 <select id="select_estado">
-                    <option value="">
+                    <option value="0">
                         Todos
                     </option value="1">
                     <option>
                         Activo
                     </option>
-                    <option value="0">
+                    <option value="2">
                         Inactivo
                     </option>
                 </select>
             </div>
-            <button class="h-12 px-6 rounded-2xl bg-zinc-900 text-white hover:bg-zinc-800 transition" onclick="tabla.filtrarTabla()">
+            <button class="h-12 px-6 rounded-2xl bg-zinc-900 text-white hover:bg-zinc-800 transition" >
                 <i class="fa-solid fa-magnifying-glass"></i> Buscar
             </button>
             <button class="h-12 px-6 rounded-2xl bg-zinc-900 text-white hover:bg-zinc-800 transition">
@@ -68,13 +68,13 @@
                     {{ titulo_tabla|default('Sin título') }}
                 </h2>
                 <p class="text-sm text-zinc-500 mt-1">
-                    Lista general de escolaridad registradas
+                    Lista general de escolaridades registrados
                 </p>
             </div>
             <button id="openModal"
                 class="h-11 px-5 rounded-2xl bg-zinc-900 text-white hover:bg-zinc-800 transition">
                 <i class="fa-solid fa-plus mr-2"></i>
-                Nuevo escolaridad
+                Nueva Escolaridad
             </button>
         </div>
 
@@ -98,7 +98,7 @@
                         Registrar Escolaridad
                     </h2>
                     <p class="text-sm text-zinc-500 mt-1">
-                        Completa la información de la escolaridad
+                        Completa la información del Escolaridad
                     </p>
                 </div>
                 <button id="closeModal" class="w-11 h-11 rounded-2xl hover:bg-zinc-100 transition">
@@ -108,27 +108,27 @@
             <!-- BODY -->
             <div class="p-6 gap-5">
                 <form id="formulario_principal">
-                    <div>
-                        <label class="block text-sm font-medium text-zinc-700 mb-2" for="nombre_escolaridad" required>
-                            Nombre de escolaridad<span class="text-red-700">*</span>
-                        </label>
-                        <input type="text"
-                            name="nombre_escolaridad"
-                            class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10" required placeholder="Ej. Secundaria">
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-zinc-700 mb-2" for="descripcion">
-                            Descripción
-                        </label>
-                        <textarea
-                            rows="2"
-                            id="descripcion"
-                            name="descripcion"
-                            class="w-full px-4 py-3 rounded-2xl border border-zinc-200 outline-none resize-none focus:ring-2 focus:ring-zinc-900/10"
-                            placeholder="Ej. Nivel académico orientado a formación media"
-                        ></textarea>
-                    </div>
-                    <input type="hidden" name="id_escolaridad" value="0">
+                <div>
+                    <label class="block text-sm font-medium text-zinc-700 mb-2" for="nombre_escolaridad" required>
+                        Nombre del Escolaridad<span class="text-red-700">*</span>
+                    </label>
+                    <input type="text"
+                        name="nombre_escolaridad"
+                        class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10" required placeholder="Ej. Menos de 1 año">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-zinc-700 mb-2" for="descripcion">
+                        Descripción
+                    </label>
+                    <textarea
+                        rows="2"
+                        id="descripcion"
+                        name="descripcion"
+                        class="w-full px-4 py-3 rounded-2xl border border-zinc-200 outline-none resize-none focus:ring-2 focus:ring-zinc-900/10"
+                        placeholder="Ej. Trabajo durante menos de un años"
+                    ></textarea>
+                </div>
+                <input type="hidden" name="id_escolaridad" value="0">
                 </form>
                 
             </div>
@@ -161,6 +161,7 @@
                 return data;
             }catch(error){
                 console.error(error);
+                jqueryConfirm.msgError(error.responseJSON.mensaje);
                 throw error;
             }finally{
                 console.log("finalizacion de peticion");
@@ -175,14 +176,18 @@
                     dataType: "json",
                     data: JSON.stringify(payload)
                 });
+                console.log(data);
+                jqueryConfirm.msgSuccess(data.mensaje);
                 return data;
             }catch(error){
-                console.error(error);
+                //jqueryConfirm.msgError(data.mensaje);
+                jqueryConfirm.msgError(error.responseJSON.mensaje);
+                console.error(error.responseJSON.mensaje);
             }finally{
-                console.log("Finalizado")
+                console.log("Finalizado");
             }
         },
-        postCambioEstatusEscolaridad: async function(payload){
+        postCambiarEstatusEscolaridad: async function(payload){
             try{
                 const data = await $.ajax({
                     method: "POST",
@@ -194,6 +199,7 @@
                 return data;
             }catch(error){
                 console.error(error);
+                jqueryConfirm.msgError(error.responseJSON.mensaje);
             }finally{
                 console.log("finalizado");
             }
@@ -227,13 +233,25 @@
                 columns: [
                     { title: "Id", data: "id_escolaridad", width: "6%" },
                     { title: "Nombre", data: "nombre_escolaridad", width: "16%" },
-                    { title: "Descripcion", data: "descripcion", width: "28%" },
+                    { title: "Descripción", data: "descripcion", width: "28%" },
                     { title: "F. Registro", data: "fecha_registro", width: "14%" },
                     { title: "F. Actualización", data: "fecha_actualizacion", width: "14%" },
                     { title: "Estado", data: "activo", width: "10%" },
-                    { title: "Acciones", data: "id_escolaridd", orderable: false, width: "12%" }
                 ],
                 columnDefs: [
+                    {
+                        targets : 0,
+                        render : function(data){
+                            return `
+                                <button
+                                    class="btn-editar inline-flex items-center gap-2 font-semibold text-zinc-900 hover:text-zinc-600 transition"
+                                    data-id_escolaridad="${data}">
+                                    <i class="fa-solid fa-pen-to-square text-sm"></i>
+                                    ${data}
+                                </button>
+                            `;
+                        }
+                    },
                     {
                         targets: [3,4],
                         render: function (data){
@@ -267,26 +285,12 @@
                                     </button>
                                 `;
                         }
-                    },
-                    {
-                        targets: 6,
-                        orderable: false,
-                        searchable: false,
-                        render: function(data, type, row) {
-                            return `
-                                <button
-                                    data-id_escolaridad="${row.id_escolaridad}"
-                                    class="btn-editar px-3 py-2 rounded-xl bg-zinc-900 text-white">
-                                    Editar
-                                </button>
-                            `;
-                        }
                     }
                 ],
-                pageLength: 5,
+                pageLength: 10,
                 searching: false,
                 lengthChange: false,
-                ordering: true,
+                ordering: false,
 
                 language: {
                     info: "Mostrando _START_ a _END_ de _TOTAL_ registros",
@@ -308,7 +312,7 @@
                     id_escolaridad : id_escolaridad,
                     activo : !datos.activo
                 }
-                peticiones_modulo.postCambioEstatusEscolaridad(payload).then(function(respuesta){
+                peticiones_modulo.postCambiarEstatusEscolaridad(payload).then(function(respuesta){
                     console.log(respuesta);
                     tabla.recargarTabla();
                 });
@@ -354,9 +358,11 @@
                 };
                 peticiones_modulo.postGuardarDatosEscolaridad(payload).then(function(respuesta){
                     console.log(respuesta);
-                    modal.cerrarModal(modal.id_modal_principal);
-                    tabla.recargarTabla();
                     
+                    if(respuesta.estatus){
+                        tabla.recargarTabla();
+                        modal.cerrarModal(modal.id_modal_principal);
+                    }
                 });
                 console.log(payload);
             });
@@ -382,7 +388,7 @@
                 $(`${this.id_formulario} textarea[name="descripcion"]`).val("");
                 $(`${this.id_formulario} input[name="id_escolaridad"]`).val("0");
 
-                $("formulario_principal_title").text("Registrar Escolaridad");
+                $("#formulario_principal_title").text("Registrar Escolaridad");
             },
             llenarFormulario : async function(id_escolaridad){
                 const datos = tabla.datos_principales.find(
@@ -395,7 +401,7 @@
                 $(`${this.id_formulario} textarea[name="descripcion"]`).val(datos.descripcion);
                 $(`${this.id_formulario} input[name="id_escolaridad"]`).val(datos.id_escolaridad);
 
-                $("formulario_principal_title").text("Actualizar Escolaridad");
+                $("#formulario_principal_title").text("Actualizar Escolaridad");
                 modal.abrirModal();
             }
         }
@@ -404,6 +410,11 @@
     $(document).ready(function(){
         modal.inicializarModal();
         tabla.inicializacionTabla();
+        $('#select_estado').select2({
+            placeholder: 'Selecciona un estado',
+            allowClear: true,
+            width: '100%'
+        });
     });
   
 </script>

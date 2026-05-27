@@ -3,10 +3,30 @@
 namespace App\Controllers\Catalogos;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
+use Slim\Views\Twig;
 use App\Helpers\ResponseHelper;
 use App\Controllers\BaseController;
 use App\Models\Catalogos\EstatusCitasModel;
 class EstatusCitaController extends BaseController {
+    public function renderModule(Request $request, Response $response, $args){
+        $template_vars = [
+            "titulo" => "Estatus de Citas",
+            "titulo_tabla" => "Registros de Estatus de Citas",
+            "esquema" => "Catálogos",
+            "entidad" => "Estatus de Citas"
+        ];/*
+        session_start();
+        $usuario = $_SESSION['usuario'] ?? [];
+        if(empty($usuario)){
+            $template_vars['nombre_usuario'] = 'Invitado';
+            //El return debe redireccionar, no renderisar
+            //return Twig::fromRequest($request)->render($response, 'seguridad/login.twig', $template_vars);
+        }else{
+            $template_vars['nombre_usuario'] = $usuario['nombre_usuario'] ?? 'Usuario sin nombre';
+        }
+        session_destroy();*/
+        return Twig::fromRequest($request)->render($response, '/modulos/catalogos/EstatusCitas/EstatusCitas.twig', $template_vars);
+    }
      /**
      * Genera peticion para obtener datos de la entidad
      */
@@ -74,7 +94,7 @@ class EstatusCitaController extends BaseController {
             $datos_obtenidos = json_decode($request->getBody()->getContents(), true);
             //Asignacion de valores
             $id_estatus_cita = (isset($datos_obtenidos['id_estatus_cita'])) ? $datos_obtenidos['id_estatus_cita'] : 0;
-            $nombre_estatus_cita = isset($datos_obtenidos['nombre_estatus_cita']) ? ucwords(mb_strtolower(trim($datos_obtenidos['nombre_estatus_cita']))) : "";
+            $nombre_estatus_cita = isset($datos_obtenidos['nombre_estatus_cita']) ? trim($datos_obtenidos['nombre_estatus_cita']) : "";
             $descripcion = (isset($datos_obtenidos['descripcion'])) ? trim($datos_obtenidos['descripcion']) : "";
             //Validacion de valor nombre_estatus_cita Obligatorio no debe estar vacío
             if(empty($nombre_estatus_cita)){
@@ -108,7 +128,7 @@ class EstatusCitaController extends BaseController {
                     //Si existe se reasignan los datos de respuesta
                     if($registro_existente){
                         $res['estatus'] = false;
-                        $res['mensaje'] = "Genero ya registrado";
+                        $res['mensaje'] = "Estatus cita ya registrado";
                         $code = 409;
                         $res['detalles'] = [
                             "mensaje" => "El estatus de cita con el nombre introducido ya esta registrado y no paso filtro de duplicidad, verifique con los siguientes datos.",

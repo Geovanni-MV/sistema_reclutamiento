@@ -94,7 +94,7 @@ class EscolaridadController extends BaseController {
             $datos_obtenidos = json_decode($request->getBody()->getContents(), true);
             //Asignacion de valores
             $id_escolaridad = (isset($datos_obtenidos['id_escolaridad'])) ? $datos_obtenidos['id_escolaridad'] : 0;
-            $nombre_escolaridad = isset($datos_obtenidos['nombre_escolaridad']) ? ucwords(mb_strtolower(trim($datos_obtenidos['nombre_escolaridad']))) : "";
+            $nombre_escolaridad = isset($datos_obtenidos['nombre_escolaridad']) ? trim($datos_obtenidos['nombre_escolaridad']) : "";
             $descripcion = (isset($datos_obtenidos['descripcion'])) ? trim($datos_obtenidos['descripcion']) : "";
             //Validacion de valor nombre_escolaridad Obligatorio no debe estar vacío
             if(empty($nombre_escolaridad)){

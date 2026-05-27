@@ -19,13 +19,13 @@
                 Filtros
             </h2>
             <p class="text-sm text-zinc-500 mt-1">
-                Filtra y busca registros de tiempos de último trabajo
+                Filtra y busca registros de tiempo último trabajo
             </p>
         </div>
         <div class="flex flex-col xl:flex-row xl:items-end gap-4">
             <div class="flex-1">
                 <label class="block text-sm font-medium text-zinc-700 mb-2">
-                    Buscar Tiempo Último Trabajo
+                    Buscar tiempo último trabajo
                 </label>
                 <div class="relative">
                     <i
@@ -39,18 +39,18 @@
                     Estado
                 </label>
                 <select id="select_estado">
-                    <option value="">
+                    <option value="0">
                         Todos
                     </option value="1">
                     <option>
                         Activo
                     </option>
-                    <option value="0">
+                    <option value="2">
                         Inactivo
                     </option>
                 </select>
             </div>
-            <button class="h-12 px-6 rounded-2xl bg-zinc-900 text-white hover:bg-zinc-800 transition" onclick="tabla.filtrarTabla()">
+            <button class="h-12 px-6 rounded-2xl bg-zinc-900 text-white hover:bg-zinc-800 transition" >
                 <i class="fa-solid fa-magnifying-glass"></i> Buscar
             </button>
             <button class="h-12 px-6 rounded-2xl bg-zinc-900 text-white hover:bg-zinc-800 transition">
@@ -68,13 +68,13 @@
                     {{ titulo_tabla|default('Sin título') }}
                 </h2>
                 <p class="text-sm text-zinc-500 mt-1">
-                    Lista general de tiempos de ultimo trabajo registrados
+                    Lista general de tiempo último trabajo registrados
                 </p>
             </div>
             <button id="openModal"
                 class="h-11 px-5 rounded-2xl bg-zinc-900 text-white hover:bg-zinc-800 transition">
                 <i class="fa-solid fa-plus mr-2"></i>
-                Nuevo Tiempo de Último Trabajo
+                Nuevo Tiempo Último Trabajo
             </button>
         </div>
 
@@ -95,10 +95,10 @@
             <div class="flex items-center justify-between p-6 border-b border-zinc-200">
                 <div>
                     <h2 class="text-2xl font-bold text-zinc-900" id="formulario_principal_title">
-                        Registrar Tiempo de Último Trabajo
+                        Registrar Tiempo Último Trabajo
                     </h2>
                     <p class="text-sm text-zinc-500 mt-1">
-                        Completa la información del Tiempo de Último Trabajo
+                        Completa la información del Tiempo Último Trabajo
                     </p>
                 </div>
                 <button id="closeModal" class="w-11 h-11 rounded-2xl hover:bg-zinc-100 transition">
@@ -110,7 +110,7 @@
                 <form id="formulario_principal">
                 <div>
                     <label class="block text-sm font-medium text-zinc-700 mb-2" for="nombre_tiempo_ultimo_trabajo" required>
-                        Nombre del Tiempo de Último Trabajo<span class="text-red-700">*</span>
+                        Nombre del Tiempo Último Trabajo<span class="text-red-700">*</span>
                     </label>
                     <input type="text"
                         name="nombre_tiempo_ultimo_trabajo"
@@ -161,6 +161,7 @@
                 return data;
             }catch(error){
                 console.error(error);
+                jqueryConfirm.msgError(error.responseJSON.mensaje);
                 throw error;
             }finally{
                 console.log("finalizacion de peticion");
@@ -175,11 +176,15 @@
                     dataType: "json",
                     data: JSON.stringify(payload)
                 });
+                console.log(data);
+                jqueryConfirm.msgSuccess(data.mensaje);
                 return data;
             }catch(error){
-                console.error(error);
+                //jqueryConfirm.msgError(data.mensaje);
+                jqueryConfirm.msgError(error.responseJSON.mensaje);
+                console.error(error.responseJSON.mensaje);
             }finally{
-                console.log("Finalizado")
+                console.log("Finalizado");
             }
         },
         postCambiarEstatusTiempoUltimoTrabajo: async function(payload){
@@ -194,6 +199,7 @@
                 return data;
             }catch(error){
                 console.error(error);
+                jqueryConfirm.msgError(error.responseJSON.mensaje);
             }finally{
                 console.log("finalizado");
             }
@@ -227,7 +233,7 @@
                 columns: [
                     { title: "Id", data: "id_tiempo_ultimo_trabajo", width: "6%" },
                     { title: "Nombre", data: "nombre_tiempo_ultimo_trabajo", width: "16%" },
-                    { title: "Descripcion", data: "descripcion", width: "28%" },
+                    { title: "Descripción", data: "descripcion", width: "28%" },
                     { title: "F. Registro", data: "fecha_registro", width: "14%" },
                     { title: "F. Actualización", data: "fecha_actualizacion", width: "14%" },
                     { title: "Estado", data: "activo", width: "10%" },
@@ -284,7 +290,7 @@
                 pageLength: 10,
                 searching: false,
                 lengthChange: false,
-                ordering: true,
+                ordering: false,
 
                 language: {
                     info: "Mostrando _START_ a _END_ de _TOTAL_ registros",
@@ -306,7 +312,7 @@
                     id_tiempo_ultimo_trabajo : id_tiempo_ultimo_trabajo,
                     activo : !datos.activo
                 }
-                peticiones_modulo.postCambiarEstatusEstadoCivil(payload).then(function(respuesta){
+                peticiones_modulo.postCambiarEstatusTiempoUltimoTrabajo(payload).then(function(respuesta){
                     console.log(respuesta);
                     tabla.recargarTabla();
                 });
@@ -350,11 +356,13 @@
                     nombre_tiempo_ultimo_trabajo :$(`${modal.formularioPrincipal.id_formulario} input[name="nombre_tiempo_ultimo_trabajo"]`).val(),
                     descripcion : $(`${modal.formularioPrincipal.id_formulario} textarea[name="descripcion"]`).val()
                 };
-                peticiones_modulo.postGuardarDatosEstadoCivil(payload).then(function(respuesta){
+                peticiones_modulo.postGuardarDatosTiempoUltimoTrabajo(payload).then(function(respuesta){
                     console.log(respuesta);
-                    modal.cerrarModal(modal.id_modal_principal);
-                    tabla.recargarTabla();
                     
+                    if(respuesta.estatus){
+                        tabla.recargarTabla();
+                        modal.cerrarModal(modal.id_modal_principal);
+                    }
                 });
                 console.log(payload);
             });
@@ -380,7 +388,7 @@
                 $(`${this.id_formulario} textarea[name="descripcion"]`).val("");
                 $(`${this.id_formulario} input[name="id_tiempo_ultimo_trabajo"]`).val("0");
 
-                $("formulario_principal_title").text("Registrar Estado Civil");
+                $("#formulario_principal_title").text("Registrar Documento");
             },
             llenarFormulario : async function(id_tiempo_ultimo_trabajo){
                 const datos = tabla.datos_principales.find(
@@ -393,7 +401,7 @@
                 $(`${this.id_formulario} textarea[name="descripcion"]`).val(datos.descripcion);
                 $(`${this.id_formulario} input[name="id_tiempo_ultimo_trabajo"]`).val(datos.id_tiempo_ultimo_trabajo);
 
-                $("formulario_principal_title").text("Actualizar Estado Civil");
+                $("#formulario_principal_title").text("Actualizar Documento");
                 modal.abrirModal();
             }
         }
@@ -402,6 +410,11 @@
     $(document).ready(function(){
         modal.inicializarModal();
         tabla.inicializacionTabla();
+        $('#select_estado').select2({
+            placeholder: 'Selecciona un estado',
+            allowClear: true,
+            width: '100%'
+        });
     });
   
 </script>

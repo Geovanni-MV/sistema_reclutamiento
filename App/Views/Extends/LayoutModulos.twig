@@ -12,9 +12,11 @@
 
     <!-- FONT AWESOME -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link href="https://cdn.jsdelivr.net/npm/tom-select@2.6.1/dist/css/tom-select.css" rel="stylesheet">
     
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jquery-confirm@3.3.4/css/jquery-confirm.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
     <link href="{{base_path}}{{asset_url}}/css/dataTableCustomStyle.css" rel="stylesheet">
     {% block head %}{% endblock %}
 
@@ -45,9 +47,10 @@
     
     <!--Scripts-->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.6.1/dist/js/tom-select.complete.min.js"></script>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery-confirm@3.3.4/js/jquery-confirm.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
     <script>
         const loader = {
             abrirLoader : function(){
@@ -61,94 +64,53 @@
             },
             estado :false //False = Cerrado, True = Abierto
         }
-        const peticiones = {
-            get : async function(url){
-                try{
-                    if(!loader.estado){
-                        loader.abrirLoader();
-                    }
-                    const response = await fetch(url);
-                    return await response.json();
-                }catch(error){
-                    console.error(error);
-                return null
-                }finally{
-                    if(loader.estado){
-                        loader.cerrarLoader();
-                    }
-                }
+
+        const jqueryConfirm = {
+            msgSuccess : function(msg = "La operación se realizó correctamente."){
+                $.alert({
+                    type: 'green',
+                    title: 'Exito!',
+                    content : msg,
+                    boxWidth: '400px',
+                    useBootstrap: false,
+                    theme: 'modern',
+                    animation: 'scale'
+                });
             },
-            post : async function(url, body = null, headers = {'Content-Type' : 'application/json'}){
-                try{
-                    if(!loader.estado){
-                        loader.abrirLoader();
-                    }
-                    const response = await fetch(url, {
-                        method : "POST",
-                        headers : headers,
-                        body : body
-                    });
-                    if(!response.ok){
-                        throw new Error(`Error HTTP: ${response.estatus}`);
-                        Swal.fire({
-                            icon: "error",
-                            title: "Oops...",
-                            text: "Something went wrong!"
-                        });
-                    }
-                    if(response.ok){
-                        Swal.fire({
-                            icon: "success",
-                            title: "Oops...",
-                            text: "Something went wrong!"
-                        });
-                    }
-                }catch(error){
-                    console.error(error)
-                    return null;
-                }finally{
-                    if(loader.estado){
-                        loader.cerrarLoader();
-                    }
-                }
+            msgWarning : function(msg = "Verifica la información ingresada."){
+                $.alert({
+                    type: 'yellow',
+                    title: 'Advertencia!',
+                    content : msg,
+                    boxWidth: '400px',
+                    useBootstrap: false,
+                    theme: 'modern',
+                    animation: 'scale'
+                });
+            },
+            msgError : function(msg = "Ocurrió un error inesperado. Inténtalo nuevamente."){
+                $.alert({
+                    type: 'red',
+                    title: 'Hubo un error!',
+                    content : msg,
+                    boxWidth: '400px',
+                    useBootstrap: false,
+                    theme: 'modern',
+                    animation: 'scale'
+                });
+            },
+            msgInfo : function(msg = "Se ha completado la operación."){
+                $.alert({
+                    type: 'blue',
+                    title: 'Información',
+                    content : msg,
+                    boxWidth: '400px',
+                    useBootstrap: false,
+                    theme: 'modern',
+                    animation: 'scale'
+                });
             }
-        };
-        function createSelect(selector, extraSettings = {}) {
-            const {
-                wrapperClass = '',
-                ...tomSettings
-            } = extraSettings;
-            const select = new TomSelect(selector, {
-                create: false,
-                allowEmptyOption: true,
-                controlInput: null,
-                copyClassesToDropdown: false,
-                hidePlaceholder: false,
-                maxOptions: 1000,
-                render: {
-                    option(data, escape) {
-                        return `
-                            <div class="px-4 py-3 text-sm">
-                                ${escape(data.text)}
-                            </div>
-                        `;
-                    },
-                    item(data, escape) {
-                        return `
-                            <div>
-                                ${escape(data.text)}
-                            </div>
-                        `;
-                    }
-                },
-                ...tomSettings
-            });
-            // CUSTOM WIDTH
-            if (wrapperClass) {
-                select.wrapper.classList.add(...wrapperClass.split(' '));
-            }
-            return select;
-    }
+        }
 
         $('#menuBtn').on('click', function () {
             $('#sidebar').toggleClass('-translate-x-full');
@@ -184,6 +146,17 @@
                 !$(e.target).closest('#profileDropdown').length
             ) {
                 $('#profileDropdown').addClass('hidden');
+            }
+        });
+        $(document).on('submit', 'form', function(e){
+            e.preventDefault();
+            return false;
+        });
+
+        $(document).on('keydown', 'form', function(e){
+            if(e.key === 'Enter'){
+                e.preventDefault();
+                return false;
             }
         });
     </script>

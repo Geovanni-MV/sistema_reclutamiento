@@ -3,10 +3,30 @@
 namespace App\Controllers\Catalogos;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
+use Slim\Views\Twig;
 use App\Helpers\ResponseHelper;
 use App\Controllers\BaseController;
 use App\Models\Catalogos\EstatusVacantesModel;
 class EstatusVacanteController extends BaseController {
+    public function renderModule(Request $request, Response $response, $args){
+        $template_vars = [
+            "titulo" => "Estatus Vacantes",
+            "titulo_tabla" => "Registros de Estatus de Vacantes",
+            "esquema" => "Catálogos",
+            "entidad" => "Estatus de Vacante"
+        ];/*
+        session_start();
+        $usuario = $_SESSION['usuario'] ?? [];
+        if(empty($usuario)){
+            $template_vars['nombre_usuario'] = 'Invitado';
+            //El return debe redireccionar, no renderisar
+            //return Twig::fromRequest($request)->render($response, 'seguridad/login.twig', $template_vars);
+        }else{
+            $template_vars['nombre_usuario'] = $usuario['nombre_usuario'] ?? 'Usuario sin nombre';
+        }
+        session_destroy();*/
+        return Twig::fromRequest($request)->render($response, '/modulos/catalogos/EstatusVacantes/EstatusVacantes.twig', $template_vars);
+    }
      /**
      * Genera peticion para obtener datos de la entidad
      */
@@ -74,7 +94,7 @@ class EstatusVacanteController extends BaseController {
             $datos_obtenidos = json_decode($request->getBody()->getContents(), true);
             //Asignacion de valores
             $id_estatus_vacante = (isset($datos_obtenidos['id_estatus_vacante'])) ? $datos_obtenidos['id_estatus_vacante'] : 0;
-            $nombre_estatus_vacante = isset($datos_obtenidos['nombre_estatus_vacante']) ? ucwords(mb_strtolower(trim($datos_obtenidos['nombre_estatus_vacante']))) : "";
+            $nombre_estatus_vacante = isset($datos_obtenidos['nombre_estatus_vacante']) ? trim($datos_obtenidos['nombre_estatus_vacante']) : "";
             $descripcion = (isset($datos_obtenidos['descripcion'])) ? trim($datos_obtenidos['descripcion']) : "";
             $permite_postulaciones = filter_var($datos_obtenidos['permite_postulaciones'] ?? null, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
             $es_final = filter_var($datos_obtenidos['es_final'] ?? null, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);

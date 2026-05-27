@@ -4,11 +4,31 @@ namespace App\Controllers\Catalogos;
 
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
+use Slim\Views\Twig;
 use App\Helpers\ResponseHelper;
 use App\Controllers\BaseController;
 use App\Models\Catalogos\CondicionantesModel;
 
 class CondicionanteController extends BaseController {
+    public function renderModule(Request $request, Response $response, $args){
+        $template_vars = [
+            "titulo" => "Condicionantes",
+            "titulo_tabla" => "Registros de Condicionantes",
+            "esquema" => "Catálogos",
+            "entidad" => "Condicionantes"
+        ];/*
+        session_start();
+        $usuario = $_SESSION['usuario'] ?? [];
+        if(empty($usuario)){
+            $template_vars['nombre_usuario'] = 'Invitado';
+            //El return debe redireccionar, no renderisar
+            //return Twig::fromRequest($request)->render($response, 'seguridad/login.twig', $template_vars);
+        }else{
+            $template_vars['nombre_usuario'] = $usuario['nombre_usuario'] ?? 'Usuario sin nombre';
+        }
+        session_destroy();*/
+        return Twig::fromRequest($request)->render($response, '/modulos/catalogos/Condicionantes/Condicionantes.twig', $template_vars);
+    }
      /**
      * Genera peticion para obtener datos de la entidad
      */
@@ -76,7 +96,7 @@ class CondicionanteController extends BaseController {
             $datos_obtenidos = json_decode($request->getBody()->getContents(), true);
             //Asignacion de valores
             $id_condicionante = (isset($datos_obtenidos['id_condicionante'])) ? $datos_obtenidos['id_condicionante'] : 0;
-            $nombre_condicionante = isset($datos_obtenidos['nombre_condicionante']) ? ucwords(mb_strtolower(trim($datos_obtenidos['nombre_condicionante']))) : "";
+            $nombre_condicionante = isset($datos_obtenidos['nombre_condicionante']) ? trim($datos_obtenidos['nombre_condicionante']) : "";
             $descripcion = (isset($datos_obtenidos['descripcion'])) ? trim($datos_obtenidos['descripcion']) : "";
             //Validacion de valor nombre_condicionante Obligatorio no debe estar vacío
             if(empty($nombre_condicionante)){

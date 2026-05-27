@@ -89,3 +89,33 @@
     background: #d4d4d8;
     border-radius: 999px;
 }
+.select2-container {
+    width: 100% !important;
+}
+
+.select2-container .select2-selection--single {
+    height: 48px !important;
+    border: 1px solid rgb(228 228 231) !important;
+    border-radius: 1rem !important;
+    outline: none !important;
+    display: flex !important;
+    align-items: center !important;
+    padding: 0 14px !important;
+    background: white !important;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+    line-height: 48px !important;
+    color: rgb(63 63 70) !important;
+    padding-left: 0 !important;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+    height: 48px !important;
+    right: 12px !important;
+}
+
+.select2-container--default.select2-container--focus .select2-selection--single {
+    border-color: rgb(24 24 27) !important;
+    box-shadow: 0 0 0 2px rgba(24, 24, 27, 0.1) !important;
+}

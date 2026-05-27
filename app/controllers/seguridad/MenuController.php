@@ -96,8 +96,8 @@ class MenuController extends BaseController{
             $id_menu_padre = (isset($datos_obtenidos['id_menu_padre'])) ? $datos_obtenidos['id_menu_padre'] : 0;
             $es_padre = filter_var($datos_obtenidos['es_padre'] ?? null, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
             $es_colapsable = filter_var($datos_obtenidos['es_padre'] ?? null, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
-            $nombre_menu = (isset($datos_obtenidos['nombre_menu'])) ? $datos_obtenidos['nombre_menu'] : "";
-            $icono_clase = (isset($datos_obtenidos['icono_clase'])) ? $datos_obtenidos['icono_clase'] : "";
+            $nombre_menu = (isset($datos_obtenidos['nombre_menu'])) ? trim($datos_obtenidos['nombre_menu']) : "";
+            $icono_clase = (isset($datos_obtenidos['icono_clase'])) ? trim($datos_obtenidos['icono_clase']) : "";
             $descripcion = (isset($datos_obtenidos['descripcion'])) ? $datos_obtenidos['descripcion'] : "";
             $ruta = (isset($datos_obtenidos['ruta'])) ? $datos_obtenidos['ruta'] : "";
             //Validaciones

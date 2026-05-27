@@ -95,7 +95,8 @@ class TiempoUltimoTrabajoController extends BaseController {
             $datos_obtenidos = json_decode($request->getBody()->getContents(), true);
             //Asignacion de valores
             $id_tiempo_ultimo_trabajo = (isset($datos_obtenidos['id_tiempo_ultimo_trabajo'])) ? $datos_obtenidos['id_tiempo_ultimo_trabajo'] : 0;
-            $nombre_tiempo_ultimo_trabajo = isset($datos_obtenidos['nombre_tiempo_ultimo_trabajo']) ? ucwords(mb_strtolower(trim($datos_obtenidos['nombre_tiempo_ultimo_trabajo']))) : "";
+            $nombre_tiempo_ultimo_trabajo = isset($datos_obtenidos['nombre_tiempo_ultimo_trabajo']) ? trim($datos_obtenidos['nombre_tiempo_ultimo_trabajo']) : "";
+            
             $descripcion = (isset($datos_obtenidos['descripcion'])) ? trim($datos_obtenidos['descripcion']) : "";
             //Validacion de valor nombre_tiempo_ultimo_trabajo Obligatorio no debe estar vacío
             if(empty($nombre_tiempo_ultimo_trabajo)){
