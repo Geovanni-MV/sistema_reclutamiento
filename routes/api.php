@@ -28,102 +28,34 @@ use App\Controllers\Catalogos\EstatusVacanteController;
  * Controladores del Esquema de Seguridad
  */
 use App\Controllers\Seguridad\MenuController;
-/**
- * Controladores del Esquema de Seguridad
- */
 use App\Controllers\Seguridad\UsuarioController;
+use App\Controllers\Seguridad\PermisoController;
+use App\Controllers\Seguridad\TipoUsuarioController;
+use App\Controllers\Seguridad\RolController;
+use App\Controllers\Seguridad\PermisoRolController;
 
 $app->group('/api', function(RouteCollectorProxy $apiGroup){
     /**
-     * Peticiones para entidad de Usuarios
-    */
-    $apiGroup->group('/usuarios', function(RouteCollectorProxy $entityGroup){
-        $entityGroup->get('/obtenerusuarios', UsuarioController::class . ':obtenerUsuarios')->setName('usuarios.obtenerusuarios');
+     * Esquema de Reclutamiento
+     */
+    $apiGroup->group('/reclutamiento', function(RouteCollectorProxy $schemaGroup){
 
-        $entityGroup->get('/obtenerusuario', UsuarioController::class . ':obtenerUsuario')->setName('usuarios.obtenerusuario');
-
-        $entityGroup->post('/guardardatos', UsuarioController::class . ':guardarDatos')->setName('usuarios.guardardatos');
-
-        $entityGroup->post('/cambiarestatus', UsuarioController::class . ':cambiarEstatus')->setName('usuarios.cambiarestatus');
-    });
-    /**
-     * Peticiones para entidad de Vacantes
-    */
-    $apiGroup->group('/vacantes', function(RouteCollectorProxy $entityGroup){
-        $entityGroup->get('/obtenervacantes', VacanteController::class . ':obtenerVacantes')->setName('vacantes.obtenervacantes');
-
-        $entityGroup->get('/obtenervacante', VacanteController::class . ':obtenerVacante')->setName('vacantes.obtenervacante');
-
-        $entityGroup->post('/guardardatos', VacanteController::class . ':guardarDatos')->setName('vacantes.guardardatos');
-
-        $entityGroup->post('/cambiarestatus', VacanteController::class . ':cambiarEstatus')->setName('vacantes.cambiarestatus');
-
-        $entityGroup->post('/registrarpreguntas', VacanteController::class . ':registrarPreguntas')->setName('vacantes.registrarpreguntas');
-
-    });
-    /**
-     * Peticiones para entidad de Empresas
-    */
-    $apiGroup->group('/empresas', function(RouteCollectorProxy $entityGroup){
-
-        $entityGroup->get('/obtenerempresas', EmpresaController::class . ':obtenerEmpresas')->setName('empresas.obtenerempresas');
-
-        $entityGroup->get('/obtenerempresa', EmpresaController::class . ':obtenerEmpresa')->setName('empresas.obtenerempresa');
-
-        $entityGroup->get('/obtenerpregperso', EmpresaController::class . ':obtenerPregPerso')->setName('empresas.obtenerpregperso');
-
-        $entityGroup->post('/guardardatos', EmpresaController::class . ':guardarDatos')->setName('empresas.guardardatos');
-
-        $entityGroup->post('/cambiarestatus', EmpresaController::class . ':cambiarEstatus')->setName('empresas.cambiarestatus');
-
-        $entityGroup->post('/subirlogo', EmpresaController::class . ':subirLogo')->setName('empresas.subirlogo');
-
-        $entityGroup->post('/registrarpreguntas', EmpresaController::class . ':registrarPreguntas')->setName('empresas.registrarpreguntas');
-    });
-    /**
-     * Peticiones para entidad de Tipos de Campos
-    */
-    $apiGroup->group('/tiposcampos', function(RouteCollectorProxy $entityGroup){
-
-        $entityGroup->get('/obtenertiposcamposactivos', TipoCampoController::class . ':obtenerTiposCamposActivos')->setName('tiposcampos.obtenertiposcamposactivos');
-
-    });
-    /**
-     * Peticiones para entidad de Tipos de Condicionales
-    */
-    $apiGroup->group('/tiposcondicionales', function(RouteCollectorProxy $entityGroup){
-
-        $entityGroup->get('/obtenertiposcondicionalesactivas', TipoCondicionalController::class . ':obtenerTiposCondicionalesActivos')->setName('tiposcampos.obtenertiposcondicionalesactivas');
-
-    });
-    /**
-     * Peticiones para entidad de Tipos Usuarios
-    */
-    $apiGroup->group('/tiposusuarios', function(RouteCollectorProxy $entityGroup){
-        $entityGroup->get('/obtenertiposusuarios', UsuarioController::class . ':obtenerTiposUsuarios')->setName('tiposusuarios.obtenerTiposUsuarios');
-
-        $entityGroup->get('/obtenertipousuario', UsuarioController::class . ':obtenerTipoUsuario')->setName('usuarios.obtenerTipoUsuario');
-
-        $entityGroup->post('/guardardatos', UsuarioController::class . ':guardarDatos')->setName('usuarios.guardardatos');
-
-        $entityGroup->post('/cambiarestatus', UsuarioController::class . ':cambiarEstatus')->setName('usuarios.cambiarestatus');
-    });
-    /**
-     * Peticiones para entidad  de Generos
-    */
-    $apiGroup->group('/generos', function(RouteCollectorProxy $entityGroup){
-        $entityGroup->get('/obtenerdatos', GeneroController::class . ':obtenerDatos')->setName('api.genero.obtenerdatos');
     });
     
-    
+    /**
+     * Esquema de Reportes
+     */
+    $apiGroup->group('/reportes', function(RouteCollectorProxy $schemaGroup){
+
+    });
     /**
      * Esquema de Catálogos
      */
-    $apiGroup->group('/catalogos', function(RouteCollectorProxy $schemeGroup){
+    $apiGroup->group('/catalogos', function(RouteCollectorProxy $schemaGroup){
         /**
          * ESTADOS
          */
-        $schemeGroup->group('/estados', function(RouteCollectorProxy $entityGroup){
+        $schemaGroup->group('/estados', function(RouteCollectorProxy $entityGroup){
             //OBTENER DATOS
             $entityGroup->get('/obtenerdatos', EstadoController::class . ':obtenerDatos')->setName('api.catalogos.estados.obtenerdatos');
             //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
@@ -138,7 +70,7 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
         /**
          * GÉNEROS
          */
-        $schemeGroup->group('/generos', function(RouteCollectorProxy $entityGroup){
+        $schemaGroup->group('/generos', function(RouteCollectorProxy $entityGroup){
             //OBTENER DATOS
             $entityGroup->get('/obtenerdatos', GeneroController::class . ':obtenerDatos')->setName('api.catalogos.generos.obtenerdatos');
             //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
@@ -149,7 +81,7 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
         /**
          * ESTADOS CIVILES
          */
-        $schemeGroup->group('/estadosciviles', function(RouteCollectorProxy $entityGroup){
+        $schemaGroup->group('/estadosciviles', function(RouteCollectorProxy $entityGroup){
             //OBTENER DATOS
             $entityGroup->get('/obtenerdatos', EstadoCivilController::class . ':obtenerDatos')->setName('api.catalogos.estadosciviles.obtenerdatos');
             //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
@@ -160,7 +92,7 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
         /**
          * ESCOLARIDADES
         */
-        $schemeGroup->group('/escolaridades', function(RouteCollectorProxy $entityGroup){
+        $schemaGroup->group('/escolaridades', function(RouteCollectorProxy $entityGroup){
             //OBTENER DATOS
             $entityGroup->get('/obtenerdatos', EscolaridadController::class . ':obtenerDatos')->setName('api.catalogos.escolaridades.obtenerdatos');
             //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
@@ -171,7 +103,7 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
         /**
          * TIEMPO DE ÚLTIMO TRABAJO
          */
-        $schemeGroup->group('/tiemposultimotrabajo', function(RouteCollectorProxy $entityGroup){
+        $schemaGroup->group('/tiemposultimotrabajo', function(RouteCollectorProxy $entityGroup){
             //OBTENER DATOS
             $entityGroup->get('/obtenerdatos', TiempoUltimoTrabajoController::class . ':obtenerDatos')->setName('api.catalogos.tiemposultimotrabajo.obtenerdatos');
             //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
@@ -182,7 +114,7 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
         /**
          * DOCUMENTOS
          */
-        $schemeGroup->group('/documentos', function(RouteCollectorProxy $entityGroup){
+        $schemaGroup->group('/documentos', function(RouteCollectorProxy $entityGroup){
             //OBTENER DATOS
             $entityGroup->get('/obtenerdatos', DocumentoController::class . ':obtenerDatos')->setName('api.catalogos.documentos.obtenerdatos');
             //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
@@ -193,7 +125,7 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
         /**
          * CONDICONANTES
          */
-        $schemeGroup->group('/condicionantes', function(RouteCollectorProxy $entityGroup){
+        $schemaGroup->group('/condicionantes', function(RouteCollectorProxy $entityGroup){
             //OBTENER DATOS
             $entityGroup->get('/obtenerdatos', CondicionanteController::class . ':obtenerDatos')->setName('api.catalogos.condicionantes.obtenerdatos');
             //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
@@ -204,7 +136,7 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
         /**
          * ESTATUS DE CITAS
          */
-        $schemeGroup->group('/estatuscitas', function(RouteCollectorProxy $entityGroup){
+        $schemaGroup->group('/estatuscitas', function(RouteCollectorProxy $entityGroup){
             //OBTENER DATOS
             $entityGroup->get('/obtenerdatos', EstatusCitaController::class . ':obtenerDatos')->setName('api.catalogos.estatuscitas.obtenerdatos');
             //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
@@ -215,7 +147,7 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
         /**
          * ETAPA FINAL
          */
-        $schemeGroup->group('/etapasfinales', function(RouteCollectorProxy $entityGroup){
+        $schemaGroup->group('/etapasfinales', function(RouteCollectorProxy $entityGroup){
             //OBTENER DATOS
             $entityGroup->get('/obtenerdatos', EtapaFinalController::class . ':obtenerDatos')->setName('api.catalogos.etapasfinales.obtenerdatos');
             //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
@@ -226,7 +158,7 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
         /**
          * MODALIDADES
          */
-        $schemeGroup->group('/modalidades', function(RouteCollectorProxy $entityGroup){
+        $schemaGroup->group('/modalidades', function(RouteCollectorProxy $entityGroup){
             //OBTENER DATOS
             $entityGroup->get('/obtenerdatos', ModalidadController::class . ':obtenerDatos')->setName('api.catalogos.modalidades.obtenerdatos');
             //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
@@ -237,7 +169,7 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
         /**
          * TIPOS DE JORNADAS
          */
-        $schemeGroup->group('/tiposjornada', function(RouteCollectorProxy $entityGroup){
+        $schemaGroup->group('/tiposjornada', function(RouteCollectorProxy $entityGroup){
             //OBTENER DATOS
             $entityGroup->get('/obtenerdatos', TipoJornadaController::class . ':obtenerDatos')->setName('api.catalogos.tiposjornadas.obtenerdatos');
             //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
@@ -248,7 +180,7 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
         /**
          * TIPOS DE TURNO
          */
-        $schemeGroup->group('/tiposturno', function(RouteCollectorProxy $entityGroup){
+        $schemaGroup->group('/tiposturno', function(RouteCollectorProxy $entityGroup){
             //OBTENER DATOS
             $entityGroup->get('/obtenerdatos', TipoTurnoController::class . ':obtenerDatos')->setName('api.catalogos.tiposturnos.obtenerdatos');
             //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
@@ -259,7 +191,7 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
         /**
          * DE ESTATUS DE VACANTE
          */
-        $schemeGroup->group('/estatusvacantes', function(RouteCollectorProxy $entityGroup){
+        $schemaGroup->group('/estatusvacantes', function(RouteCollectorProxy $entityGroup){
             //OBTENER DATOS
             $entityGroup->get('/obtenerdatos', EstatusVacanteController::class . ':obtenerDatos')->setName('api.catalogos.estatusvacantes.obtenerdatos');
             //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
@@ -271,11 +203,64 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
     /**
      * Esquema de Seguridad
      */
-    $apiGroup->group('/seguridad', function(RouteCollectorProxy $schemeGroup){
+    $apiGroup->group('/seguridad', function(RouteCollectorProxy $schemaGroup){
+        /**
+         * USUARIOS
+         */
+        $schemaGroup->group('/usuarios', function(RouteCollectorProxy $entityGroup){
+            $entityGroup->get('/obtenerdatos', UsuarioController::class . ':obtenerDatos')->setName('api.seguridad.usuarios.obtenerdatos');
+            $entityGroup->post('/guardardatos', UsuarioController::class . ':guardarDatos')->setName('api.seguridad.usuarios.guardardatos');
+            $entityGroup->post('/cambiarestatus', UsuarioController::class . ':cambiarEstatus')->setName('api.seguridad.usuarios.cambiarestatus');
+            $entityGroup->post('/reestablecerclave', UsuarioController::class . ':reestablecerClave')->setName('api.seguridad.usuarios.reestablecerclave');
+        });
+        /**
+         * TIPOS DE PERMISOS
+         */
+        $schemaGroup->group('/permisos', function(RouteCollectorProxy $entityGroup){
+            //OBTENER DATOS
+            $entityGroup->get('/obtenerdatos', PermisoController::class . ':obtenerDatos')->setName('api.seguridad.tipospermisos.obtenerdatos');
+            //GUARDAR DATOS - REGISTRO/ACTUALIZAR REGISTROS BÁSICOS
+            $entityGroup->post('/guardardatos', PermisoController::class . ':guardarDatos')->setName('api.seguridad.tipospermisos.guardardatos');
+            //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
+            $entityGroup->post('/cambiarestatus', PermisoController::class . ':cambiarEstatus')->setName('api.seguridad.tipospermisos.cambiarestatus');
+        });
+        /**
+         * TIPOS USUARIOS
+         */
+        $schemaGroup->group('/tiposusuarios', function(RouteCollectorProxy $entityGroup){
+            //OBTENER DATOS
+            $entityGroup->get('/obtenerdatos', TipoUsuarioController::class . ':obtenerDatos')->setName('api.seguridad.tiposusuarios.obtenerdatos');
+            //GUARDAR DATOS - REGISTRO/ACTUALIZAR REGISTROS BÁSICOS
+            $entityGroup->post('/guardardatos', TipoUsuarioController::class . ':guardarDatos')->setName('api.seguridad.tiposusuarios.guardardatos');
+            //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
+            $entityGroup->post('/cambiarestatus', TipoUsuarioController::class . ':cambiarEstatus')->setName('api.seguridad.tiposusuarios.cambiarestatus');
+        });
+        /**
+         * ROLES PARA USUARIOS
+         */
+        $schemaGroup->group('/roles', function(RouteCollectorProxy $entityGroup){
+            //OBTENER DATOS
+            $entityGroup->get('/obtenerdatos', RolController::class . ':obtenerDatos')->setName('api.seguridad.roles.obtenerdatos');
+            //GUARDAR DATOS - REGISTRO/ACTUALIZAR REGISTROS BÁSICOS
+            $entityGroup->post('/guardardatos', RolController::class . ':guardarDatos')->setName('api.seguridad.roles.guardardatos');
+            //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
+            $entityGroup->post('/cambiarestatus', RolController::class . ':cambiarEstatus')->setName('api.seguridad.roles.cambiarestatus');
+        });
+        /**
+         * PERMISOS POR ROLES
+         */
+        $schemaGroup->group('/permisosroles', function(RouteCollectorProxy $entityGroup){
+            //OBTENER DATOS
+            $entityGroup->get('/obtenerdatos', PermisoRolController::class . ':obtenerDatos')->setName('api.seguridad.permisosroles.obtenerdatos');
+            //GUARDAR DATOS - REGISTRO/ACTUALIZAR REGISTROS BÁSICOS
+            $entityGroup->post('/guardardatos', PermisoRolController::class . ':guardarDatos')->setName('api.seguridad.permisosroles.guardardatos');
+            //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
+            $entityGroup->post('/cambiarestatus', PermisoRolController::class . ':cambiarEstatus')->setName('api.seguridad.permisosroles.cambiarestatus');
+        });
         /**
          * MENU
          */
-        $schemeGroup->group('/menu', function(RouteCollectorProxy $entityGroup){
+        $schemaGroup->group('/menu', function(RouteCollectorProxy $entityGroup){
             //OBTENER DATOS
             $entityGroup->get('/obtenerdatos', MenuController::class . ':obtenerDatos')->setName('api.seguridad.menu.obtenerdatos');
             //GUARDAR DATOS - NUEVO REGISTRO/ACTUALZIAR REGISTROS BASICOS

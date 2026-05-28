@@ -74,6 +74,8 @@ $app->group('/sistemareclu', function(RouteCollectorProxy $group){
         $schemaGroup->get('/usuarios', App\Controllers\Seguridad\UsuarioController::class . ":usuariosView")->setName('sistemareclu.view.seguridad.usuarios');
         //Menu
         $schemaGroup->get('/menu', App\Controllers\Seguridad\MenuController::class . ":renderModule")->setName('sistemareclu.view.seguridad.menu');
+        //Permisos Por ROles
+        $schemaGroup->get('/permisosroles', App\Controllers\Seguridad\PermisoRolController::class . ":renderModule")->setName('sistemareclu.permisosroles.seguridad.menu');
     });
 
 })->add(new AuthMiddleware());

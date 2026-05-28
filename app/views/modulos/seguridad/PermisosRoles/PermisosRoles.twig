@@ -1,0 +1,148 @@
+{% extends 'Extends/LayoutModulos.twig' %}
+
+{% block titulo %}Permisos por Rol{% endblock %}
+
+{% block content %}
+<main class="flex-1 overflow-y-auto p-4 md:p-6">
+
+    <!-- FILTERS -->
+    <div class="bg-white border border-zinc-200 rounded-3xl p-5 shadow-sm mb-6">
+        <div class="mb-5">
+            <h2 class="text-lg font-semibold text-zinc-900 flex items-center gap-2">
+                <i class="fa-solid fa-filter text-sm text-zinc-500"></i>
+                Filtros
+            </h2>
+            <p class="text-sm text-zinc-500 mt-1">
+                Filtra permisos por rol y módulo
+            </p>
+        </div>
+
+        <div class="flex flex-col xl:flex-row xl:items-end gap-4">
+
+            <div class="flex-1">
+                <label class="block text-sm font-medium text-zinc-700 mb-2">
+                    Buscar módulo
+                </label>
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 text-sm"></i>
+                    <input
+                        type="text"
+                        placeholder="Buscar módulo..."
+                        class="w-full h-12 pl-11 pr-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10"
+                    >
+                </div>
+            </div>
+
+            <div class="w-full xl:w-60">
+                <label class="block text-sm font-medium text-zinc-700 mb-2">
+                    Rol
+                </label>
+                <select id="select_rol">
+                    <option>Super Administrador</option>
+                    <option>Administrador</option>
+                    <option>Reclutador</option>
+                    <option>Supervisor</option>
+                    <option>Consulta</option>
+                </select>
+            </div>
+
+            <div class="w-full xl:w-60">
+                <label class="block text-sm font-medium text-zinc-700 mb-2">
+                    Menú
+                </label>
+                <select id="select_menu">
+                    <option>Todos</option>
+                    <option>Usuarios</option>
+                    <option>Roles</option>
+                    <option>Permisos</option>
+                    <option>Documentos</option>
+                </select>
+            </div>
+
+            <button class="h-12 px-6 rounded-2xl bg-zinc-900 text-white hover:bg-zinc-800 transition">
+                <i class="fa-solid fa-magnifying-glass"></i> Buscar
+            </button>
+
+            <button class="h-12 px-6 rounded-2xl bg-zinc-900 text-white hover:bg-zinc-800 transition">
+                <i class="fa-solid fa-arrow-rotate-left"></i> Reestablecer
+            </button>
+
+        </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="bg-white border border-zinc-200 rounded-3xl shadow-sm overflow-hidden">
+
+        <div class="p-6 border-b border-zinc-200 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+                <h2 class="text-xl font-bold text-zinc-900">
+                    Permisos por Rol
+                </h2>
+                <p class="text-sm text-zinc-500 mt-1">
+                    Configuración visual de permisos
+                </p>
+            </div>
+
+            <button
+                class="h-11 px-5 rounded-2xl bg-zinc-900 text-white hover:bg-zinc-800 transition">
+                <i class="fa-solid fa-floppy-disk mr-2"></i>
+                Guardar Cambios
+            </button>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="min-w-full border-t border-zinc-200 w-full">
+
+                <thead class="bg-zinc-50">
+                    <tr>
+                        <th class="px-6 py-4 text-left">Módulo</th>
+                        <th class="px-4 py-4 text-center">Ver</th>
+                        <th class="px-4 py-4 text-center">Crear</th>
+                        <th class="px-4 py-4 text-center">Editar</th>
+                        <th class="px-4 py-4 text-center">Estatus</th>
+                        <th class="px-4 py-4 text-center">Eliminar</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for modulo in ['Usuarios','Roles','Permisos','Menús','Documentos'] %}
+                    <tr class="border-t border-zinc-200 hover:bg-zinc-50">
+
+                        <td class="px-6 py-4 font-medium">
+                            {{ modulo }}
+                        </td>
+
+                        {% for permiso in 1..5 %}
+                        <td class="px-4 py-4 text-center">
+                            <button
+                                class="px-3 py-1 rounded-full transition
+                                {{ permiso is odd
+                                    ? 'bg-green-100 text-green-700'
+                                    : 'bg-red-100 text-red-700'
+                                }}">
+                                {{ permiso is odd ? 'Sí' : 'No' }}
+                            </button>
+                        </td>
+                        {% endfor %}
+
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+        </div>
+    </div>
+
+</main>
+{% endblock %}
+{% block scripts %}
+<script>
+$('#select_rol, #select_menu').select2({
+    placeholder: 'Selecciona una opción',
+    allowClear: true,
+    width: '100%'
+});
+</script>
+{% endblock %}

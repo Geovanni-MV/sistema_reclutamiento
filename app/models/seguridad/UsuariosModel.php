@@ -8,26 +8,21 @@ class UsuariosModel extends Model {
     protected $table = "seguridad.usuarios";
     protected $primaryKey = "id_usuario";
     public $timestamps = false;
+    protected $fillable = [
+        'nombres',
+        'apellidos',
+        'telefono',
+        'correo_electronico',
+        'id_empresa',
+        'id_tipo_usuario',
+        'clave_hash',
+        'fecha_registro',
+        'fecha_actualizacion',
+        'activo'
+    ];
     protected $hidden = [
         'clave_hash'
     ];
-
-    public static function registrar_actualizar_usuario($id_usuario, $nombres, $apellidos, $telefono, $correo_electronico, $id_empresa, $id_tipo_usuario, $clave){
-        
-        $resultado = DB::select('Select * from seguridad.registrar_actualizar_usuario(?,?,?,?,?,?,?,?)',
-        [
-            $id_usuario, 
-            $nombres, 
-            $apellidos, 
-            $telefono, 
-            $correo_electronico,
-            $id_empresa,
-            $id_tipo_usuario,
-            $clave
-        ]);
-
-        return $resultado[0];
-    }
 
     public static function consultarUsuarios()
     {
@@ -54,6 +49,30 @@ class UsuariosModel extends Model {
                 'e.nombre_empresa'
             )
             ->first();
+    }
+    public static function obtenerDatos(array $filtros = [])
+    {
+        $query = self::query();
+        // FILTROS
+        if (
+            isset($filtros['buscador']) &&
+            trim($filtros['buscador']) !== ''
+        ) {
+
+            $query->where(
+                'CONCAT(nombres, " ", apellidos)',
+                'ILIKE',
+                '%' . trim($filtros['buscador']) . '%'
+            );
+
+        }
+
+        if(isset($filtros['activo'])){
+            $query->where('activo', $filtros['activo']);
+        }
+        return $query
+            ->orderBy('id_usuario', 'ASC')
+            ->get();
     }
 
 }

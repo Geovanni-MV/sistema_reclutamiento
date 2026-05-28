@@ -10,18 +10,14 @@ use App\Models\Reclutamiento\EmpresasModel;
 use App\Models\Catalogos\TiposUsuariosModel;
 class UsuarioController extends BaseController{
 
-    CONST ID_MENU = 16;
-
     public function usuariosView(Request $request, Response $response, $args)
     {
-        $template_vars['titulo_modulo'] = 'Gestor de Usuarios';
-        // Definir plantilla por defecto
-        $template_vars['empresas'] = EmpresasModel::where('activo', 1)->get();
-        
-        $template_vars['tipos_usuarios'] = TiposUsuariosModel::where('activo', 1)->get();
-
-        $usuario = $this->asignacionVariablesPlantilla();
-        $tempalte_vars['usuario'] = $usuario['usuario'];
+        $template_vars = [
+            "titulo" => "Condicionantes",
+            "titulo_tabla" => "Registros de Condicionantes",
+            "esquema" => "Catálogos",
+            "entidad" => "Condicionantes"
+        ];
         /*
         Permisos pendientes
         // Definir plantilla por defecto 
@@ -33,30 +29,59 @@ class UsuarioController extends BaseController{
 
         // Renderizar la plantilla
         return Twig::fromRequest($request)->render($response, $template_render, $template_vars);*/
-        return Twig::fromRequest($request)->render($response, "modulos/seguridad/usuarios.twig", $template_vars);
+        return Twig::fromRequest($request)->render($response, "modulos/seguridad/Usuarios/Usuarios.twig", $template_vars);
     }
 
-    public function obtenerUsuarios(Request $request, Response $response, $args) {
-        try{
-            $res = [
-                'estatus' => true,
-                'mensaje' => 'Pendiente',
-                'mensajes_error' => [],
-                'data' => []
-            ];
-            $usuarios = UsuariosModel::consultarUsuarios();
-            $res['data'] = $usuarios;
-            $res['mensaje'] = (count($usuarios) > 0) ? 'Datos encontrados.' : 'Sin datos encontrados.';
-            
-        }catch(\Exception $e){
-            $mensaje = 'Error en línea: ' . $e->getLine(). ' '. $e->getMessage();
-            $res['estatus'] = 0;
-            $res['mensaje'] = $mensaje;
-            $res['data'] = [];
+         /**
+     * Genera peticion para obtener datos de la entidad
+     */
+    public function obtenerDatos(Request $request, Response $response, $args)
+    {
+        //Inicializa datos de response
+        $code = 200;
+        $res = [
+            "estatus" => true,
+            "mensaje" => "Operación pendiente",
+            "data" => [],
+            "meta" => [],
+            "detalles" => []
+        ];
 
-            return $this->jsonResponse($response, $res, 500);
+        try {
+            //Obtiene los parametros del endpoint
+            $parametros = $request->getQueryParams();
+            $filtros = [];
+            if(isset($parametros['buscador'])){
+                $filtros['buscador']=$parametros['buscador'];
+            }
+            if(isset($parametros['activo'])){
+                $filtros['activo']=$parametros['activo'];
+            }
+            /** datos paginados */
+            $res['data'] = UsuariosModel::obtenerDatos($filtros);
+
+            $res['mensaje'] = (count($res['data']) > 0) ? "Datos encontrados." : "Sin datos";
+
+        } catch (\Throwable $e) {
+            $res['estatus'] = false;
+            $res['mensaje'] = IS_PRODUC
+                ? "Error interno en el servidor, contacte con el administrador."
+                : $e->getMessage();
+
+            $code = 500;
+
+            $res['detalles'] = IS_PRODUC
+                ? new \stdClass()
+                : [
+                    "error" => [
+                        "mensaje_error" => $e->getMessage(),
+                        "archivo" => $e->getFile(),
+                        "linea" => $e->getLine()
+                    ]
+                ];
         }
-        return $this->jsonResponse($response, $res);
+
+        return $this->jsonResponse($response, $res, $code);
     }
     /**
      * Realiza la busqueda de cualquier  tipo de usuario(activo o inacivo)
@@ -106,14 +131,17 @@ class UsuarioController extends BaseController{
     }
 
     public function guardarDatos(Request $request, Response $response, $args){
+        $code = 200;
+        $detalles_campos = [];
+        $res =  [
+            "estatus" => true,
+            "mensaje" => "Operación pendiente",
+            "data" => [],
+            "detalles" => []
+        ];
+        $helpers = new Helpers();
         try{
-            $res = [
-                'estatus' => true,
-                'mensaje' => 'Pendiente',
-                'mensajes_error' => [],
-                'data' => []
-            ];
-            $helpers = new Helpers();
+            
             $datos = json_decode($request->getBody()->getContents(), true);
             //Datos Formato
             //Id usuario
@@ -134,50 +162,141 @@ class UsuarioController extends BaseController{
             $clave = (isset($datos['clave'])) ? password_hash(trim($datos['clave']), PASSWORD_DEFAULT) : '';
             //Validacion de campos vacíos
             if(!is_numeric($id_usuario)){
-                array_push($res['mensajes_error'], 'El id del usuario debe ser numérico.');
+                array_push($detalles_campos, [
+                        "campo" => "id_usuario",
+                        "mensaje" => "El id del usuario debe ser numérico."
+                    ]);
             }
             if(!is_numeric($id_tipo_usuario)){
-                array_push($res['mensajes_error'], 'El id del tipo de usuario debe ser numérico.');
+                array_push($detalles_campos, [
+                        "campo" => "id_tipo_usuario",
+                        "mensaje" => "El id del tipo de usuario debe ser numérico."
+                    ]);
             }
             if(empty($nombres)){
-                array_push($res['mensajes_error'], 'El nombre es requerido.');
+                array_push($detalles_campos, [
+                        "campo" => "nombres",
+                        "mensaje" => "El nombre es requerido."
+                    ]);
             }
             if(empty($apellidos)){
-                array_push($res['mensajes_error'], 'El apellido es requerido.');
+                array_push($detalles_campos, [
+                        "campo" => "apellidos",
+                        "mensaje" => "El apellido es requerido."
+                    ]);
             }
             if(empty($telefono)){
-                array_push($res['mensajes_error'], 'El teléfono es requerido.');
+                array_push($detalles_campos, [
+                        "campo" => "telefono",
+                        "mensaje" => "El teléfono es requerido."
+                    ]);
             }
             if(empty($correo_electronico)){
-                array_push($res['mensajes_error'], 'El correo electronico es requerido.');
+                array_push($detalles_campos, [
+                        "campo" => "correo_electronico",
+                        "mensaje" => "El correo electronico es requerido."
+                    ]);
             }
             if($id_tipo_usuario == 0){
-                array_push($res['mensajes_error'], 'El tipo de usuario es requerido.');
+                 array_push($detalles_campos, [
+                        "campo" => "id_tipo_usuario",
+                        "mensaje" => "El tipo de usuario es requerido."
+                    ]);
             }
             if(empty($clave)){
-                array_push($res['mensajes_error'], 'La clave/contraseña es requerida.');
+                array_push($detalles_campos, [
+                        "campo" => "clave",
+                        "mensaje" => "La clave/contraseña es requerida."
+                    ]);
             }
-            //Si mensajes_error tiene indices generar estatus false
-            if(count($res['mensajes_error']) > 0){
+            //Si hay errores, reasignar valores de la repuesta
+            if(count($detalles_campos) > 0){
                 $res['estatus'] = false;
-                $res['mensaje'] = 'Faltan datos.';
+                $res['mensaje'] = "Operación inválida.";
+                $code = 400;
+                $res['detalles'] = [
+                    'detalles_campos' => $detalles_campos
+                ];
             }
-            //Si el estatus es true genera la peticion a la bd
+            //SI estatus = TRUE
             if($res['estatus']){
-                $respuesta_peticion = UsuariosModel::registrar_actualizar_usuario($id_usuario, $nombres, $apellidos, $telefono, $correo_electronico, $id_empresa, $id_tipo_usuario, $clave);
-                //Se genera la respuesta de acuerdo al return de la funcion en postgresql
-                $res['estatus'] = $respuesta_peticion->estatus;
-                $res['mensaje'] = $respuesta_peticion->mensaje;
-                $res['mensajes_error'] = $helpers->parsePgArray($respuesta_peticion->errores);
+                if($id_usuario == 0){
+                    $registro_existente = UsuariosModel::whereRaw('telefono = ? OR trim(correo_electronico) = ?', [$telefono, $correo_electronico])->first();
+                    
+                    //Si existe se reasignan los datos de respuesta
+                    if($registro_existente){
+                        $res['estatus'] = false;
+                        $res['mensaje'] = "El teléfono y/o el correo electronico ya fueron registrados.";
+                        $code = 409;
+                        $res['detalles'] = [
+                            "mensaje" => "El teléfono y/o el correo electronico introducido ya esta registrado y no paso filtro de duplicidad, verifique con los siguientes datos.",
+                            "registro_existente" => $registro_existente
+                        ];
+                    }else{
+                        $insert = UsuariosModel::create([
+                            'nombres'=>$nombres,
+                            'apellidos'=>$apellidos,
+                            'telefono'=>$telefono,
+                            'correo_electronico'=>$correo_electronico,
+                            'id_empresa'=>$id_empresa,
+                            'id_tipo_usuario'=>$id_tipo_usuario,
+                            'clave_hash'=>$clave
+                        ]);
+                        $res['estatus'] = true;
+                        $res['mensaje'] = "Datos guardados correctamente.";
+                        $res['data'] = $insert;
+                    }
+                }
+                //Si el id_usuario es distinto a 0, ejecuta la actualizacion
+                if($id_usuario <> 0){
+                    $registro_existente = UsuariosModel::whereRaw('telefono = ? OR trim(correo_electronico) = ? AND id_usuario <> ?', [$telefono, $correo_elecronico, $id_usuario])->first();
+                    //Si eciste se reagisnan los datos de respuesta
+                    if($registro_existente){
+                        $res['estatus'] = false;
+                        $res['mensaje'] = "Teléfono y/o correo electronico ya fueron registrados.";
+                        $code = 409;
+                        $res['detalles'] = [
+                            "mensaje" => "El teléfono y/o el correo electronico introducido ya esta registrado y no paso filtro de duplicidad, verifique con los siguientes datos.",
+                            "registro_existente" => $registro_existente
+                        ];
+                    }else{
+                        $update_data = UsuariosModel::find($id_usuario);
+                        if($update_data){
+                            $update_data->nombres=$nombres;
+                            $update_data->apellidos=$apellidos;
+                            $update_data->telefono=$telefono;
+                            $update_data->correo_electronico=$correo_electronico;
+                            $update_data->id_empresa=$id_empresa;
+                            $update_data->id_tipo_usuario=$id_tipo_usuario;
+                            $update_data->clave_hash=$clave;
+                            $update_data->fecha_actualizacion = date('Y-m-d H:i:s');
+                            $update_data->save();
+                            $res['estatus'] = true;
+                            $res['mensaje'] = "Datos guardados correctamente.";
+                            $res['data'] = $update_data;
+                        }else{
+                            $res['estatus'] = false;
+                            $res['mensaje'] = "El usuario no encontrado";
+                            $code = 400;
+                            $res['detalles'] = [
+                                "mensaje" => "El usuario no fue encontrada, revice sus parametros."
+                            ];
+                        }
+                    }
+                }
             }
 
         }catch(\Exception $e){
-            $message = 'Error en línea: ' . $e->getLine(). ' '. $e->getMessage();
             $res['estatus'] = false;
-            $res['mensaje'] = 'Error';
-            array_push($res['mensajes_error'], $message);
-            $res['data'] = [];
-            return $this->jsonResponse($response, $res, 500);
+            $res['mensaje'] = IS_PRODUC ? "Error interno en el servidor, contacte con el admnistrador." : $e->getMessage();
+            $code = 500; 
+            $res['detalles'] = IS_PRODUC ? new \stdClass() : [
+                "error" =>  [
+                    "mensaje_error" => $e->getMessage(),
+                    "archivo" => $e->getFile(),
+                    "linea" => $e->getLine()
+                ]
+            ];
         }
         return $this->jsonResponse($response, $res);
     }

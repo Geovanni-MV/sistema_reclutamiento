@@ -14,6 +14,7 @@ CREATE TABLE seguridad.usuarios(
 	
 	id_empresa INT DEFAULT NULL,
 	id_tipo_usuario INT DEFAULT NULL,
+	id_tipo_rol INT DEFAULT NULL,
 	clave_hash TEXT NOT NULL,
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
@@ -46,7 +47,7 @@ CREATE TABLE seguridad.menu(
 );
 --Tabla: Vinculacion de permisos de las acciones a roles(Permisos predefinidos)
 CREATE TABLE seguridad.permisos_roles(
-	id_permiso_accion BIGSERIAL PRIMARY KEY,
+	id_permiso_rol BIGSERIAL PRIMARY KEY,
 	id_tipo_permiso INT DEFAULT NULL,
 	id_rol INT DEFAULT NULL,
 	id_menu INT DEFAULT NULL,
@@ -56,18 +57,18 @@ CREATE TABLE seguridad.permisos_roles(
 );
 --Tabla: Vinculacion de permisos de las acciones a Usuarios(Permisos personalizados por usuarios)
 CREATE TABLE seguridad.permisos_usuarios(
-	id_permiso_accion BIGSERIAL PRIMARY KEY,
-	id_tipo_permiso INT DEFAULT NULL,
+	id_permiso_usuario BIGSERIAL PRIMARY KEY,
+	id_permiso INT DEFAULT NULL,
 	id_usuario INT DEFAULT NULL,
 	id_menu INT DEFAULT NULL,
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
 	activo BOOLEAN NOT NULL DEFAULT TRUE
 );
---Tabla: Tipos de Permisos
-CREATE TABLE seguridad.tipos_permisos(
-	id_tipo_permiso BIGSERIAL PRIMARY KEY,
-	nombre_tipo_permiso VARCHAR(150),
+--Tabla: Permisos
+CREATE TABLE seguridad.permisos(
+	id_permiso BIGSERIAL PRIMARY KEY,
+	nombre_permiso VARCHAR(150),
 	descripcion TEXT DEFAULT NULL,
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
@@ -77,6 +78,15 @@ CREATE TABLE seguridad.tipos_permisos(
 CREATE TABLE seguridad.tipos_usuarios(
 	id_tipo_usuario BIGSERIAL PRIMARY KEY,
 	nombre_tipo_usuario VARCHAR(150) NOT NULL,
+	descripcion TEXT DEFAULT NULL,
+	fecha_registro TIMESTAMP DEFAULT NOW(),
+	fecha_actualizacion TIMESTAMP DEFAULT NULL,
+	activo BOOLEAN NOT NULL DEFAULT TRUE
+);
+--Tabla: Tipos de Roles
+CREATE TABLE seguridad.roles(
+	id_rol BIGSERIAL PRIMARY KEY,
+	nombre_rol VARCHAR(150) NOT NULL,
 	descripcion TEXT DEFAULT NULL,
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
