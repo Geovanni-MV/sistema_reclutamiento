@@ -9,6 +9,39 @@ class VacantesModel extends Model {
     protected $primaryKey = "id_vacante";
     public $timestamps = false;
 
+    protected $fillable = [
+        //Relacion con Empresas
+        'id_empresa',
+        'id_sede',
+        //Datos informativos de la vacante parael candidato
+        'nombre_vacante',
+        'descripcion',
+        'dias_entrevista',
+        'horario_entrevista',
+        'direccion_emtrevista',
+        'referencia_ubicacion',
+        'id_modalidad',
+        'id_tipo_jornada',
+        'id_tipo_turno',
+        
+        //Gestor de Horarios -- MATUTINO
+        'tiene_turno_matutino',
+        'horario_matutino',
+        'comentario_extra_horario_matutino',
+        //Gestor de Horarios -- VESPERTINO
+        'tiene_turno_vespertino',
+        'horario_vespertino',
+        'comentario_extra_horario_vespertino',
+        //Gestor de Horarios -- NOCTURNO
+        'tiene_turno_nocturno',
+        'horario_nocturno',
+        'comentario_extra_horario_nocturno',
+
+        'fecha_registro',
+        'fecha_actualizacion',
+        'activo'
+    ];
+
     public static function consultarVacantes(){
         return self::query()
             ->leftJoin('reclutamiento.empresas AS re', 'reclutamiento.vacantes.id_empresa', '=', 're.id_empresa')
@@ -38,125 +71,6 @@ class VacantesModel extends Model {
         $resultado = DB::select('select * from reclutamiento.datos_vacante_candidato(?, ?, ?)', [$id_empresa, $id_vacante, $id_estatus_vacante]);
         
         return (isset($resultado[0])) ? $resultado[0] : [] ;
-    }
-
-    public static function registrarActualizarVacante(
-        $id_vacante,
-        $id_empresa,
-        $nombre_vacante,
-        $descripcion,
-        $dias_entrevista,
-        $horario_entrevista,
-        $ubicacion_municipio,
-        $ubicacion_colonia,
-        $referencia_ubicacion,
-        $direccion,
-        $id_modalidad,
-        $id_tipo_jornada,
-        $id_tipo_turno,
-        $tiene_turno_matutino,
-        $horario_matutino,
-        $comentario_extra_horario_matutino,
-        $tiene_turno_vespertino,
-        $horario_vespertino,
-        $comentario_extra_horario_vespertino,
-        $tiene_turno_nocturno,
-        $horario_nocturno,
-        $comentario_extra_horario_nocturno,
-        $dias_jornada,
-        $sueldo_semanal,
-        $sueldo_quincenal,
-        $sueldo_mensual,
-        $numero_vacantes_disponibles,
-        $edad_minima,
-        $edad_maxima,
-        $id_genero_admitido,
-        $id_escolaridad_min,
-        $id_escolaridad_max,
-        $requiere_carta_laboral,
-        $requiere_carta_recomendacion,
-        $requiere_rfc,
-        $requiere_nss
-    ) {
-        $resultado = DB::select('
-            SELECT * FROM reclutamiento.registrar_actualizar_vacante(
-                ?::INT,
-                ?::INT,
-                ?::VARCHAR(150),
-                ?::TEXT,
-                ?::VARCHAR(150),
-                ?::VARCHAR(150),
-                ?::VARCHAR(150),
-                ?::VARCHAR(150),
-                ?::VARCHAR(150),
-                ?::TEXT,
-                ?::INT,
-                ?::INT,
-                ?::INT,
-                ?::SMALLINT,
-                ?::VARCHAR(150),
-                ?::TEXT,
-                ?::SMALLINT,
-                ?::VARCHAR(150),
-                ?::TEXT,
-                ?::SMALLINT,
-                ?::VARCHAR(150),
-                ?::TEXT,
-                ?::VARCHAR(150),
-                ?::NUMERIC(10,2),
-                ?::NUMERIC(10,2),
-                ?::NUMERIC(10,2),
-                ?::INT,
-                ?::INT,
-                ?::INT,
-                ?::INT,
-                ?::INT,
-                ?::INT,
-                ?::SMALLINT,
-                ?::SMALLINT,
-                ?::SMALLINT,
-                ?::SMALLINT
-            );
-        ', [
-            $id_vacante,
-            $id_empresa,
-            $nombre_vacante,
-            $descripcion,
-            $dias_entrevista,
-            $horario_entrevista,
-            $ubicacion_municipio,
-            $ubicacion_colonia,
-            $referencia_ubicacion,
-            $direccion,
-            $id_modalidad,
-            $id_tipo_jornada,
-            $id_tipo_turno,
-            $tiene_turno_matutino,
-            $horario_matutino,
-            $comentario_extra_horario_matutino,
-            $tiene_turno_vespertino,
-            $horario_vespertino,
-            $comentario_extra_horario_vespertino,
-            $tiene_turno_nocturno,
-            $horario_nocturno,
-            $comentario_extra_horario_nocturno,
-            $dias_jornada,
-            $sueldo_semanal,
-            $sueldo_quincenal,
-            $sueldo_mensual,
-            $numero_vacantes_disponibles,
-            $edad_minima,
-            $edad_maxima,
-            $id_genero_admitido,
-            $id_escolaridad_min,
-            $id_escolaridad_max,
-            $requiere_carta_laboral,
-            $requiere_carta_recomendacion,
-            $requiere_rfc,
-            $requiere_nss
-        ]);
-
-        return $resultado[0] ?? null;
     }
 
 }

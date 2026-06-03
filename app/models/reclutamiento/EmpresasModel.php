@@ -8,10 +8,28 @@ class EmpresasModel extends Model {
     protected $table = "reclutamiento.empresas";
     protected $primaryKey = "id_empresa";
     public $timestamps = false;
-
+    protected $fillable = [
+        'nombre_empresa',
+        'fecha_registro',
+        'fecha_actualizacion',
+        'activo'
+    ];
     
     public static function obtenerDatos(array $filtros = []){
         $query = Self::query();
+        //FILTROS
+        if (
+            isset($filtros['buscador']) &&
+            trim($filtros['buscador']) !== ''
+        ) {
+
+            $query->where(
+                'nombre_empresa',
+                'ILIKE',
+                '%' . trim($filtros['buscador']) . '%'
+            );
+
+        }
 
         if(isset($filtros['activo'])){
             if(!empty($filtros['activo'])){

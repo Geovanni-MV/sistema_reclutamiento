@@ -25,7 +25,7 @@ CREATE TABLE reclutamiento.candidatos (
 	id_estatus_nss int NOT NULL,
     fecha_registro TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     fecha_actualizacion TIMESTAMP DEFAULT NULL,
-    activo SMALLINT NOT NULL DEFAULT 1
+    activo BOOLEAN DEFAULT TRUE
 );
 
 
@@ -39,7 +39,7 @@ CREATE TABLE  reclutamiento.postulaciones (
 	fecha_entrevista DATE NOT NULL,
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
-	activo SMALLINT NOT NULL DEFAULT 1
+	activo BOOLEAN DEFAULT TRUE
 );
 --Tabla: Citas
 CREATE TABLE catalogos.citas(
@@ -57,6 +57,7 @@ CREATE TABLE reclutamiento.vacantes(
 	id_vacante BIGSERIAL PRIMARY KEY,
 	--Relacion con Empresa
 	id_empresa INT NOT NULL,--id empresa 1: DUNOSUSA
+	id_sede INT DEFAULT NULL,
 	--Datos informativos de la vacante para el candidato
 	nombre_vacante VARCHAR(150) NOT NULL, --DATO OBLIGATORIO
 	descripcion TEXT DEFAULT '', --OPCIONAL
@@ -70,15 +71,15 @@ CREATE TABLE reclutamiento.vacantes(
 	id_tipo_jornada INT DEFAULT 0,
 	id_tipo_turno INT DEFAULT 0,
 	--Gestor de Horarios -- Matutino
-	tiene_turno_matutino SMALLINT DEFAULT 0,
+	tiene_turno_matutino BOOLEAN DEFAULT FALSE,
 	horario_matutino VARCHAR(150) DEFAULT '',
 	comentario_extra_horario_matutino TEXT DEFAULT '',
 	--Vespertino
-	tiene_turno_vespertino SMALLINT DEFAULT 0,
+	tiene_turno_vespertino BOOLEAN DEFAULT FALSE,
 	horario_vespertino VARCHAR(150) DEFAULT '',
 	comentario_extra_horario_vespertino TEXT DEFAULT '',
 	--Nocturno
-	tiene_turno_nocturno SMALLINT DEFAULT 0,
+	tiene_turno_nocturno BOOLEAN DEFAULT FALSE,
 	horario_nocturno VARCHAR(150) DEFAULT '',
 	comentario_extra_horario_nocturno TEXT DEFAULT '',
 	dias_jornada VARCHAR(150) DEFAULT '',
@@ -94,10 +95,10 @@ CREATE TABLE reclutamiento.vacantes(
 	id_genero_admitido INT DEFAULT 0, --Masculino/Femenino/Ambos
 	id_escolaridad_min INT DEFAULT 0, --Determinar alguna o sin importancia
 	id_escolaridad_max INT DEFAULT 0, --Determinar alguna o sin importancia
-	requiere_carta_laboral SMALLINT DEFAULT 0, -- 0: No requiere - 1: Si requiere
-	requiere_carta_recomendacion SMALLINT DEFAULT 0, -- 0: No requiere - 1: Si requiere
-	requiere_rfc SMALLINT DEFAULT 0, -- 0: No requiere - 1: Si requiere
-	requiere_nss SMALLINT DEFAULT 0, -- 0: No requiere - 1: Si requiere
+	requiere_carta_laboral BOOLEAN DEFAULT FALSE, -- 0: No requiere - 1: Si requiere
+	requiere_carta_recomendacion BOOLEAN DEFAULT FALSE, -- 0: No requiere - 1: Si requiere
+	requiere_rfc BOOLEAN DEFAULT FALSE, -- 0: No requiere - 1: Si requiere
+	requiere_nss BOOLEAN DEFAULT FALSE, -- 0: No requiere - 1: Si requiere
 	--Extras
 	id_estatus_vacante INT DEFAULT 1, --Abierta/Cerrada
 	--Control de cambios
@@ -115,17 +116,33 @@ CREATE TABLE reclutamiento.vacantes_localidades(
 	id_localidad INT NOT NULL,
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
-	activo SMALLINT NOT NULL DEFAULT 1
+	activo BOOLEAN DEFAULT TRUE
 );
 --Tabla: Empresas
 CREATE TABLE reclutamiento.empresas(
 	id_empresa BIGSERIAL PRIMARY KEY,
 	nombre_empresa VARCHAR(150) NOT NULL,
-	img_logo_url TEXT NOT NULL,
+	img_logo_url TEXT DEFAULT NULL,
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
-	activo SMALLINT NOT NULL DEFAULT 1
+	activo BOOLEAN DEFAULT TRUE
 );
+--Tabla: Sedes
+CREATE TABLE reclutamiento.sedes(
+	id_sede BIGSERIAL PRIMARY KEY,
+	id_empresa INT NOT NULL,
+	nombre_sede VARCHAR(150) NOT NULL,
+	direccion TEXT NOT NULL,
+	colonia VARCHAR(150) NOT NULL,
+	id_municipio INT NOT NULL,
+	id_estatu INT NOT NULL,
+	codigo_postal varchar(10) NOT NULL,
+	latitud TEXT NOT NULL,
+	longitud TEXT NOT NULL,
+	fecha_registro TIMESTAMP DEFAULT NOW(),
+	fecha_actualizacion TIMESTAMP DEFAULT NULL,
+	activo BOOLEAN DEFAULT TRUE
+)
 --Preguntas personalizadas para empresas
 CREATE TABLE reclutamiento.preguntas_personalizadas_empresas(
 	id_pregunta_personalizada_empresa BIGSERIAL PRIMARY KEY,
@@ -140,7 +157,7 @@ CREATE TABLE reclutamiento.preguntas_personalizadas_empresas(
 	orden INT NOT NULL DEFAULT 1,
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
-	activo SMALLINT NOT NULL DEFAULT 1
+	activo BOOLEAN DEFAULT TRUE
 );
 --Preguntas personalizadas para vacantes
 CREATE TABLE reclutamiento.preguntas_personalizadas_vacantes(
@@ -156,7 +173,7 @@ CREATE TABLE reclutamiento.preguntas_personalizadas_vacantes(
 	orden INT NOT NULL DEFAULT 1,
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
-	activo SMALLINT NOT NULL DEFAULT 1
+	activo BOOLEAN DEFAULT TRUE
 );
 --Tipos de condicionales(Datos Kernel)
 CREATE TABLE reclutamiento.tipos_condicionales(
@@ -165,7 +182,7 @@ CREATE TABLE reclutamiento.tipos_condicionales(
 	operador_logica VARCHAR(150) DEFAULT '',
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
-	activo SMALLINT NOT NULL DEFAULT 1
+	activo BOOLEAN DEFAULT TRUE
 );
 INSERT INTO reclutamiento.tipos_condicionales(nombre_condicional, operador_logica)
 VALUES

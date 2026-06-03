@@ -39,7 +39,40 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
      * Esquema de Reclutamiento
      */
     $apiGroup->group('/reclutamiento', function(RouteCollectorProxy $schemaGroup){
-
+        /**
+         * EMPRESAS
+         */
+        $schemaGroup->group('/empresas', function(RouteCollectorProxy $entityGroup){
+            //OBTENER DATOS
+            $entityGroup->get('/obtenerdatos', EmpresaController::class . ':obtenerDatos')->setName('api.reclutamiento.empresas.obtenerdatos');
+            //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
+            $entityGroup->post('/guardardatos', EmpresaController::class . ':guardarDatos')->setName('api.reclutamiento.empresas.guardardatos');
+            //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
+            $entityGroup->post('/cambiarestatus', EmpresaController::class . ':cambiarEstatus')->setName('api.reclutamiento.empresas.cambiarestatus');
+        });
+        /**
+         * VACANTES
+         */
+        $schemaGroup->group('/vacantes', function(RouteCollectorProxy $entityGroup){
+            //OBTENER DATOS
+            $entityGroup->get('/obtenerdatos', VacanteController::class . ':obtenerDatos')->setName('api.reclutamiento.vacantes.obtenerdatos');
+            //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
+            $entityGroup->post('/guardardatos', VacanteController::class . ':guardarDatos')->setName('api.reclutamiento.vacantes.guardardatos');
+            //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
+            $entityGroup->post('/cambiarestatus', VacanteController::class . ':cambiarEstatus')->setName('api.reclutamiento.vacantes.cambiarestatus');
+        });
+        /**
+         * VACANTES
+         */
+        /*
+        $schemaGroup->group('/vacantes', function(RouteCollectorProxy $entityGroup){
+            //OBTENER DATOS
+            $entityGroup->get('/obtenerdatos', EmpresaController::class . ':obtenerDatos')->setName('api.reclutamiento.vacantes.obtenerdatos');
+            //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
+            $entityGroup->post('/guardardatos', EmpresaController::class . ':guardarDatos')->setName('api.reclutamiento.vacantes.guardardatos');
+            //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
+            $entityGroup->post('/cambiarestatus', EmpresaController::class . ':cambiarEstatus')->setName('api.reclutamiento.vacantes.cambiarestatus');
+        });*/
     });
     
     /**

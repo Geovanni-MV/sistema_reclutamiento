@@ -13,9 +13,14 @@ use Illuminate\Database\Capsule\Manager as DB;
 
 class EmpresaController extends BaseController{
 
-    public function empresasView(Request $request, Response $response, $args){
+    public function renderModule(Request $request, Response $response, $args){
         $template_vars = [
-        ];/*
+            "titulo" => "Empresas",
+            "titulo_tabla" => "Registros de Empresas",
+            "esquema" => "Reclutamiento",
+            "entidad" => "Empresas"
+        ];
+        /*
         session_start();
         $usuario = $_SESSION['usuario'] ?? [];
         if(empty($usuario)){
@@ -29,173 +34,258 @@ class EmpresaController extends BaseController{
         return Twig::fromRequest($request)->render($response, '/modulos/reclutamiento/empresas.twig', $template_vars);
     }
 
-    public function obtenerEmpresas(Request $request, Response $response, $args) {
-        try{
-            $res = [
-                'estatus' => true,
-                'mensaje' => 'Pendiente',
-                'mensajes_error' => [],
-                'data' => []
-            ];
-            $empresas = EmpresasModel::orderBy('id_empresa', 'ASC')->get();
-            $res['data'] = $empresas;
-            $res['mensaje'] = (count($empresas) > 0) ? 'Datos encontrados.' : 'Sin datos encontrados.';
-            
-        }catch(\Exception $e){
-            $mensaje = 'Error en línea: ' . $e->getLine(). ' '. $e->getMessage();
-            $res['estatus'] = 0;
-            $res['mensaje'] = $mensaje;
-            $res['data'] = [];
+    /**
+     * Obtiene Datos de la Entidad(Filtros opcionales)
+     */ 
+    public function obtenerDatos(Request $request, Response $response, $args)
+    {
+        //Inicializa datos de response
+        $code = 200;
+        $res = [
+            "estatus" => true,
+            "mensaje" => "Operación pendiente",
+            "data" => [],
+            "detalles" => []
+        ];
 
-            return $this->jsonResponse($response, $res, 500);
+        try {
+            //Obtiene los parametros del endpoint
+            $parametros = $request->getQueryParams();
+            $filtros = [];
+            if(isset($parametros['buscador'])){
+                $filtros['buscador']=$parametros['buscador'];
+            }
+            if(isset($parametros['activo'])){
+                $filtros['activo']=$parametros['activo'];
+            }
+            /** datos paginados */
+            $res['data'] = EmpresasModel::obtenerDatos($filtros);
+
+            $res['mensaje'] = (count($res['data']) > 0) ? "Datos encontrados." : "Sin datos";
+        } catch (\Throwable $e) {
+            $res['estatus'] = false;
+            $res['mensaje'] = IS_PRODUC
+                ? "Error interno en el servidor, contacte con el administrador."
+                : $e->getMessage();
+
+            $code = 500;
+
+            $res['detalles'] = IS_PRODUC
+                ? new \stdClass()
+                : [
+                    "error" => [
+                        "mensaje_error" => $e->getMessage(),
+                        "archivo" => $e->getFile(),
+                        "linea" => $e->getLine()
+                    ]
+                ];
         }
-        return $this->jsonResponse($response, $res);
-    }
 
-     /**
-     * Realiza la busqueda de cualquier tipo de empresa(activo o inacivo)
+        return $this->jsonResponse($response, $res, $code);
+    }
+    /**
+     * Registrar/actualiza datos de la entidad
      */
-    public function obtenerEmpresa(Request $request, Response $response, $args) {
-        try{
-            $res = [
-                'estatus' => 1,
-                'mensaje' => 'Pendiente',
-                'mensajes_error' => [],
-                'data' => []
-            ];
-            
-            $datos = $request->getQueryParams();
-            if(!isset($datos['id_empresa'])){
-                array_push($res['mensajes_error'], 'Falta el id de la empresa.');
-            }else{
-                if(!is_numeric($datos['id_empresa'])){
-                    array_push($res['mensajes_error'], 'El id de la empresa no es de tipo numérico.');
-                }
-            }
-            if(count($res['mensajes_error']) > 0){
-                $res['estatus'] = 0;
-                $res['mensaje'] = 'Error en la peticion';
-            }else{
-                
-                $empresa = EmpresasModel::where('id_empresa', $datos['id_empresa'])->first();
-                $res['data'] = $empresa ?? [];
-                if($res['data']){
-                    $res['mensaje'] = 'Datos encontrados.';
-                }else{
-                    $res['mensaje'] = 'Sin datos encontrados.';
-                }
-                
-            }
-            
-            
-        }catch(\Exception $e){
-            $mensaje = 'Error en línea: ' . $e->getLine(). ' '. $e->getMessage();
-            $res['estatus'] = 0;
-            $res['mensaje'] = $mensaje;
-            $res['data'] = [];
-
-            return $this->jsonResponse($response, $res, 500);
-        }
-        return $this->jsonResponse($response, $res);
-    }
-
     public function guardarDatos(Request $request, Response $response, $args){
+        $code = 200;
+        $detalles_campos = [];
+        $res =  [
+            "estatus" => true,
+            "mensaje" => "Operación pendiente",
+            "data" => [],
+            "detalles" => []
+        ];
         try{
-            $res = [
-                'estatus' => true,
-                'mensaje' => 'Pendiente',
-                'mensajes_error' => [],
-                'data' => []
-            ];
             $helpers = new Helpers();
             $datos = json_decode($request->getBody()->getContents(), true);
             //Datos Formato
             //Id Empresa
-            $id_empresa = (isset($datos['id_empresa'])) ? trim($datos['id_empresa']) : 0;
+            $id_empresa = (isset($datos['id_empresa'])) ? $datos['id_empresa'] : 0;
             //Nombre empresa
             $nombre_empresa = (isset($datos['nombre_empresa'])) ? trim($datos['nombre_empresa']) : '';
-            if(!is_numeric($id_empresa)){
-                array_push($res['mensajes_error'], 'El id de la empresa debe ser numérico.');
-            }
             if(empty($nombre_empresa)){
-                array_push($res['mensajes_error'], 'El nombre de la empresa es requerido.');
+                array_push($detalles_campos, [
+                        "campo" => "nombre_empresa",
+                        "mensaje" => "El nombre de la empresa es requerido."
+                    ]);
             }
-            //Si mensajes_error tiene indices generar estatus false
-            if(count($res['mensajes_error']) > 0){
-                $res['estatus'] = false;
-                $res['mensaje'] = 'Faltan datos.';
-            }
-            //Si el estatus es true genera la peticion a la bd
-            if($res['estatus']){
-                $respuesta_peticion = EmpresasModel::registrarActualizarEmpresa($id_empresa, $nombre_empresa);
-                //Se genera la respuesta de acuerdo al return de la funcion en postgresql
-                $res['estatus'] = $respuesta_peticion->estatus;
-                $res['mensaje'] = $respuesta_peticion->mensaje;
-                $res['mensajes_error'] = $helpers->parsePgArray($respuesta_peticion->errores);
-            }
-        }catch(\Exception $e){
-            $message = 'Error en línea: ' . $e->getLine(). ' '. $e->getMessage();
-            $res['estatus'] = false;
-            $res['mensaje'] = 'Error';
-            array_push($res['mensajes_error'], $message);
-            $res['data'] = [];
-            return $this->jsonResponse($response, $res, 500);
-        }
-        return $this->jsonResponse($response, $res);
-    }
-
-    public function cambiarEstatus(Request $request, Response $response, $args){
-        try{
-            $res = [
-                'estatus' => true,
-                'mensaje' => 'Pendiente',
-                'mensajes_error' => [],
-                'data' => []
-            ];
-            $datos = json_decode($request->getBody()->getContents(), true);
-            $id_empresa = (!empty($datos['id_empresa'])) ? $datos['id_empresa'] :  0;
-            $cambio_estatus = strval($datos['estatus_cambio']) ?? "";
             if(!is_numeric($id_empresa)){
-                array_push($res['mensajes_error'], 'El id de la empresa debe ser numérico');
-            }
-            if(!is_numeric($cambio_estatus)){
-                array_push($res['mensajes_error'], 'El cambio de estatus debe ser numérico');
-            }else{
-                if($cambio_estatus != 1 && $cambio_estatus != 0){
-                    array_push($res['mensajes_error'], 'El estatus no es valido, se usa formato de 1 y/o 0.');
-                }
+                array_push($detalles_campos, [
+                        "campo" => "id_empresa",
+                        "mensaje" => "El id de la empresa debe ser numérico."
+                    ]);
             }
             //Si mensajes_error tiene indices generar estatus false
-            if(count($res['mensajes_error']) > 0){
+            if(count($detalles_campos) > 0){
                 $res['estatus'] = false;
-                $res['mensaje'] = 'Faltan datos.';
+                $res['mensaje'] = "Operación inválida.";
+                $code = 400;
+                $res['detalles'] = [
+                    'detalles_campos' => $detalles_campos
+                ];
             }
             //Si el estatus es true genera la peticion a la bd
             if($res['estatus']){
-                $empresa_cambio_estatus = EmpresasModel::where('id_empresa', $id_empresa)->first();
-                if(!empty($empresa_cambio_estatus)){
-                    $empresa_cambio_estatus->activo = $cambio_estatus;
-                    $empresa_cambio_estatus->fecha_actualizacion = date('Y-m-d H:i:s');
-                    if($empresa_cambio_estatus->save()){
-                        $res['estatus'] = true;
-                        $res['mensaje'] = 'Se cambio el estatus exitosamente.';
-                    }else{
+                //Si id_empresa es 0 se realiza INSERT
+                if($id_empresa == 0){
+                    //Validacion de duplicidad
+                    $registro_existente = EmpresasModel::whereRaw('LOWER(nombre_empresa) = ? ',[mb_strtolower(trim($nombre_empresa))])->first();
+                    //Si existe se reasignan los datos de respuesta
+                    if($registro_existente){
                         $res['estatus'] = false;
-                        $res['mensaje'] = 'No se realizo el cambio de estatus.';
+                        $res['mensaje'] = "Empresa ya registrada";
+                        $code = 409;
+                        $res['detalles'] = [
+                            "mensaje" => "La empresa con el nombre introducido ya esta registrado y no paso filtro de duplicidad, verifique con los siguientes datos.",
+                            "registro_existente" => $registro_existente
+                        ];
+                    //Si no, genera el insert y se reasignan los datos de respuesta
+                    }else{
+                        $insert = EmpresasModel::create([
+                            'nombre_empresa' => $nombre_empresa
+                        ]);
+                        $res['estatus'] = true;
+                        $res['mensaje'] = "Datos guardados correctamente.";
+                        $res['data'] = $insert;
+                    }
+                }
+                //Si el id_empresa es distinto a 0, ejecuta la actualizacion
+                if($id_empresa <> 0){
+                    //Validacion de duplicidad que no sea igual al id obtenido
+                    $registro_existente = EmpresasModel::whereRaw('LOWER(nombre_empresa) = ? AND id_empresa <> ?',[mb_strtolower(trim($nombre_empresa)), $id_empresa])->first();
+                    //Si existe se reasignan los datos  de respuesta
+                    if($registro_existente){
+                        $res['estatus'] = false;
+                        $res['mensaje'] = "Genero ya registrado";
+                        $code = 409;
+                        $res['detalles'] = [
+                            "mensaje" => "La empresa con el nombre introducido ya esta registrado y no paso filtro de duplicidad, verifique con los siguientes datos.",
+                            "registro_existente" => $registro_existente
+                        ];
+                    //Si no existe, se ejecuta la actualizacion
+                    }else{
+                        $update_data = EmpresasModel::find($id_empresa);
+                        if($update_data){
+                            $update_data->nombre_empresa = $nombre_empresa;
+                            $update_data->fecha_actualizacion = date('Y-m-d H:i:s');
+                            $update_data->save();
+                            $res['estatus'] = true;
+                            $res['mensaje'] = "Datos guardados correctamente.";
+                            $res['data'] = $update_data;
+                        }else{
+                            $res['estatus'] = false;
+                            $res['mensaje'] = "Empresa no encontrada";
+                            $code = 400;
+                            $res['detalles'] = [
+                                "mensaje" => "La empresa no fue encontrada, revice sus parametros."
+                            ];
+                        }
                     }
                 }
             }
-        }catch(\Exception $e){
-            $message = 'Error en línea: ' . $e->getLine(). ' '. $e->getMessage();
+        }catch(\Throwable $e){
             $res['estatus'] = false;
-            $res['mensaje'] = 'Error';
-            array_push($res['mensajes_error'], $message);
-            $res['data'] = [];
-            return $this->jsonResponse($response, $res, 500);
+            $res['mensaje'] = IS_PRODUC ? "Error interno en el servidor, contacte con el admnistrador." : $e->getMessage();
+            $code = 500; 
+            $res['detalles'] = IS_PRODUC ? new \stdClass() : [
+                "error" =>  [
+                    "mensaje_error" => $e->getMessage(),
+                    "archivo" => $e->getFile(),
+                    "linea" => $e->getLine()
+                ]
+            ];
         }
         return $this->jsonResponse($response, $res);
     }
-
+    /**
+     * Cambiar Estatus de la Entidad
+     */
+    public function cambiarEstatus(Request $request, Response $response, $args){
+        $code = 200;
+        $detalles_campos = [];
+        $res =  [
+            "estatus" => true,
+            "mensaje" => "Operación pendiente",
+            "data" => [],
+            "detalles" => []
+        ];
+        try{
+            $datos_obtenidos = json_decode($request->getBody()->getContents(), true);
+            //Asignacion de valores
+            $id_empresa = (isset($datos_obtenidos['id_empresa'])) ? $datos_obtenidos['id_empresa'] : 0;
+            $activo = filter_var($datos_obtenidos['activo'] ?? null, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+            //die(json_encode($activo));
+            //El id de la empresa debe ser numerico
+            if($id_empresa == 0){
+                array_push($detalles_campos, [
+                        "campo" => "id_empresa",
+                        "mensaje" => "El id de la empresa es obligatoria."
+                    ]);
+            }else{
+                if(!is_numeric($id_empresa)){
+                    array_push($detalles_campos, [
+                        "campo" => "id_empresa",
+                        "mensaje" => "El id de la empresa debe ser numerica."
+                    ]);
+                }
+            }
+            if($activo === null){
+                array_push($detalles_campos, [
+                        "campo" => "activo",
+                        "mensaje" => "El parametro activo es obligatorio."
+                    ]);
+            }else{
+                if(!is_bool($activo)){
+                    array_push($detalles_campos, [
+                        "campo" => "activo",
+                        "mensaje" => "El parametro activo debe ser de tipo booleano."
+                    ]);
+                }
+            }
+            //Si hay errores, reasignar valores de la repuesta
+            if(count($detalles_campos) > 0){
+                $res['estatus'] = false;
+                $res['mensaje'] = "Operación inválida.";
+                $code = 400;
+                $res['detalles'] = [
+                    'detalles_campos' => $detalles_campos
+                ];
+            }
+            if($res['estatus']){
+                $buscar_registro = EmpresasModel::where('id_empresa', $id_empresa)->first();
+                if($buscar_registro){
+                    $buscar_registro->activo = $activo;
+                    $buscar_registro->fecha_actualizacion = date('Y-m-d H:i:s');
+                    $buscar_registro->save();
+                    $res['estatus'] = true;
+                    $res['mensaje'] = "Datos guardados correctamente.";
+                    $res['data'] = $buscar_registro;
+                }else{
+                    $res['estatus'] = false;
+                    $res['mensaje'] = "Empresas no encontrada";
+                    $code = 400;
+                    $res['detalles'] = [
+                        "mensaje" => "La empresa no fue encontrada, revice sus parametros."
+                    ];
+                }
+            }
+        }catch(\Throwable $e){
+            $res['estatus'] = false;
+            $res['mensaje'] = IS_PRODUC ? "Error interno en el servidor, contacte con el admnistrador." : $e->getMessage();
+            $code = 500; 
+            $res['detalles'] = IS_PRODUC ? new \stdClass() : [
+                "error" =>  [
+                    "mensaje_error" => $e->getMessage(),
+                    "archivo" => $e->getFile(),
+                    "linea" => $e->getLine()
+                ]
+            ];
+        }
+        return $this->jsonResponse($response, $res, $code);
+    }
+    /**
+     * Registrar Logo de la Empresa
+     */
     public function subirLogo(Request $request, Response $response, $args){
         try{
             $res = [
@@ -271,7 +361,7 @@ class EmpresaController extends BaseController{
             ]);
 
             die(json_encode($datos));
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $message = 'Error en línea: ' . $e->getLine(). ' '. $e->getMessage();
             $res['estatus'] = false;
             $res['mensaje'] = 'Error';
@@ -281,28 +371,9 @@ class EmpresaController extends BaseController{
         }
         return $this->jsonResponse($response, $res, 500);
     }
-
-    /*  INICIALIZACIÓN DE FUNCIÓN
-
-    public function nombre(Request $request, Response $response, $args) {
-        try{
-            $res = [
-                'estatus' => 1,
-                'mensaje' => 'Pendiente',
-                'mensajes_error' => [],
-                'data' => []
-            ];
-        }catch(Exception $e){
-            $message = 'Error en línea: ' . $e->getLine(). ' '. $e->getMessage();
-            $res['estatus'] = false;
-            $res['mensaje'] = 'Error';
-            array_push($res['mensajes_error'], $message);
-            $res['data'] = [];
-            return $this->jsonResponse($response, $res, 500);
-        }
-        return $this->jsonResponse($response, $res);
-    }
-    */
+    /**
+     * Obtener preguntas personalizadas por empresa
+     */
     public function obtenerPregPerso(Request $request, Response $response, $args) {
         try{
             $res = [
@@ -334,7 +405,7 @@ class EmpresaController extends BaseController{
             }
             
             
-        }catch(\Exception $e){
+        }catch(\Throwable $e){
             $mensaje = 'Error en línea: ' . $e->getLine(). ' '. $e->getMessage();
             $res['estatus'] = 0;
             $res['mensaje'] = $mensaje;
@@ -344,121 +415,9 @@ class EmpresaController extends BaseController{
         }
         return $this->jsonResponse($response, $res);
     }
-
-    /*
-    public function registrarPreguntas(Request $request, Response $response, $args) {
-        try{
-            $res = [
-                'estatus' => 1,
-                'mensaje' => 'Pendiente',
-                'mensajes_error' => [],
-                'data' => []
-            ];
-            $helper = new Helpers();
-            $datos = json_decode($request->getBody()->getContents(), true);
-            $preguntas_format = [];
-            $opciones_format = [];
-            $id_empresa = (isset($datos['id_empresa'])) ? $datos['id_empresa'] : 0;
-            $preguntas = (isset($datos['preguntas'])) ? $datos['preguntas'] : [];
-
-            if(empty($preguntas)){
-                array_push($res['mensajes_error'], 'Las preguntas no se obtuvieron.');
-            }
-            if($id_empresa == 0){
-                array_push($res['mensajes_error'], 'Falta el id de la empresa.');
-            }else{
-                if(!is_numeric($id_empresa)){
-                    array_push($res['mensajes_error'], 'El id de la empresa debe ser numérico.');
-                }
-            }
-            if(count($res['mensajes_error']) > 0){
-                $res['estatus'] = false;
-                $res['mensaje'] = 'Faltan datos.';
-            }
-
-            if ($res['estatus'] == 1) {
-
-                foreach ($preguntas as $respuesta) {
-
-                    $opciones_format = [];
-
-                    $titulo_pregunta = trim($respuesta['titulo_pregunta'] ?? '');
-                    $descripcion = trim($respuesta['descripcion'] ?? '');
-                    $placeholder = trim($respuesta['placeholder'] ?? '');
-                    $condicional = trim($respuesta['condicional'] ?? 0);
-                    $valor_esperado_condicional = trim($respuesta['valor_esperado_condicional'] ?? '');
-                    $respuesta_requerida = $respuesta['respuesta_requerida'] ?? false;
-                    $id_tipo_respuesta = $respuesta['id_tipo_respuesta'] ?? 0;
-                    $opciones_respuesta = $respuesta['opciones_respuesta'] ?? [];
-
-                    if ($titulo_pregunta === '') {
-                        $res['mensajes_error'][] = 'El título de la pregunta es requerido.';
-                    }
-
-                    if (empty($id_tipo_respuesta)) {
-                        $res['mensajes_error'][] = 'El tipo de pregunta es requerido.';
-                        continue;
-                    }
-
-                    if (!is_numeric($id_tipo_respuesta)) {
-                        $res['mensajes_error'][] = 'El tipo de respuesta debe ser numérico.';
-                        continue;
-                    }
-
-                    $id_tipo_respuesta = (int) $id_tipo_respuesta;
-
-                    if (in_array($id_tipo_respuesta, [5, 6, 7], true)) {
-
-                        if (empty($opciones_respuesta) || !is_array($opciones_respuesta)) {
-                            $res['mensajes_error'][] = 'No se encontraron opciones para respuesta.';
-                            continue;
-                        }
-
-                        foreach ($opciones_respuesta as $opcion) {
-                            $texto = trim($opcion['texto'] ?? '');
-                            $valor = $texto !== '' ? $helper->generarValorOpcion($texto) : '';
-
-                            if ($texto === '') {
-                                $res['mensajes_error'][] = 'El texto de la opción es requerido.';
-                            }
-
-                            if ($valor === '') {
-                                $res['mensajes_error'][] = 'El valor de la opción es requerido.';
-                            }
-
-                            $opciones_format[] = [
-                                'texto' => $texto,
-                                'valor' => $valor
-                            ];
-                        }
-                    }
-
-                    $preguntas_format[] = [
-                        'titulo_pregunta' => $titulo_pregunta,
-                        'id_tipo_respuesta' => $id_tipo_respuesta,
-                        'opciones_respuesta' => $opciones_format
-                    ];
-                }
-
-                if (!empty($res['mensajes_error'])) {
-                    $res['estatus'] = 0;
-                    $res['mensaje'] = 'Error en la validación de preguntas.';
-                } else {
-                    $res['mensaje'] = 'Preguntas validadas correctamente.';
-                    $res['data'] = $preguntas_format;
-                }
-            }
-        }catch(Exception $e){
-            $message = 'Error en línea: ' . $e->getLine(). ' '. $e->getMessage();
-            $res['estatus'] = false;
-            $res['mensaje'] = 'Error';
-            array_push($res['mensajes_error'], $message);
-            $res['data'] = [];
-            return $this->jsonResponse($response, $res, 500);
-        }
-        return $this->jsonResponse($response, $res);
-    }*/
-
+    /**
+     * Registrar Preguntas Personalizadas Por Empresa
+     */
     public function registrarPreguntas(Request $request, Response $response, $args) {
         $res = [
             'estatus' => 1,

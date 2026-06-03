@@ -80,6 +80,14 @@ $app->group('/sistemareclu', function(RouteCollectorProxy $group){
 
 })->add(new AuthMiddleware());
 
+/**
+ *  Modulos fuera del sistem
+ */
+//LOGIN
+//$app->group('/login',  App\Controllers\Seguridad\AuthController::class  .  ":renderLogin")->setName('sistemareclu.view.login');
+//VACANTE FORM
+//$app->group('/vacante/form',  App\Controllers\Reclutamiento\VacanteController::class  .  ":renderLogin")->setName('sistemareclu.view.vacanteform');
+
 //$app->get('/postulacion/candidato', VacanteController::class . ":postulacionCandidatoView")->setName('view.postulacion');
 //
 //$app->get('/login', AuthController::class . ":loginView")->setName('view.login');
