@@ -11,11 +11,13 @@ class SedesModel extends Model {
         'nombre_sede',
         'direccion',
         'colonia',
-        'id_municipio',
-        'id_estatu',
+        'municipio',
+        'estado',
         'codigo_postal',
+        'referencia_ubicacion',
         'latitud',
         'longitud',
+        'admite_entrevistas',
         'fecha_registro',
         'fecha_actualizacion',
         'activo'
@@ -59,9 +61,13 @@ class SedesModel extends Model {
         }
 
         return $query
+            ->leftJoin('reclutamiento.empresas AS re', 're.id_empresa', '=', 'reclutamiento.sedes.id_empresa')
+            ->select('reclutamiento.sedes.*', 're.nombre_empresa')
             ->orderBy('id_sede', 'ASC')
             ->get();
     }
+
+    
 }
 
 ?>

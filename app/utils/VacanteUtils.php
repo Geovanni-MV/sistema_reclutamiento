@@ -6,19 +6,16 @@ class VacanteUtils {
             // Relación con Empresa - Sede
             'id_vacante' => $campos['id_vacante'] ?? 0,
             'id_empresa' => $campos['id_empresa'] ?? 0,
-            'id_sede' => $campos['id_sede'] ?? 0,
-
+            'id_sede_laburo' => $campos['id_sede_laburo'] ?? 0,
             // Datos informativos
             'nombre_vacante' => trim($campos['nombre_vacante'] ?? ''),
             'descripcion' => trim($campos['descripcion'] ?? ''),
             'dias_entrevista' => trim($campos['dias_entrevista'] ?? ''),
             'horario_entrevista' => trim($campos['horario_entrevista'] ?? ''),
-            'direccion_entrevista' => trim($campos['direccion_entrevista'] ?? ''),
-            'referencia_ubicacion_entrevista' => trim($campos['referencia_ubicacion_entrevista'] ?? ''),
+            'id_sede_entrevista' => $campos['id_sede_entrevista'] ?? 0,
             'id_modalidad' => $campos['id_modalidad'] ?? 0,
             'id_tipo_jornada' => $campos['id_tipo_jornada'] ?? 0,
             'id_tipo_turno' => $campos['id_tipo_turno'] ?? 0,
-
             // Horario Matutino
             'tiene_turno_matutino' => filter_var(
                 $campos['tiene_turno_matutino'] ?? null,
@@ -95,11 +92,11 @@ class VacanteUtils {
                 'msj_tipo' => 'El id de la empresa debe ser numerico'
             ],
             [
-                'nombre_campo' => 'id_sede',
+                'nombre_campo' => 'id_sede_laburo',
                 'tipo' => 'numerico',
                 'requerido' => true,
-                'msj_obligatorio' => 'El id de la sede es requerida',
-                'msj_tipo' => 'El id de la sede debe ser numerico'
+                'msj_obligatorio' => 'El id de la sede de laburo es requerida',
+                'msj_tipo' => 'El id de la sede de laburo debe ser numerico'
             ],
             [
                 'nombre_campo' => 'nombre_vacante',
@@ -120,10 +117,11 @@ class VacanteUtils {
                 'msj_obligatorio' => 'El horario de entrevista es obligatorio',
             ],
             [
-                'nombre_campo' => 'direccion_entrevista',
-                'tipo' => 'cadena_texto',
+                'nombre_campo' => 'id_sede_entrevista',
+                'tipo' => 'numerico',
                 'requerido' => true,
-                'msj_obligatorio' => 'La dirección de la entrevista es obligatoria',
+                'msj_obligatorio' => 'El id de la sede de entrevista es obligatorio',
+                'msj_tipo' => 'El id de la sede de entrevista debe ser numerico'
             ],
             [
                 'nombre_campo' => 'id_modalidad',

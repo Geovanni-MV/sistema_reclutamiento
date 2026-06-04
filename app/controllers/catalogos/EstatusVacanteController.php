@@ -59,9 +59,7 @@ class EstatusVacanteController extends BaseController {
 
         } catch (\Throwable $e) {
             $res['estatus'] = false;
-            $res['mensaje'] = IS_PRODUC
-                ? "Error interno en el servidor, contacte con el administrador."
-                : $e->getMessage();
+            $res['mensaje'] = "Error interno en el servidor, contacte con el admnistrador.";
 
             $code = 500;
 
@@ -223,7 +221,7 @@ class EstatusVacanteController extends BaseController {
 
         }catch(\Throwable $e){
             $res['estatus'] = false;
-            $res['mensaje'] = IS_PRODUC ? "Error interno en el servidor, contacte con el admnistrador." : $e->getMessage();
+            $res['mensaje'] = "Error interno en el servidor, contacte con el admnistrador.";
             $code = 500; 
             $res['detalles'] = IS_PRODUC ? new \stdClass() : [
                 "error" =>  [
@@ -310,7 +308,7 @@ class EstatusVacanteController extends BaseController {
             }
         }catch(\Throwable $e){
             $res['estatus'] = false;
-            $res['mensaje'] = IS_PRODUC ? "Error interno en el servidor, contacte con el admnistrador." : $e->getMessage();
+            $res['mensaje'] = "Error interno en el servidor, contacte con el admnistrador.";
             $code = 500; 
             $res['detalles'] = IS_PRODUC ? new \stdClass() : [
                 "error" =>  [

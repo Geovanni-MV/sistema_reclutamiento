@@ -12,18 +12,16 @@ class VacantesModel extends Model {
     protected $fillable = [
         //Relacion con Empresas
         'id_empresa',
-        'id_sede',
+        'id_sede_laburo',
         //Datos informativos de la vacante parael candidato
         'nombre_vacante',
         'descripcion',
         'dias_entrevista',
         'horario_entrevista',
-        'direccion_emtrevista',
-        'referencia_ubicacion',
+        'id_sede_entrevista',
         'id_modalidad',
         'id_tipo_jornada',
         'id_tipo_turno',
-        
         //Gestor de Horarios -- MATUTINO
         'tiene_turno_matutino',
         'horario_matutino',
@@ -36,14 +34,66 @@ class VacantesModel extends Model {
         'tiene_turno_nocturno',
         'horario_nocturno',
         'comentario_extra_horario_nocturno',
-
+        //Sueldos
+        'sueldo_semanal',
+        'sueldo_quincenal',
+        'sueldo_mensual',
+        //Numero de vacantes disponbles
+        'numero_vacantes_disponbles',
+        //Validaciones de datos
+        'edad_minima',
+        'edad_maxima',
+        'id_genero_admitido',
+        'id_escolaridad_min',
+        'id_escolaridad_max',
+        'requiere_carta_laboral',
+        'requiere_carta_recomendacion',
+        'requiere_rfc',
+        'requiere_nss',
+        //Estatus de Vacante
+        'id_estatus_vacante',
+        //Control de cambios
         'fecha_registro',
         'fecha_actualizacion',
         'activo'
     ];
 
-    public static function consultarVacantes(){
-        return self::query()
+    public static function obtenerDatos(array $filtros = [])
+    {
+        $query = self::query();
+        //BUSCAR POR MEDIO DEL NOMBRE
+        if(isset($filtros['buscador']) && trim($filtros['buscador']) !== ''){
+            $query->where('nombre_vacante', 'ILIKE', '%'.trim($filtros['buscador']).'%');
+        }
+        //BUSCAR POR ESTATUS DE VACANTE
+        if(isset($filtros['id_estatus_vacante'])){
+            if(is_array($filtros['id_estatus_vacante'])){
+                $query->whereIn('id_estatus_vacante', $filtros['id_estatus_vacante']);
+            }else{
+                $query->where('id_estatus_vacante', $filtros['id_estatus_vacante']);
+            }
+        }
+        //BUSCAR POR EMPRESA/s
+        if(isset($filtros['id_empresa'])){
+            if(is_array($filtros['id_empresa'])){
+                $query->whereIn('id_empresa', $filtros['id_empresa']);
+            }else{
+                $query->where('id_empresa', $filtros['id_empresa']);
+            }
+        }
+        //BUSCAR POR SEDE
+        if(isset($filtros['id_sede_laburo'])){
+            if(is_array($filtros['id_sede_laburo'])){
+                $query->whereIn('id_sede_laburo', $filtros['id_sede_laburo']);
+            }else{
+                $query->where('id_sede_laburo', $filtros['id_sede_laburo']);
+            }
+        }
+        //RELACIONES CON TABLAS FORANEAS
+        $query->with([
+                'sedeLaburo:id_sede,nombre_sede,direccion,colonia,municipio,estado,codigo_postal,referencia_ubicacion,latitud,longitud',
+                'sedeEntrevista:id_sede,nombre_sede,direccion,colonia,municipio,estado,codigo_postal,referencia_ubicacion,latitud,longitud'
+            ])
             ->leftJoin('reclutamiento.empresas AS re', 'reclutamiento.vacantes.id_empresa', '=', 're.id_empresa')
             ->leftJoin('catalogos.modalidades AS cm', 'reclutamiento.vacantes.id_modalidad', '=', 'cm.id_modalidad')
             ->leftJoin('catalogos.tipos_jornada AS ctj', 'reclutamiento.vacantes.id_tipo_jornada', '=', 'ctj.id_tipo_jornada')
@@ -51,7 +101,7 @@ class VacantesModel extends Model {
             ->leftJoin('catalogos.generos AS cg', 'reclutamiento.vacantes.id_genero_admitido', '=', 'cg.id_genero')
             ->leftJoin('catalogos.escolaridades AS cemin', 'reclutamiento.vacantes.id_escolaridad_min', '=', 'cemin.id_escolaridad')
             ->leftJoin('catalogos.escolaridades AS cemax', 'reclutamiento.vacantes.id_escolaridad_max', '=', 'cemax.id_escolaridad')
-            ->leftJoin('catalogos.estatus_vacante AS cev', 'reclutamiento.vacantes.id_estatus_vacante', '=', 'cev.id_estatus_vacante')
+            ->leftJoin('catalogos.estatus_vacantes AS cev', 'reclutamiento.vacantes.id_estatus_vacante', '=', 'cev.id_estatus_vacante')
             ->select(
                 'reclutamiento.vacantes.*',
                 'cm.nombre_modalidad AS tipo_modalidad',
@@ -61,9 +111,10 @@ class VacantesModel extends Model {
                 'cemin.nombre_escolaridad AS escolaridad_minima',
                 'cemax.nombre_escolaridad AS escolaridad_maxima',
                 'cev.nombre_estatus_vacante AS estatus_vacante'
-            )
-            ->orderBy('id_vacante')
-            ->get();
+            );
+            
+        return $query->orderBy('reclutamiento.vacantes.id_vacante', 'ASC')
+            ->get();;
     }
 
     public static function obtenerDatosParaFormulario(int $id_empresa, int $id_vacante, int $id_estatus_vacante = 0){
@@ -71,6 +122,12 @@ class VacantesModel extends Model {
         $resultado = DB::select('select * from reclutamiento.datos_vacante_candidato(?, ?, ?)', [$id_empresa, $id_vacante, $id_estatus_vacante]);
         
         return (isset($resultado[0])) ? $resultado[0] : [] ;
+    }
+    public function sedeLaburo(){
+        return $this->belongsTo(SedesModel::class,'id_sede_laburo', 'id_sede');
+    }
+    public function sedeEntrevista(){
+        return $this->belongsTo(SedesModel::class,'id_sede_entrevista', 'id_sede');
     }
 
 }

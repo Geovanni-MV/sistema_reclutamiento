@@ -8,6 +8,7 @@ use App\Controllers\Reclutamiento\EmpresaController;
 use App\Controllers\Reclutamiento\VacanteController;
 use App\Controllers\Reclutamiento\TipoCampoController;
 use App\Controllers\Reclutamiento\TipoCondicionalController;
+use App\Controllers\Reclutamiento\SedeController;
 /**
  * Controladores del Esquema de Catalogos
  */
@@ -51,6 +52,17 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
             $entityGroup->post('/cambiarestatus', EmpresaController::class . ':cambiarEstatus')->setName('api.reclutamiento.empresas.cambiarestatus');
         });
         /**
+         * SEDES
+         */
+        $schemaGroup->group('/sedes', function(RouteCollectorProxy $entityGroup){
+            //OBTENER DATOS
+            $entityGroup->get('/obtenerdatos', SedeController::class . ':obtenerDatos')->setName('api.reclutamiento.sedes.obtenerdatos');
+            //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
+            $entityGroup->post('/guardardatos', SedeController::class . ':guardarDatos')->setName('api.reclutamiento.sedes.guardardatos');
+            //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
+            $entityGroup->post('/cambiarestatus', SedeController::class . ':cambiarEstatus')->setName('api.reclutamiento.sedes.cambiarestatus');
+        });
+        /**
          * VACANTES
          */
         $schemaGroup->group('/vacantes', function(RouteCollectorProxy $entityGroup){
@@ -58,6 +70,8 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
             $entityGroup->get('/obtenerdatos', VacanteController::class . ':obtenerDatos')->setName('api.reclutamiento.vacantes.obtenerdatos');
             //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
             $entityGroup->post('/guardardatos', VacanteController::class . ':guardarDatos')->setName('api.reclutamiento.vacantes.guardardatos');
+            //CAMBIA LOS EL ESTATUS DE VACANTE
+            $entityGroup->post('/cambiarestatusvacante', VacanteController::class . ':cambiarEstatusVacante')->setName('api.reclutamiento.vacantes.cambiarestatusvacante');
             //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
             $entityGroup->post('/cambiarestatus', VacanteController::class . ':cambiarEstatus')->setName('api.reclutamiento.vacantes.cambiarestatus');
         });

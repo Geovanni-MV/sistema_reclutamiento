@@ -13,6 +13,7 @@ use App\Models\Catalogos\GenerosModel;
 use App\Models\Catalogos\TiposJornadaModel;
 use App\Models\Catalogos\TiposTurnoModel;
 use App\Models\Catalogos\ModalidadesModel;
+use App\Models\Catalogos\EstatusVacantesModel;
 use App\Models\Reclutamiento\PreguntasPersonalizadasVacantesModel;
 use App\Models\Reclutamiento\OpcionesRespuestaPreguntasVacantesModel;
 use App\Models\Reclutamiento\PreguntasPersonalizadasEmpresaModel;
@@ -71,26 +72,52 @@ class VacanteController extends BaseController{
         //die(json_encode($template_vars));
     }
 
-    public function obtenerVacantes(Request $request, Response $response, $args) {
+    public function obtenerDatos(Request $request, Response $response, $args) {
+        //Inicializa datos de response
+        $code = 200;
         $res = [
-                'estatus' => true,
-                'mensaje' => 'Pendiente',
-                'mensajes_error' => [],
-                'data' => []
-            ];
+            "estatus" => true,
+            "mensaje" => "Operación pendiente",
+            "data" => [],
+            "detalles" => []
+        ];
         try{
             
-            $vacantes = VacantesModel::consultarVacantes();
-            $res['data'] = $vacantes;
-            $res['mensaje'] = (count($vacantes) > 0) ? 'Datos encontrados.' : 'Sin datos encontrados.';
-            
-        }catch(\Exception $e){
-            $mensaje = 'Error en línea: ' . $e->getLine(). ' '. $e->getMessage();
-            $res['estatus'] = 0;
-            $res['mensaje'] = $mensaje;
-            $res['data'] = [];
+            //Obtiene los parametros del endpoint
+            $parametros = $request->getQueryParams();
+            $filtros = [];
+            if(isset($parametros['buscador'])){
+                $filtros['buscador']=$parametros['buscador'];
+            }
+            if(isset($parametros['id_estatus_vacante'])){
+                $filtros['id_estatus_vacante']=$parametros['id_estatus_vacante'];
+            }
+           
+            if(isset($parametros['id_empresa'])){
+                $filtros['id_empresa']=$parametros['id_empresa'];
+            }
+           
+            if(isset($parametros['id_sede_laburo'])){
+                $filtros['id_sede_laburo']=$parametros['id_sede_laburo'];
+            }
+           
+            $res['data'] = VacantesModel::obtenerDatos($filtros);
+            $res['mensaje'] = (count($res['data']) > 0) ? "Datos encontrados." : "Sin datos";
+        }catch(\Throwable $e){
+            $res['estatus'] = false;
+            $res['mensaje'] = "Error interno en el servidor, contacte con el admnistrador.";
 
-            return $this->jsonResponse($response, $res, 500);
+            $code = 500;
+
+            $res['detalles'] = IS_PRODUC
+                ? new \stdClass()
+                : [
+                    "error" => [
+                        "mensaje_error" => $e->getMessage(),
+                        "archivo" => $e->getFile(),
+                        "linea" => $e->getLine()
+                    ]
+                ];
         }
         return $this->jsonResponse($response, $res);
     }
@@ -180,18 +207,30 @@ class VacanteController extends BaseController{
                 ->first();
             if(!$validacion_empresa_existente){
                 array_push($detalles_campos, [
-                    "campo" => "id_sede",
+                    "campo" => "id_empresa",
                     "mensaje" => "La empresa introducida no existe o esta inactiva."
                 ]);
             }else{
-                $validacion_sede_existente = SedesModel::where('id_sede', $datos_vacante['id_sede'])
+                $validacion_sede_laburo_existente = SedesModel::where('id_sede', $datos_vacante['id_sede_laburo'])
+                ->where('id_empresa', $datos_vacante['id_empresa'])
+                ->where('admite_entrevistas', true)
+                ->where('activo', true)
+                ->first();
+                
+                if(!$validacion_sede_laburo_existente){
+                    array_push($detalles_campos, [
+                        "campo" => "id_sede_laburo",
+                        "mensaje" => "La sede de laburo introducida es invalida(inexiste/inactiva, no vinculada con la empresa introducida o no admite entrevistas)"
+                    ]);
+                }
+                $validacion_sede_entrevista_existente = SedesModel::where('id_sede', $datos_vacante['id_sede_entrevista'])
                 ->where('id_empresa', $datos_vacante['id_empresa'])
                 ->where('activo', true)
                 ->first();
-                if(!$validacion_sede_existente){
+                if(!$validacion_sede_entrevista_existente){
                     array_push($detalles_campos, [
-                        "campo" => "id_sede",
-                        "mensaje" => "La sede introducida no pertenece a la empresa, no existe o se encuentra inactivo."
+                        "campo" => "id_sede_entrevista",
+                        "mensaje" => "La sede de entrevista introducida es invalida(inexiste/inactiva, no vinculada con la empresa introducida o no admite entrevistas)"
                     ]);
                 }
             }
@@ -206,9 +245,114 @@ class VacanteController extends BaseController{
                 ];
             }
 
+            if($res['estatus']){
+                if($datos_vacante['id_vacante'] == 0){
+                    $insert = VacantesModel::create($datos_vacante);
+                    $res['estatus'] = true;
+                    $res['mensaje'] = "Datos guardados correctamente.";
+                    $res['data'] = $insert;
+                }
+            }
+
         }catch(\Throwable $e){
             $res['estatus'] = false;
-            $res['mensaje'] = IS_PRODUC ? "Error interno en el servidor, contacte con el admnistrador." : $e->getMessage();
+            $res['mensaje'] = "Error interno en el servidor, contacte con el admnistrador.";
+            $code = 500; 
+            $res['detalles'] = IS_PRODUC ? new \stdClass() : [
+                "error" =>  [
+                    "mensaje_error" => $e->getMessage(),
+                    "archivo" => $e->getFile(),
+                    "linea" => $e->getLine(),
+                    "datos_enviados"=>$datos_vacante
+                ]
+            ];
+        }
+        return $this->jsonResponse($response, $res);
+    }
+
+    public function cambiarEstatusVacante(Request $request, Response $response, $args){
+        $code = 200;
+        $detalles_campos = [];
+        $res =  [
+            "estatus" => true,
+            "mensaje" => "Operación pendiente",
+            "data" => [],
+            "detalles" => []
+        ];
+        try{
+            $datos_obtenidos = json_decode($request->getBody()->getContents(), true);
+            //Asignacion de valores
+            $id_vacante = (isset($datos_obtenidos['id_vacante'])) ? $datos_obtenidos['id_vacante'] : 0;
+            $id_estatus_vacante = (isset($datos_obtenidos['id_estatus_vacante'])) ? $datos_obtenidos['id_estatus_vacante'] : 0;
+            //Validaciones
+            
+            if($id_vacante == 0){
+                array_push($detalles_campos, [
+                    "campo" => "id_vacante",
+                    "mensaje" => "El id de la vacante es obligatoria."
+                ]);
+            }else{
+                if(!is_numeric($id_vacante)){
+                    array_push($detalles_campos, [
+                        "campo" => "id_vacante",
+                        "mensaje" => "El id de la vacante es debe ser numerica."
+                    ]);
+                }
+                
+            }
+            if($id_estatus_vacante == 0){
+                array_push($detalles_campos, [
+                    "campo" => "id_estatus_vacante",
+                    "mensaje" => "El id de la vacante es obligatoria."
+                ]);
+            }else{
+                if(!is_numeric($id_estatus_vacante)){
+                    array_push($detalles_campos, [
+                        "campo" => "id_estatus_vacante",
+                        "mensaje" => "El id del estatus de vacane debe ser numerica."
+                    ]);
+                }else{
+                    $estatus_existente = EstatusVacantesModel::where('id_estatus_vacante', $id_estatus_vacante)
+                    ->where('activo', true)
+                    ->first();
+                    if(!$estatus_existente){
+                        array_push($detalles_campos, [
+                            "campo" => "id_estatus_vacante",
+                            "mensaje" => "El estatus de vacante introducida es inexistente o se encuentra inactiva."
+                        ]);
+                    }
+                }
+            }
+            //Si hay errores, reasignar valores de la repuesta
+            if(count($detalles_campos) > 0){
+                $res['estatus'] = false;
+                $res['mensaje'] = "Operación inválida.";
+                $code = 400;
+                $res['detalles'] = [
+                    'detalles_campos' => $detalles_campos
+                ];
+            }
+            if($res['estatus']){
+                $buscar_registro = VacantesModel::find($id_vacante);
+                if($buscar_registro){
+                    $buscar_registro->id_estatus_vacante = $id_estatus_vacante;
+                    $buscar_registro->fecha_actualizacion = date('Y-m-d H:i:s');
+                    $buscar_registro->save();
+                    $res['estatus'] = true;
+                    $res['mensaje'] = "Datos guardados correctamente.";
+                    $res['data'] = $buscar_registro;
+                }else{
+                    $res['estatus'] = false;
+                    $res['mensaje'] = "Vacante no encontrada";
+                    $code = 400;
+                    $res['detalles'] = [
+                        "mensaje" => "La vacante no fue encontrada, revice sus parametros."
+                    ];
+                }
+            }
+        }catch(\Throwable $e){
+            $res['estatus'] = false;
+            $res['mensaje'] = "Error interno en el servidor, contacte con el admnistrador.";
             $code = 500; 
             $res['detalles'] = IS_PRODUC ? new \stdClass() : [
                 "error" =>  [
@@ -218,7 +362,7 @@ class VacanteController extends BaseController{
                 ]
             ];
         }
-        return $this->jsonResponse($response, $res);
+        return $this->jsonResponse($response, $res, $code);
     }
 
     public function registrarPreguntas(Request $request, Response $response, $args){

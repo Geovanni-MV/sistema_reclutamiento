@@ -57,16 +57,13 @@ CREATE TABLE reclutamiento.vacantes(
 	id_vacante BIGSERIAL PRIMARY KEY,
 	--Relacion con Empresa
 	id_empresa INT NOT NULL,--id empresa 1: DUNOSUSA
-	id_sede INT DEFAULT NULL,
+	id_sede_laburo INT DEFAULT NULL,
 	--Datos informativos de la vacante para el candidato
 	nombre_vacante VARCHAR(150) NOT NULL, --DATO OBLIGATORIO
 	descripcion TEXT DEFAULT '', --OPCIONAL
 	dias_entrevista VARCHAR(150) DEFAULT '', --Ejemplo: Lun, Mar, Mie
 	horario_entrevista VARCHAR(150) DEFAULT '', --Ejemplo: 10:00 AM - Ejemplo: 5:00 PM
-	ubicacion_municipio VARCHAR(150) DEFAULT '', --Mérida
-	ubicacion_colonia VARCHAR(150) DEFAULT '',  --Centro
-	referencia_ubicacion VARCHAR(150) DEFAULT '',  --cerca de Periférico
-	direccion TEXT DEFAULT '', --Av. Juárez #120, Centro, Monterrey, N.L.
+	id_sede_entrevista INT DEFAULT NULL,
 	id_modalidad INT DEFAULT 0, --Presencial
 	id_tipo_jornada INT DEFAULT 0,
 	id_tipo_turno INT DEFAULT 0,
@@ -134,11 +131,13 @@ CREATE TABLE reclutamiento.sedes(
 	nombre_sede VARCHAR(150) NOT NULL,
 	direccion TEXT NOT NULL,
 	colonia VARCHAR(150) NOT NULL,
-	id_municipio INT NOT NULL,
-	id_estatu INT NOT NULL,
+	municipio VARCHAR(150) NOT NULL,
+	estado VARCHAR(150) NOT NULL,
 	codigo_postal varchar(10) NOT NULL,
+	referencia_ubicacion TEXT DEFAULT '',
 	latitud TEXT NOT NULL,
 	longitud TEXT NOT NULL,
+	admite_entrevistas BOOLEAN DEFAULT FALSE,
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
 	activo BOOLEAN DEFAULT TRUE

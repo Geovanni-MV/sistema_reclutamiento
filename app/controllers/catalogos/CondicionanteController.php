@@ -61,9 +61,7 @@ class CondicionanteController extends BaseController {
 
         } catch (\Throwable $e) {
             $res['estatus'] = false;
-            $res['mensaje'] = IS_PRODUC
-                ? "Error interno en el servidor, contacte con el administrador."
-                : $e->getMessage();
+            $res['mensaje'] = "Error interno en el servidor, contacte con el admnistrador.";
 
             $code = 500;
 
