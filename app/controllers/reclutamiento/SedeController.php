@@ -8,13 +8,15 @@ use Slim\Views\Twig;
 use App\Helpers\ResponseHelper;
 use App\Controllers\BaseController;
 use App\Models\Reclutamiento\SedesModel;
+use App\Models\Reclutamiento\EmpresasModel;
 class SedeController extends BaseController {
     public function renderModule(Request $request, Response $response, $args){
         $template_vars = [
             "titulo" => "Sedes",
             "titulo_tabla" => "Registros de Sedes",
             "esquema" => "Catálogos",
-            "entidad" => "Sedes"
+            "entidad" => "Sedes",
+            "empresas" => EmpresasModel::where("activo", true)->get()
         ];/*
         session_start();
         $usuario = $_SESSION['usuario'] ?? [];

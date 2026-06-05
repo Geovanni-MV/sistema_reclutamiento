@@ -67,7 +67,7 @@
                           <div class="col-md-12">
                               <label for="descripcion" class="form-label">Descripción</label>
 
-                              <textarea class="form-control" id="descripcion" name="descripcion" rows="3" placeholder="Ej. Describe con más detalle la vacantes..."></textarea>
+                              <textarea class="form-control" id="descripcion" name="descripcion" rows="3" placeholder="Ej. Describe con más detalle la api.reclutamiento.vacantes..."></textarea>
                           </div>
 
                       </div>
@@ -599,7 +599,7 @@ const configuracion = {
         configuracion.spinnerUi.mostrarOverlay();
         const data = await $.ajax({
           method: "GET",
-          url: "{{ url_for('vacantes.obtenervacantes') }}"
+          url: "{{ url_for('api.reclutamiento.vacantes.obtenerdatos') }}"
         });
 
         return data;
@@ -619,7 +619,7 @@ const configuracion = {
 
         const data = await $.ajax({
           method: "GET",
-          url: "{{ url_for('vacantes.obtenervacante') }}",
+          url: "{{ url_for('api.reclutamiento.vacantes.obtenerdatos') }}",
           data: {id_vacante : id_vacante}
         });
         return data;
@@ -637,7 +637,7 @@ const configuracion = {
       try {
         const data = await $.ajax({
           method: "POST",
-          url: "{{ url_for('vacantes.guardardatos') }}",
+          url: "{{ url_for('api.reclutamiento.vacantes.guardardatos') }}",
           contentType: "application/json",
           dataType: "json",
           data: JSON.stringify(payload)
@@ -656,7 +656,7 @@ const configuracion = {
       try {
         const data = await $.ajax({
           method: "POST",
-          url: "{{ url_for('vacantes.cambiarestatus') }}",
+          url: "{{ url_for('api.reclutamiento.vacantes.cambiarestatus') }}",
           contentType: "application/json",
           dataType: "json",
           data: JSON.stringify(payload)

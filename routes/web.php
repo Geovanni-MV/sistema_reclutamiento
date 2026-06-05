@@ -24,9 +24,9 @@ $app->group('/sistemareclu', function(RouteCollectorProxy $group){
      */
     $group->group('/reclutamiento', function(RouteCollectorProxy $schemaGroup){
         //Modulo Vacantes
-        $schemaGroup->get('/vacantes', App\Controllers\Reclutamiento\VacanteController::class . ":vacantesView")->setName('sistemareclu.view.vacantes');
+        $schemaGroup->get('/vacantes', App\Controllers\Reclutamiento\VacanteController::class . ":renderModule")->setName('sistemareclu.view.vacantes');
         //Modulo Empresas
-        $schemaGroup->get('/empresas', App\Controllers\Reclutamiento\EmpresaController::class . ":empresasView")->setName('sistemareclu.view.empresas');
+        $schemaGroup->get('/empresas', App\Controllers\Reclutamiento\EmpresaController::class . ":renderModule")->setName('sistemareclu.view.empresas');
         //Modulo Sedes
         $schemaGroup->get('/sedes', App\Controllers\Reclutamiento\SedeController::class . ":renderModule")->setName('sistemareclu.view.sedes');
         //Modulo de Genero
