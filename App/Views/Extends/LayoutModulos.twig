@@ -66,45 +66,45 @@
         }
 
         const jqueryConfirm = {
-            msgSuccess : function(msg = "La operación se realizó correctamente."){
+            msgSuccess : function(contenido = "La operación se realizó correctamente.", titulo = "Exito!", box_width = "400px"){
                 $.alert({
                     type: 'green',
-                    title: 'Exito!',
-                    content : msg,
-                    boxWidth: '400px',
+                    title: titulo,
+                    content : contenido,
+                    boxWidth: box_width,
                     useBootstrap: false,
                     theme: 'modern',
                     animation: 'scale'
                 });
             },
-            msgWarning : function(msg = "Verifica la información ingresada."){
+            msgWarning : function(contenido = "Verifica la información ingresada." , titulo = "Advertencia!", box_width = "400px"){
                 $.alert({
                     type: 'yellow',
-                    title: 'Advertencia!',
-                    content : msg,
-                    boxWidth: '400px',
+                    title: titulo,
+                    content : contenido,
+                    boxWidth: box_width,
                     useBootstrap: false,
                     theme: 'modern',
                     animation: 'scale'
                 });
             },
-            msgError : function(msg = "Ocurrió un error inesperado. Inténtalo nuevamente."){
+            msgError : function(contenido = "Ocurrió un error inesperado. Inténtalo nuevamente.", titulo = "Hubo un error!", box_width = "400px"){
                 $.alert({
                     type: 'red',
-                    title: 'Hubo un error!',
-                    content : msg,
-                    boxWidth: '400px',
+                    title: titulo,
+                    content : contenido,
+                    boxWidth: box_width,
                     useBootstrap: false,
                     theme: 'modern',
                     animation: 'scale'
                 });
             },
-            msgInfo : function(msg = "Se ha completado la operación."){
+            msgInfo : function(contenido = "Se ha completado la operación.", titulo = "Información", box_width = "400px"){
                 $.alert({
                     type: 'blue',
-                    title: 'Información',
-                    content : msg,
-                    boxWidth: '400px',
+                    title: titulo,
+                    content : contenido,
+                    boxWidth: box_width,
                     useBootstrap: false,
                     theme: 'modern',
                     animation: 'scale'

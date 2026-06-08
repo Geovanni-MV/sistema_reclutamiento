@@ -119,3 +119,7 @@
     border-color: rgb(24 24 27) !important;
     box-shadow: 0 0 0 2px rgba(24, 24, 27, 0.1) !important;
 }
+.jconfirm-content {
+    max-height: 70vh;
+    overflow-y: auto;
+}

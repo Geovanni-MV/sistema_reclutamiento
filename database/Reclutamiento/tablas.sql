@@ -142,6 +142,29 @@ CREATE TABLE reclutamiento.sedes(
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
 	activo BOOLEAN DEFAULT TRUE
 )
+--Tabla: Vinculación de vacante a sedes
+CREATE TABLE reclutamiento.vacantes_sedes(
+	id_vacante_sede BIGSERIAL PRIMARY KEY,
+	id_sede BIGINT NOT NULL,
+	id_empresa BIGINT NOT NULL,
+	id_vacante BIGINT NOT NULL,
+	id_estatus_vacante_sede BIGINT NOT NULL,
+	numero_vacantes_disponibles INT DEFAULT 0, --Numero de vacantes disponbles en la sede
+	mantener_abierta BOOLEAN DEFAULT FALSE, --Mantiene la vacante abierta sin importar el numero de vacantes
+	fecha_registro TIMESTAMP DEFAULT NOW(),
+	fecha_actualizacion TIMESTAMP DEFAULT NULL,
+	activo BOOLEAN DEFAULT TRUE
+);
+--Tabla: Estatus de Vacante Por Sede - Kernel
+CREATE TABLE reclutamiento.estatus_vacantes_sedes(
+	id_estatus_vacante_sede BIGSERIAL PRIMARY KEY,
+	nombre_vacante_sede VARCHAR(150) NOT NULL,
+	fecha_registro TIMESTAMP DEFAULT NOW(),
+	fecha_actualizacion TIMESTAMP DEFAULT NULL,
+	activo BOOLEAN DEFAULT TRUE
+);
+INSERT INTO reclutamiento.estatus_vacantes_sedes(nombre_vacante)VALUES
+("Abierta"), ("Cubierta"), ("Pausada"), ("Cerrada"), ("Cancelada");
 --Preguntas personalizadas para empresas
 CREATE TABLE reclutamiento.preguntas_personalizadas_empresas(
 	id_pregunta_personalizada_empresa BIGSERIAL PRIMARY KEY,

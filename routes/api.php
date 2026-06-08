@@ -9,6 +9,7 @@ use App\Controllers\Reclutamiento\VacanteController;
 use App\Controllers\Reclutamiento\TipoCampoController;
 use App\Controllers\Reclutamiento\TipoCondicionalController;
 use App\Controllers\Reclutamiento\SedeController;
+use App\Controllers\Reclutamiento\VacanteSedeController;
 /**
  * Controladores del Esquema de Catalogos
  */
@@ -76,17 +77,16 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
             $entityGroup->post('/cambiarestatus', VacanteController::class . ':cambiarEstatus')->setName('api.reclutamiento.vacantes.cambiarestatus');
         });
         /**
-         * VACANTES
+         * VINCULACIÓN DE VACANTES CON SEDES
          */
-        /*
-        $schemaGroup->group('/vacantes', function(RouteCollectorProxy $entityGroup){
+        $schemaGroup->group('/sedesvacantes', function(RouteCollectorProxy $entityGroup){
             //OBTENER DATOS
-            $entityGroup->get('/obtenerdatos', EmpresaController::class . ':obtenerDatos')->setName('api.reclutamiento.vacantes.obtenerdatos');
+            $entityGroup->get('/obtenerdatos', VacanteSedeController::class . ':obtenerDatos')->setName('api.reclutamiento.sedesvacantes.obtenerdatos');
             //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
-            $entityGroup->post('/guardardatos', EmpresaController::class . ':guardarDatos')->setName('api.reclutamiento.vacantes.guardardatos');
+            $entityGroup->post('/guardardatos', VacanteSedeController::class . ':guardarDatos')->setName('api.reclutamiento.sedesvacantes.guardardatos');
             //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
-            $entityGroup->post('/cambiarestatus', EmpresaController::class . ':cambiarEstatus')->setName('api.reclutamiento.vacantes.cambiarestatus');
-        });*/
+            $entityGroup->post('/cambiarestatus', VacanteSedeController::class . ':cambiarEstatus')->setName('api.reclutamiento.sedesvacantes.cambiarestatus');
+        });
     });
     
     /**

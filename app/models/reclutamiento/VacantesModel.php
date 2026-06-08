@@ -104,6 +104,7 @@ class VacantesModel extends Model {
             ->leftJoin('catalogos.estatus_vacantes AS cev', 'reclutamiento.vacantes.id_estatus_vacante', '=', 'cev.id_estatus_vacante')
             ->select(
                 'reclutamiento.vacantes.*',
+                're.nombre_empresa AS nombre_empresa',
                 'cm.nombre_modalidad AS tipo_modalidad',
                 'ctj.nombre_tipo_jornada AS tipo_jornada',
                 'ctt.nombre_tipo_turno AS tipo_turno',

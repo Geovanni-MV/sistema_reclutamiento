@@ -177,13 +177,13 @@
                             </select>
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-zinc-700 mb-2" for="id_sede">
+                            <label class="block text-sm font-medium text-zinc-700 mb-2" for="id_sede_entrevista">
                                 Sede de Entrevista<span class="text-red-700">*</span>
                             </label>
 
                             <select
-                                name="id_sede"
-                                id="id_sede"
+                                name="id_sede_entrevista"
+                                id="id_sede_entrevista"
                                 required
                                 class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
                                 <option value="">Selecciona una sede</option>
@@ -330,7 +330,7 @@
             try{
                 const data = await $.ajax({
                     method : "GET",
-                    url: "{{ url_for('api.reclutamiento.sedes.obtenerdatos') }}"
+                    url: "{{ url_for('api.reclutamiento.vacantes.obtenerdatos') }}"
                 });
                 tabla.datos_principales = data.data || [];
                 return data;
@@ -346,7 +346,7 @@
             try{
                 const data = await $.ajax({
                     method : "POST",
-                    url : "{{ url_for('api.reclutamiento.sedes.guardardatos') }}",
+                    url : "{{ url_for('api.reclutamiento.vacantes.guardardatos') }}",
                     contentType: "application/json",
                     dataType: "json",
                     data: JSON.stringify(payload)
@@ -366,7 +366,7 @@
             try{
                 const data = await $.ajax({
                     method: "POST",
-                    url: "{{ url_for('api.reclutamiento.sedes.cambiarestatus') }}",
+                    url: "{{ url_for('api.reclutamiento.vacantes.cambiarestatus') }}",
                     contentType: "application/json",
                     dataType: "json",
                     data: JSON.stringify(payload)
@@ -406,19 +406,15 @@
                 autoWidth: false,
                 paging: true,
                 columns: [
-                /*0*/{ title: "Id", data: "id_sede", width: "6%" },
-                /*1*/{ title: "Nombre", data: "nombre_sede", width: "28%" },
+                /*0*/{ title: "Id", data: "id_vacante", width: "6%" },
+                /*1*/{ title: "Nombre", data: "nombre_vacante", width: "28%" },
                 /*2*/{ title: "Empresa", data: "nombre_empresa", width: "16%" },
-                /*3*/{ title: "Direccion", data: "direccion", width: "28%" },
-                /*4*/{ title: "Colonia", data: "colonia", width: "28%" },
-                /*5*/{ title: "Municipio", data: "municipio", width: "28%" },
-                /*6*/{ title: "Estado", data: "estado", width: "28%" },
-                /*7*/{ title: "Codigo Postal", data: "codigo_postal", width: "28%" },
-                /*8*/{ title: "Ubicacion", data: null, width: "6%" },
-                /*9*/{ title: "Admite Entrevistas", data: "admite_entrevistas", width: "28%" },
-                /*10*/{ title: "F. Registro", data: "fecha_registro", width: "14%" },
-                /*11*/{ title: "F. Actualización", data: "fecha_actualizacion", width: "14%" },
-                /*12*/{ title: "Estado", data: "activo", width: "10%" },
+                /*3*/{ title: "Turnos", data: null, width: "16%" },
+                /*4*/{ title: "Sueldo Quincenal", data: "sueldo_quincenal", width: "16%" },
+                /*5*/{ title: "F. Registro", data: "fecha_registro", width: "14%" },
+                /*6*/{ title: "F. Actualización", data: "fecha_actualizacion", width: "14%" },
+                /*7*/{ title: "Estado", data: "activo", width: "10%" },
+                /*8*/{ title: "Acciones", data: "id_vacante", width: "10%" }
                 ],
                 columnDefs: [
                     {
@@ -427,7 +423,7 @@
                             return `
                                 <button
                                     class="btn-editar inline-flex items-center gap-2 font-semibold text-zinc-900 hover:text-zinc-600 transition"
-                                    data-id_sede="${data}">
+                                    data-id_vacante="${data}">
                                     <i class="fa-solid fa-pen-to-square text-sm"></i>
                                     ${data}
                                 </button>
@@ -435,38 +431,24 @@
                         }
                     },
                     {
-                        targets : 8,
-                        render: function (data, type, row){
-                            return `
-                                <a
-                                    class="flex items-center justify-center w-20 h-20 text-zinc-900 hover:text-zinc-600 transition rounded-full"
-                                    title="Ver Ubicación"
-                                    href="http://www.google.com/maps?q=${row.latitud},${row.longitud}"
-                                    target="_blank"
-                                >
-                                    <i class="fa-solid fa-eye text-lg"></i>
-                                </a>
-                            `;
+                        targets : 4,
+                        render : function(data){
+                            return `$${data}`;
                         }
                     },
                     {
-                        targets : 9,
-                        render: function (data, type, row){
-                            return `
-                                    <p
-                                        class="px-3 py-1 rounded-full transition hover:opacity-80 text-center
-                                        ${data 
-                                            ? 'bg-green-100 text-green-700'
-                                            : 'bg-red-100 text-red-700'
-                                        }"
-                                        data-activo="${data}">
-                                        ${data ? 'SI' : 'NO'}
-                                    </p>
-                                `;
+                        targets : 3,
+                        render : function(data, type, row){
+                            var turnos = [];
+                            if(row.tiene_turno_matutino) turnos.push("Matutino");
+                            if(row.tiene_turno_vespertino) turnos.push("Vespertino");
+                            if(row.tiene_turno_nocturno) turnos.push("nocturno");
+                            return `<span>${turnos.join(", ") || "Sin turnos"}</span>`;
                         }
                     },
+                    
                     {
-                        targets: [10, 11],
+                        targets: [5, 6],
                         render: function (data){
                             if (!data) return '---';
 
@@ -482,7 +464,7 @@
                         }
                     },
                     {
-                        targets: 12,
+                        targets: 7,
                         render: function(data, type, row) {
                             return `
                                     <button
@@ -492,13 +474,45 @@
                                             ? 'bg-green-100 text-green-700 hover:bg-green-200'
                                             : 'bg-red-100 text-red-700 hover:bg-red-200'
                                         }"
-                                        data-id_sede="${row.id_sede}"
+                                        data-id_vacante="${row.id_vacante}"
                                         data-activo="${data}">
                                         ${data ? 'Activo' : 'Inactivo'}
                                     </button>
                                 `;
                         }
-                    }
+                    },
+                    {
+                        targets : 8,
+                        render: function (data, type, row){
+                            return `
+
+                                <div class="flex items-center justify-center gap-x-1">
+
+                                    <a class="ver-detalles flex items-center justify-center w-8 h-8 font-semibold text-zinc-900 hover:text-zinc-600 transition"
+                                    title="Ver detalles"
+                                    data-id_vacante="${data}"
+                                    href="#">
+                                        <i class="fa-solid fa-eye text-base"></i>
+                                    </a>
+
+                                    <a class="flex items-center justify-center w-8 h-8 font-semibold text-zinc-900 hover:text-zinc-600 transition"
+                                    title="Ver ubicación de entrevista"
+                                    href="http://www.google.com/maps?q=${row.sede_entrevista.latitud},${row.sede_entrevista.longitud}"
+                                    target="_blank">
+                                        <i class="fa-solid fa-map-pin text-base"></i>
+                                    </a>
+
+                                    <a class="flex items-center justify-center w-8 h-8 font-semibold text-zinc-900 hover:text-zinc-600 transition"
+                                    title="Gestionar sedes"
+                                    href="#">
+                                        <i class="fa-solid fa-building text-base"></i>
+                                    </a>
+
+
+                                </div>
+                            `;
+                        }
+                    },
                 ],
                 pageLength: 10,
                 searching: false,
@@ -517,18 +531,270 @@
             });
 
             $(document).on('click', tabla.id_tabla + " .btn-cambiar-estatus", async function () {
-                const id_sede = $(this).data('id_sede');
+                const id_vacante = $(this).data('id_vacante');
                 const datos = tabla.datos_principales.find(
-                        dato => dato.id_sede == id_sede
+                        dato => dato.id_vacante == id_vacante
                     );
                 const payload = {
-                    id_sede : id_sede,
+                    id_vacante : id_vacante,
                     activo : !datos.activo
                 }
                 peticiones_modulo.postCambiarEstatusSede(payload).then(function(respuesta){
                     console.log(respuesta);
                     tabla.recargarTabla();
                 });
+            });
+
+            $(document).on('click', tabla.id_tabla + " .ver-detalles", async function(){
+                const id_vacante = $(this).data('id_vacante');
+                const datos = tabla.datos_principales.find(dato => dato.id_vacante == id_vacante);
+                console.log(datos);
+                //Funcion que genera contenido de turnos
+                const turnosBadge = (tiene, label, horario, comentario) => {
+                    if (!tiene) return "";
+                    return `
+                        <div class="mb-2    ">
+                            <span class="inline-block bg-blue-100 text-xs font-medium px-2 py-2 rounded">
+                                ${label}
+                            </span>
+                            <span class="text-sm text-gray-600 ml-2">${horario}</span>
+                            ${ comentario ? `<p class="text-xs text-gray-400 mt-1">Comentario: ${comentario}</p>` : '' }
+                        </div>
+                    `
+                };
+                //Funcion que genera equisitos
+                const requisitoBadge = (tiene, label) => {
+                    if (!tiene) return "";
+
+                    return `
+                        <span class="inline-flex items-center bg-green-100 text-green-800 text-xs px-3 py-2 rounded">
+                            <i class="fa-solid fa-check mr-2"></i>
+                            ${label}
+                        </span>
+                    `;
+                };
+                //Generación de contenido
+                const contenido = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+
+                        <!-- Información general -->
+                        <div class="md:col-span-2 border-b pb-3">
+                            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2 text-center">
+                                Información general
+                            </p>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <div>
+                                    <span class="text-gray-400">Empresa:</span>
+                                    <span class="text-gray-700">${datos.nombre_empresa}</span>
+                                </div>
+
+                                <div>
+                                    <span class="text-gray-400">Modalidad:</span>
+                                    <span class="text-gray-700">${datos.tipo_modalidad}</span>
+                                </div>
+
+                                <div>
+                                    <span class="text-gray-400">Jornada:</span>
+                                    <span class="text-gray-700">${datos.tipo_jornada}</span>
+                                </div>
+
+                                <div>
+                                    <span class="text-gray-400">Turno:</span>
+                                    <span class="text-gray-700">${datos.tipo_turno}</span>
+                                </div>
+
+                                <div>
+                                    <span class="text-gray-400">Vacantes disponibles:</span>
+                                    <span class="text-gray-700">${datos.numero_vacantes_disponibles}</span>
+                                </div>
+
+                                <div>
+                                    <span class="text-gray-400">Estatus:</span>
+                                    <span class="text-gray-700">${datos.estatus_vacante}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sede de trabajo -->
+                        <div class="border-b pb-3">
+                            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2 text-center">
+                                Sede de trabajo
+                            </p>
+
+                            <p class="text-gray-700 font-medium">
+                                ${datos.sede_laburo.nombre_sede}
+                            </p>
+
+                            <p class="text-gray-500">
+                                ${datos.sede_laburo.direccion}, ${datos.sede_laburo.colonia}
+                            </p>
+
+                            <p class="text-gray-500">
+                                ${datos.sede_laburo.municipio},
+                                ${datos.sede_laburo.estado}
+                                ${datos.sede_laburo.codigo_postal}
+                            </p>
+
+                            ${
+                                datos.sede_laburo.referencia_ubicacion
+                                    ? `<p class="text-xs text-gray-400 mt-1">
+                                        Ref: ${datos.sede_laburo.referencia_ubicacion}
+                                    </p>`
+                                    : ""
+                            }
+
+                            <a href="http://www.google.com/maps?q=${datos.sede_laburo.latitud},${datos.sede_laburo.longitud}"
+                                target="_blank"
+                                class="text-xs text-blue-500 hover:underline mt-1 inline-block">
+                                Ver en Google Maps
+                            </a>
+                        </div>
+
+                        <!-- Sede de entrevista -->
+                        <div class="border-b pb-3">
+                            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2 text-center">
+                                Sede de entrevista
+                            </p>
+
+                            <p class="text-gray-700 font-medium">
+                                ${datos.sede_entrevista.nombre_sede}
+                            </p>
+
+                            <p class="text-gray-500">
+                                ${datos.sede_entrevista.direccion},
+                                ${datos.sede_entrevista.colonia}
+                            </p>
+
+                            <p class="text-gray-500">
+                                ${datos.sede_entrevista.municipio},
+                                ${datos.sede_entrevista.estado}
+                                ${datos.sede_entrevista.codigo_postal}
+                            </p>
+
+                            ${
+                                datos.sede_entrevista.referencia_ubicacion
+                                    ? `<p class="text-xs text-gray-400 mt-1">
+                                        Ref: ${datos.sede_entrevista.referencia_ubicacion}
+                                    </p>`
+                                    : ""
+                            }
+
+                            <p class="text-gray-500 mt-2">
+                                <i class="fa-solid fa-calendar-days mr-1"></i>
+                                ${datos.dias_entrevista}
+                            </p>
+
+                            <p class="text-gray-500">
+                                <i class="fa-solid fa-clock mr-1"></i>
+                                ${datos.horario_entrevista}
+                            </p>
+
+                            <a href="http://www.google.com/maps?q=${datos.sede_entrevista.latitud},${datos.sede_entrevista.longitud}"
+                                target="_blank"
+                                class="text-xs text-blue-500 hover:underline mt-1 inline-block">
+                                Ver en Google Maps
+                            </a>
+                        </div>
+
+                        <!-- Sueldos -->
+                        <div class="border-b pb-3">
+                            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2 text-center">
+                                Sueldos
+                            </p>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                <div class="bg-gray-50 rounded p-2">
+                                    <p class="text-xs text-gray-400">Semanal</p>
+                                    <p class="text-gray-700 font-medium">
+                                        $${parseFloat(datos.sueldo_semanal).toLocaleString('es-MX')}
+                                    </p>
+                                </div>
+
+                                <div class="bg-gray-50 rounded p-2">
+                                    <p class="text-xs text-gray-400">Quincenal</p>
+                                    <p class="text-gray-700 font-medium">
+                                        $${parseFloat(datos.sueldo_quincenal).toLocaleString('es-MX')}
+                                    </p>
+                                </div>
+
+                                <div class="bg-gray-50 rounded p-2">
+                                    <p class="text-xs text-gray-400">Mensual</p>
+                                    <p class="text-gray-700 font-medium">
+                                        $${parseFloat(datos.sueldo_mensual).toLocaleString('es-MX')}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Turnos -->
+                        <div class="border-b pb-3">
+                            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2 text-center">
+                                Turnos
+                            </p>
+
+                            ${turnosBadge(datos.tiene_turno_matutino, "Matutino", datos.horario_matutino, datos.comentario_extra_horario_matutino)}
+                            ${turnosBadge(datos.tiene_turno_vespertino, "Vespertino", datos.horario_vespertino, datos.comentario_extra_horario_vespertino)}
+                            ${turnosBadge(datos.tiene_turno_nocturno, "Nocturno", datos.horario_nocturno, datos.comentario_extra_horario_nocturno)}
+                        </div>
+
+                        <!-- Perfil requerido -->
+                        <div class="md:col-span-2 border-b pb-3">
+                            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2 text-center">
+                                Perfil requerido
+                            </p>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <div>
+                                    <span class="text-gray-400">Edad:</span>
+                                    <span class="text-gray-700">
+                                        ${datos.edad_minima} - ${datos.edad_maxima} años
+                                    </span>
+                                </div>
+
+                                <div>
+                                    <span class="text-gray-400">Género:</span>
+                                    <span class="text-gray-700">
+                                        ${datos.genero_admitido}
+                                    </span>
+                                </div>
+
+                                <div>
+                                    <span class="text-gray-400">Escolaridad mín:</span>
+                                    <span class="text-gray-700">
+                                        ${datos.escolaridad_minima}
+                                    </span>
+                                </div>
+
+                                <div>
+                                    <span class="text-gray-400">Escolaridad máx:</span>
+                                    <span class="text-gray-700">
+                                        ${datos.escolaridad_maxima}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Documentos requeridos -->
+                        <div class="md:col-span-2 pt-2">
+                            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3 text-center">
+                                Documentos requeridos
+                            </p>
+
+                            <div class="flex flex-wrap justify-center gap-2">
+                                ${requisitoBadge(datos.requiere_carta_laboral, "Carta laboral")}
+                                ${requisitoBadge(datos.requiere_carta_recomendacion, "Carta de recomendación")}
+                                ${requisitoBadge(datos.requiere_rfc, "RFC")}
+                                ${requisitoBadge(datos.requiere_nss, "NSS")}
+                            </div>
+                        </div>
+
+                    </div>
+                `;
+                const titulo = `Detalles de la vacante de: ${datos.nombre_vacante}`
+                const ancho_modal = window.innerWidth < 768 ? "95%"  : "800px";
+                jqueryConfirm.msgInfo(contenido, titulo, ancho_modal);
+
             });
 
         },
@@ -554,9 +820,9 @@
                 }
             });
             $(document).on('click', tabla.id_tabla + " .btn-editar", async function () {
-                const id_sede = $(this).data('id_sede');
+                const id_vacante = $(this).data('id_vacante');
 
-                await modal.formularioPrincipal.llenarFormulario(id_sede);
+                await modal.formularioPrincipal.llenarFormulario(id_vacante);
 
                 modal.abrirModal(modal.id_modal_principal);
             });
@@ -564,7 +830,7 @@
                 e.preventDefault();
                 console.log("guardar datos");
                 const payload = {
-                    id_sede : $(`${modal.formularioPrincipal.id_formulario} input[name="id_sede"]`).val(),
+                    id_vacante : $(`${modal.formularioPrincipal.id_formulario} input[name="id_vacante"]`).val(),
                     nombre_sede :$(`${modal.formularioPrincipal.id_formulario} input[name="nombre_sede"]`).val(),
                     id_empresa :$(`${modal.formularioPrincipal.id_formulario} select[name="id_empresa"]`).val(),
                     colonia :$(`${modal.formularioPrincipal.id_formulario} input[name="colonia"]`).val(),
@@ -628,13 +894,13 @@
                 $(`${this.id_formulario} input[name="admite_entrevistas"]`).prop("checked", false);
                 $(`${this.id_formulario} input[name="latitud"]`).val("");
                 $(`${this.id_formulario} input[name="longitud"]`).val("");
-                $(`${this.id_formulario} input[name="id_sede"]`).val("0");
+                $(`${this.id_formulario} input[name="id_vacante"]`).val("0");
 
                 $("#formulario_principal_title").text("Registrar Sede");
             },
-            llenarFormulario : async function(id_sede){
+            llenarFormulario : async function(id_vacante){
                 const datos = tabla.datos_principales.find(
-                    dato => dato.id_sede == id_sede
+                    dato => dato.id_vacante == id_vacante
                 );
 
                 if(!datos) return;
@@ -650,7 +916,7 @@
                 $(`${this.id_formulario} input[name="admite_entrevistas"]`).prop("checked", datos.admite_entrevistas);
                 $(`${this.id_formulario} input[name="latitud"]`).val(datos.latitud);
                 $(`${this.id_formulario} input[name="longitud"]`).val(datos.longitud);
-                $(`${this.id_formulario} input[name="id_sede"]`).val(datos.id_sede);
+                $(`${this.id_formulario} input[name="id_vacante"]`).val(datos.id_vacante);
 
                 $("#formulario_principal_title").text("Actualizar Sede");
                 modal.abrirModal();
