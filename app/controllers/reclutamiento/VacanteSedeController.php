@@ -9,6 +9,8 @@ use App\Utils\Helpers;
 use App\Models\Reclutamiento\VacantesSedesModel;
 use App\Models\Reclutamiento\SedesModel;
 use App\Models\Reclutamiento\VacantesModel;
+use App\Models\Reclutamiento\EstatusVacantesSedesModel;
+use App\Models\Reclutamiento\EmpresasModel;
 use Illuminate\Database\Capsule\Manager as DB;
 
 class VacanteSedeController extends BaseController{
@@ -18,7 +20,9 @@ class VacanteSedeController extends BaseController{
             "titulo" => "Vacantes por Sede",
             "titulo_tabla" => "Registros de Vacantes",
             "esquema" => "Reclutamiento",
-            "entidad" => "Vacantes por Sede"
+            "entidad" => "Vacantes por Sede",
+            "empresas" => EmpresasModel::where("activo", true)->get(),
+            "estatus_vacante_sede" => EstatusVacantesSedesModel::where("activo", true)->get()
         ];
         /*
         session_start();
@@ -31,7 +35,7 @@ class VacanteSedeController extends BaseController{
             $template_vars['nombre_usuario'] = $usuario['nombre_usuario'] ?? 'Usuario sin nombre';
         }
         session_destroy();*/
-        return Twig::fromRequest($request)->render($response, '/modulos/reclutamiento/empresas.twig', $template_vars);
+        return Twig::fromRequest($request)->render($response, '/modulos/reclutamiento/VacantesSedes/VacantesSedes.twig', $template_vars);
     }
 
     /**
@@ -58,8 +62,9 @@ class VacanteSedeController extends BaseController{
             if(isset($parametros['activo'])){
                 $filtros['activo']=$parametros['activo'];
             }
+            $filtros['id_empresa'] = $parametros['id_empresa'] ?? 0;
             /** datos paginados */
-            $res['data'] = VacantesSedesModel::obtenerDatos($filtros);
+            $res['data'] = VacantesModel::obtenerDatosVinculados($filtros);
 
             $res['mensaje'] = (count($res['data']) > 0) ? "Datos encontrados." : "Sin datos";
         } catch (\Throwable $e) {
@@ -282,7 +287,7 @@ class VacanteSedeController extends BaseController{
     /**
      * Cambiar Estatus de la Entidad
      */
-    public function cambiarEstatus(Request $request, Response $response, $args){
+    public function cambiarActivo(Request $request, Response $response, $args){
         $code = 200;
         $detalles_campos = [];
         $res =  [
@@ -297,17 +302,17 @@ class VacanteSedeController extends BaseController{
             $id_vacante_sede = (isset($datos_obtenidos['id_vacante_sede'])) ? $datos_obtenidos['id_vacante_sede'] : 0;
             $activo = filter_var($datos_obtenidos['activo'] ?? null, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
             //die(json_encode($activo));
-            //El id de la empresa debe ser numerico
+            //El id de la vinculacion debe ser numerico
             if($id_vacante_sede == 0){
                 array_push($detalles_campos, [
-                        "campo" => "id_empresa",
-                        "mensaje" => "El id de la empresa es obligatoria."
+                        "campo" => "id_vacante_sede",
+                        "mensaje" => "El id de la vinculacion es obligatoria."
                     ]);
             }else{
-                if(!is_numeric($id_empresa)){
+                if(!is_numeric($id_vacante_sede)){
                     array_push($detalles_campos, [
-                        "campo" => "id_empresa",
-                        "mensaje" => "El id de la empresa debe ser numerica."
+                        "campo" => "id_vacante_sede",
+                        "mensaje" => "El id de la vinculación debe ser numerica."
                     ]);
                 }
             }
@@ -334,7 +339,7 @@ class VacanteSedeController extends BaseController{
                 ];
             }
             if($res['estatus']){
-                $buscar_registro = VacantesSedesModel::where('id_empresa', $id_empresa)->first();
+                $buscar_registro = VacantesSedesModel::where('id_vacante_sede', $id_vacante_sede)->first();
                 if($buscar_registro){
                     $buscar_registro->activo = $activo;
                     $buscar_registro->fecha_actualizacion = date('Y-m-d H:i:s');
@@ -344,10 +349,106 @@ class VacanteSedeController extends BaseController{
                     $res['data'] = $buscar_registro;
                 }else{
                     $res['estatus'] = false;
-                    $res['mensaje'] = "Empresas no encontrada";
+                    $res['mensaje'] = "Vinculación no encontrada";
                     $code = 400;
                     $res['detalles'] = [
-                        "mensaje" => "La empresa no fue encontrada, revice sus parametros."
+                        "mensaje" => "La vinculación no fue encontrada, revice sus parametros."
+                    ];
+                }
+            }
+        }catch(\Throwable $e){
+            $res['estatus'] = false;
+            $res['mensaje'] = "Error interno en el servidor, contacte con el admnistrador.";
+            $code = 500; 
+            $res['detalles'] = IS_PRODUC ? new \stdClass() : [
+                "error" =>  [
+                    "mensaje_error" => $e->getMessage(),
+                    "archivo" => $e->getFile(),
+                    "linea" => $e->getLine()
+                ]
+            ];
+        }
+        return $this->jsonResponse($response, $res, $code);
+    }
+    /**
+     * Cambia estatus de la vinculación
+     */
+    public function cambiarEstatusVacanteSede(Request $request, Response $response, $args){
+        $code = 200;
+        $detalles_campos = [];
+        $res =  [
+            "estatus" => true,
+            "mensaje" => "Operación pendiente",
+            "data" => [],
+            "detalles" => []
+        ];
+        try{
+            $datos_obtenidos = json_decode($request->getBody()->getContents(), true);
+            //Asignacion de valores
+            $id_vacante_sede = (isset($datos_obtenidos['id_vacante_sede'])) ? $datos_obtenidos['id_vacante_sede'] : 0;
+            $id_estatus_vacante_sede = (isset($datos_obtenidos['id_estatus_vacante_sede'])) ? $datos_obtenidos['id_estatus_vacante_sede'] : 0;
+            
+            //die(json_encode($activo));
+            //El id de la vinculacion debe ser numerico
+            if($id_vacante_sede == 0){
+                array_push($detalles_campos, [
+                        "campo" => "id_vacante_sede",
+                        "mensaje" => "El id de la vinculacion es obligatoria."
+                    ]);
+            }else{
+                if(!is_numeric($id_vacante_sede)){
+                    array_push($detalles_campos, [
+                        "campo" => "id_vacante_sede",
+                        "mensaje" => "El id de la vinculación debe ser numerica."
+                    ]);
+                }
+            }
+            if($id_estatus_vacante_sede == 0){
+                array_push($detalles_campos, [
+                        "campo" => "id_estatus_vacante_sede",
+                        "mensaje" => "El id del estatus es obligatoria."
+                    ]);
+            }else{
+                if(!is_numeric($id_estatus_vacante_sede)){
+                    array_push($detalles_campos, [
+                        "campo" => "id_estatus_vacante_sede",
+                        "mensaje" => "El id del estatus debe ser numerica."
+                    ]);
+                }else if(!(EstatusVacantesSedesModel::where("id_estatus_vacante_sede", $id_estatus_vacante_sede)
+                    ->where("activo", true)
+                    ->exists())
+                ){
+                    array_push($detalles_campos, [
+                        "campo" => "id_estatus_vacante_sede",
+                        "mensaje" => "El estatus al que intenta cambiar no existe o esta inactiva."
+                    ]);
+                }
+            }
+
+            //Si hay errores, reasignar valores de la repuesta
+            if(count($detalles_campos) > 0){
+                $res['estatus'] = false;
+                $res['mensaje'] = "Operación inválida.";
+                $code = 400;
+                $res['detalles'] = [
+                    'detalles_campos' => $detalles_campos
+                ];
+            }
+            if($res['estatus']){
+                $buscar_registro = VacantesSedesModel::where('id_vacante_sede', $id_vacante_sede)->first();
+                if($buscar_registro){
+                    $buscar_registro->id_estatus_vacante_sede = $id_estatus_vacante_sede;
+                    $buscar_registro->fecha_actualizacion = date('Y-m-d H:i:s');
+                    $buscar_registro->save();
+                    $res['estatus'] = true;
+                    $res['mensaje'] = "Datos guardados correctamente.";
+                    $res['data'] = $buscar_registro;
+                }else{
+                    $res['estatus'] = false;
+                    $res['mensaje'] = "Vinculación no encontrada";
+                    $code = 400;
+                    $res['detalles'] = [
+                        "mensaje" => "La vinculación no fue encontrada, revice sus parametros."
                     ];
                 }
             }

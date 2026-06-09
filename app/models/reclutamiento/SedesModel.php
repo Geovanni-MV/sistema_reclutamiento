@@ -43,17 +43,21 @@ class SedesModel extends Model {
     {
         $query = self::query();
         // FILTROS
-        if (
-            isset($filtros['buscador']) &&
-            trim($filtros['buscador']) !== ''
-        ) {
-
+        if (isset($filtros['buscador']) && trim($filtros['buscador']) !== '') {
             $query->where(
                 'nombre_sede',
                 'ILIKE',
                 '%' . trim($filtros['buscador']) . '%'
             );
+        }
 
+        if(isset($filtros['id_empresa']) && $filtros['id_empresa']){
+            
+            if(is_numeric($filtros['id_empresa'])){
+                $query->where('id_empresa', $filtros['id_empresa']);
+            }else if(is_array($filtros['id_empresa'])){
+                $query->whereIn('id_empresa', $filtros['id_empresa']);
+            }
         }
 
         if(isset($filtros['activo'])){
@@ -61,10 +65,13 @@ class SedesModel extends Model {
         }
 
         return $query
-            ->leftJoin('reclutamiento.empresas AS re', 're.id_empresa', '=', 'reclutamiento.sedes.id_empresa')
-            ->select('reclutamiento.sedes.*', 're.nombre_empresa')
+            ->with('empresaSede:id_empresa,nombre_empresa')
             ->orderBy('id_sede', 'ASC')
             ->get();
+    }
+
+    public function empresaSede(){
+        return $this->belongsTo(EmpresasModel::class,'id_empresa', 'id_empresa');
     }
 
     

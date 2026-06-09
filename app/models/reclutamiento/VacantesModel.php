@@ -115,7 +115,36 @@ class VacantesModel extends Model {
             );
             
         return $query->orderBy('reclutamiento.vacantes.id_vacante', 'ASC')
-            ->get();;
+            ->get();
+    }
+
+    public static function obtenerDatosVinculados(array $filtros = [])
+    {
+        return self::query()
+            ->from('reclutamiento.vacantes AS rv')
+            ->with('sedes')
+            ->leftJoin('reclutamiento.empresas AS re', 'rv.id_empresa', '=', 're.id_empresa')
+            ->leftJoin('reclutamiento.vacantes_sedes AS rvs', 'rv.id_vacante', '=', 'rvs.id_vacante')
+            ->select(
+                'rv.id_vacante',
+                'rv.nombre_vacante',
+                're.nombre_empresa'
+            )
+            ->selectRaw('COALESCE(SUM(rvs.numero_vacantes_disponibles)) AS total_puestos')
+            ->selectRaw('COUNT(DISTINCT rvs.id_sede) AS total_sedes')
+            ->where('rv.id_empresa', $filtros['id_empresa'])
+            ->groupBy('rv.id_vacante', 'rv.nombre_vacante', 're.nombre_empresa')
+            ->orderBy('rv.id_vacante', 'ASC')
+            ->get();
+    }
+    public function sedes()
+    {
+        return $this->belongsToMany(
+            SedesModel::class,
+            'reclutamiento.vacantes_sedes',
+            'id_vacante',
+            'id_sede'
+        )->withPivot('numero_vacantes_disponibles', 'id_estatus_vacante_sede');
     }
 
     public static function obtenerDatosParaFormulario(int $id_empresa, int $id_vacante, int $id_estatus_vacante = 0){
@@ -124,12 +153,15 @@ class VacantesModel extends Model {
         
         return (isset($resultado[0])) ? $resultado[0] : [] ;
     }
+    
     public function sedeLaburo(){
         return $this->belongsTo(SedesModel::class,'id_sede_laburo', 'id_sede');
     }
     public function sedeEntrevista(){
         return $this->belongsTo(SedesModel::class,'id_sede_entrevista', 'id_sede');
     }
+
+    
 
 }
 

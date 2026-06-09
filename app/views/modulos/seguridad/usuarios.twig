@@ -296,7 +296,7 @@ const configuracion = {
       try {
         const data = await $.ajax({
           method: "POST",
-          url: "{{ url_for('usuarios.cambiarestatus') }}",
+          url: "{{ url_for('usuarios.cambiaractivo') }}",
           contentType: "application/json",
           dataType: "json",
           data: JSON.stringify(payload)

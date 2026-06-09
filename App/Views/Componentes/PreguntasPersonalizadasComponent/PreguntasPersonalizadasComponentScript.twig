@@ -256,7 +256,7 @@ const preguntas_personalizadas_component = {
             try{
                 const data = await $.ajax({
                     method: "GET",
-                    url: "{{ url_for('tiposcampos.obtenertiposcamposactivos') }}",
+                    url: "{{ url_for('tiposcampos.obtenertiposcampos) }}",
                 });
 
                 preguntas_personalizadas_component.tipos_respuesta_cache = data.data;

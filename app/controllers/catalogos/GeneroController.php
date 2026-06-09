@@ -197,7 +197,7 @@ class GeneroController extends BaseController {
     /**
      * Genera una actualizacion del campo de activo de la entidad
      */
-    public function cambiarEstatus(Request $request, Response $response, $args){
+    public function cambiarActivo(Request $request, Response $response, $args){
         $code = 200;
         $detalles_campos = [];
         $res =  [

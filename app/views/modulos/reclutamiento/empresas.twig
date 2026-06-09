@@ -262,7 +262,7 @@ const configuracion = {
       try {
         const data = await $.ajax({
           method: "POST",
-          url: "{{ url_for('empresas.cambiarestatus') }}",
+          url: "{{ url_for('empresas.cambiaractivo') }}",
           contentType: "application/json",
           dataType: "json",
           data: JSON.stringify(payload)

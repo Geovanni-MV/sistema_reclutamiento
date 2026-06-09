@@ -49,8 +49,8 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
             $entityGroup->get('/obtenerdatos', EmpresaController::class . ':obtenerDatos')->setName('api.reclutamiento.empresas.obtenerdatos');
             //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
             $entityGroup->post('/guardardatos', EmpresaController::class . ':guardarDatos')->setName('api.reclutamiento.empresas.guardardatos');
-            //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
-            $entityGroup->post('/cambiarestatus', EmpresaController::class . ':cambiarEstatus')->setName('api.reclutamiento.empresas.cambiarestatus');
+            //CAMBIAR CAMPO ACTIVO - ACTUALIZAR ACTIVO EN BD
+            $entityGroup->post('/cambiaractivo', EmpresaController::class . ':cambiarActivo')->setName('api.reclutamiento.empresas.cambiaractivo');
         });
         /**
          * SEDES
@@ -60,8 +60,8 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
             $entityGroup->get('/obtenerdatos', SedeController::class . ':obtenerDatos')->setName('api.reclutamiento.sedes.obtenerdatos');
             //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
             $entityGroup->post('/guardardatos', SedeController::class . ':guardarDatos')->setName('api.reclutamiento.sedes.guardardatos');
-            //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
-            $entityGroup->post('/cambiarestatus', SedeController::class . ':cambiarEstatus')->setName('api.reclutamiento.sedes.cambiarestatus');
+            //CAMBIAR CAMPO ACTIVO - ACTUALIZAR ACTIVO EN BD
+            $entityGroup->post('/cambiaractivo', SedeController::class . ':cambiarActivo')->setName('api.reclutamiento.sedes.cambiaractivo');
         });
         /**
          * VACANTES
@@ -71,10 +71,10 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
             $entityGroup->get('/obtenerdatos', VacanteController::class . ':obtenerDatos')->setName('api.reclutamiento.vacantes.obtenerdatos');
             //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
             $entityGroup->post('/guardardatos', VacanteController::class . ':guardarDatos')->setName('api.reclutamiento.vacantes.guardardatos');
+            //CAMBIAR CAMPO ACTIVO - ACTUALIZAR ACTIVO EN BD
+            $entityGroup->post('/cambiaractivo', VacanteController::class . ':cambiarActivo')->setName('api.reclutamiento.vacantes.cambiaractivo');
             //CAMBIA LOS EL ESTATUS DE VACANTE
             $entityGroup->post('/cambiarestatusvacante', VacanteController::class . ':cambiarEstatusVacante')->setName('api.reclutamiento.vacantes.cambiarestatusvacante');
-            //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
-            $entityGroup->post('/cambiarestatus', VacanteController::class . ':cambiarEstatus')->setName('api.reclutamiento.vacantes.cambiarestatus');
         });
         /**
          * VINCULACIÓN DE VACANTES CON SEDES
@@ -84,8 +84,10 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
             $entityGroup->get('/obtenerdatos', VacanteSedeController::class . ':obtenerDatos')->setName('api.reclutamiento.sedesvacantes.obtenerdatos');
             //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
             $entityGroup->post('/guardardatos', VacanteSedeController::class . ':guardarDatos')->setName('api.reclutamiento.sedesvacantes.guardardatos');
-            //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
-            $entityGroup->post('/cambiarestatus', VacanteSedeController::class . ':cambiarEstatus')->setName('api.reclutamiento.sedesvacantes.cambiarestatus');
+            //CAMBIAR CAMPO ACTIVO - ACTUALIZAR ACTIVO EN BD
+            $entityGroup->post('/cambiaractivo', VacanteSedeController::class . ':cambiarActivo')->setName('api.reclutamiento.sedesvacantes.cambiaractivo');
+            //CAMBIAR EL ESTATUS DE LA VINCULACIÓN DE VACANTE SEDE
+            $entityGroup->post('/cambiarestatusvacantesede', VacanteSedeController::class . ':cambiarEstatusVacanteSede')->setName('api.reclutamiento.sedesvacantes.cambiarEstatusVacanteSede');
         });
     });
     
@@ -107,8 +109,8 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
             $entityGroup->get('/obtenerdatos', EstadoController::class . ':obtenerDatos')->setName('api.catalogos.estados.obtenerdatos');
             //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
             $entityGroup->post('/guardardatos', EstadoController::class . ':guardarDatos')->setName('api.catalogos.estados.guardardatos');
-            //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
-            $entityGroup->post('/cambiarestatus', EstadoController::class . ':cambiarEstatus')->setName('api.catalogos.estados.cambiarestatus');
+            //CAMBIAR CAMPO ACTIVO - ACTUALIZAR ACTIVO EN BD
+            $entityGroup->post('/cambiaractivo', EstadoController::class . ':cambiarActivo')->setName('api.catalogos.estados.cambiaractivo');
         });
         /**
          * LOCALIDADES
@@ -122,8 +124,8 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
             $entityGroup->get('/obtenerdatos', GeneroController::class . ':obtenerDatos')->setName('api.catalogos.generos.obtenerdatos');
             //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
             $entityGroup->post('/guardardatos', GeneroController::class . ':guardarDatos')->setName('api.catalogos.generos.guardardatos');
-            //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
-            $entityGroup->post('/cambiarestatus', GeneroController::class . ':cambiarEstatus')->setName('api.catalogos.generos.cambiarestatus');
+            //CAMBIAR CAMPO ACTIVO - ACTUALIZAR ACTIVO EN BD
+            $entityGroup->post('/cambiaractivo', GeneroController::class . ':cambiarActivo')->setName('api.catalogos.generos.cambiaractivo');
         });
         /**
          * ESTADOS CIVILES
@@ -133,8 +135,8 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
             $entityGroup->get('/obtenerdatos', EstadoCivilController::class . ':obtenerDatos')->setName('api.catalogos.estadosciviles.obtenerdatos');
             //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
             $entityGroup->post('/guardardatos', EstadoCivilController::class . ':guardarDatos')->setName('api.catalogos.estadosciviles.guardardatos');
-            //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
-            $entityGroup->post('/cambiarestatus', EstadoCivilController::class . ':cambiarEstatus')->setName('api.catalogos.estadosciviles.cambiarestatus');
+            //CAMBIAR CAMPO ACTIVO - ACTUALIZAR ACTIVO EN BD
+            $entityGroup->post('/cambiaractivo', EstadoCivilController::class . ':cambiarActivo')->setName('api.catalogos.estadosciviles.cambiaractivo');
         });
         /**
          * ESCOLARIDADES
@@ -144,8 +146,8 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
             $entityGroup->get('/obtenerdatos', EscolaridadController::class . ':obtenerDatos')->setName('api.catalogos.escolaridades.obtenerdatos');
             //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
             $entityGroup->post('/guardardatos', EscolaridadController::class . ':guardarDatos')->setName('api.catalogos.escolaridades.guardardatos');
-            //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
-            $entityGroup->post('/cambiarestatus', EscolaridadController::class . ':cambiarEstatus')->setName('api.catalogos.escolaridades.cambiarestatus');
+            //CAMBIAR CAMPO ACTIVO - ACTUALIZAR ACTIVO EN BD
+            $entityGroup->post('/cambiaractivo', EscolaridadController::class . ':cambiarActivo')->setName('api.catalogos.escolaridades.cambiaractivo');
         });
         /**
          * TIEMPO DE ÚLTIMO TRABAJO
@@ -155,8 +157,8 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
             $entityGroup->get('/obtenerdatos', TiempoUltimoTrabajoController::class . ':obtenerDatos')->setName('api.catalogos.tiemposultimotrabajo.obtenerdatos');
             //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
             $entityGroup->post('/guardardatos', TiempoUltimoTrabajoController::class . ':guardarDatos')->setName('api.catalogos.tiemposultimotrabajo.guardardatos');
-            //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
-            $entityGroup->post('/cambiarestatus', TiempoUltimoTrabajoController::class . ':cambiarEstatus')->setName('api.catalogos.tiemposultimotrabajo.cambiarestatus');
+            //CAMBIAR CAMPO ACTIVO - ACTUALIZAR ACTIVO EN BD
+            $entityGroup->post('/cambiaractivo', TiempoUltimoTrabajoController::class . ':cambiarActivo')->setName('api.catalogos.tiemposultimotrabajo.cambiaractivo');
         });
         /**
          * DOCUMENTOS
@@ -166,8 +168,8 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
             $entityGroup->get('/obtenerdatos', DocumentoController::class . ':obtenerDatos')->setName('api.catalogos.documentos.obtenerdatos');
             //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
             $entityGroup->post('/guardardatos', DocumentoController::class . ':guardarDatos')->setName('api.catalogos.documentos.guardardatos');
-            //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
-            $entityGroup->post('/cambiarestatus', DocumentoController::class . ':cambiarEstatus')->setName('api.catalogos.documentos.cambiarestatus');
+            //CAMBIAR CAMPO ACTIVO - ACTUALIZAR ACTIVO EN BD
+            $entityGroup->post('/cambiaractivo', DocumentoController::class . ':cambiarActivo')->setName('api.catalogos.documentos.cambiaractivo');
         });
         /**
          * CONDICONANTES
@@ -177,8 +179,8 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
             $entityGroup->get('/obtenerdatos', CondicionanteController::class . ':obtenerDatos')->setName('api.catalogos.condicionantes.obtenerdatos');
             //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
             $entityGroup->post('/guardardatos', CondicionanteController::class . ':guardarDatos')->setName('api.catalogos.condicionantes.guardardatos');
-            //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
-            $entityGroup->post('/cambiarestatus', CondicionanteController::class . ':cambiarEstatus')->setName('api.catalogos.condicionantes.cambiarestatus');
+            //CAMBIAR CAMPO ACTIVO - ACTUALIZAR ACTIVO EN BD
+            $entityGroup->post('/cambiaractivo', CondicionanteController::class . ':cambiarActivo')->setName('api.catalogos.condicionantes.cambiaractivo');
         });
         /**
          * ESTATUS DE CITAS
@@ -188,8 +190,8 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
             $entityGroup->get('/obtenerdatos', EstatusCitaController::class . ':obtenerDatos')->setName('api.catalogos.estatuscitas.obtenerdatos');
             //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
             $entityGroup->post('/guardardatos', EstatusCitaController::class . ':guardarDatos')->setName('api.catalogos.estatuscitas.guardardatos');
-            //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
-            $entityGroup->post('/cambiarestatus', EstatusCitaController::class . ':cambiarEstatus')->setName('api.catalogos.estatuscitas.cambiarestatus');
+            //CAMBIAR CAMPO ACTIVO - ACTUALIZAR ACTIVO EN BD
+            $entityGroup->post('/cambiaractivo', EstatusCitaController::class . ':cambiarActivo')->setName('api.catalogos.estatuscitas.cambiaractivo');
         });
         /**
          * ETAPA FINAL
@@ -199,8 +201,8 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
             $entityGroup->get('/obtenerdatos', EtapaFinalController::class . ':obtenerDatos')->setName('api.catalogos.etapasfinales.obtenerdatos');
             //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
             $entityGroup->post('/guardardatos', EtapaFinalController::class . ':guardarDatos')->setName('api.catalogos.etapasfinales.guardardatos');
-            //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
-            $entityGroup->post('/cambiarestatus', EtapaFinalController::class . ':cambiarEstatus')->setName('api.catalogos.etapasfinales.cambiarestatus');
+            //CAMBIAR CAMPO ACTIVO - ACTUALIZAR ACTIVO EN BD
+            $entityGroup->post('/cambiaractivo', EtapaFinalController::class . ':cambiarActivo')->setName('api.catalogos.etapasfinales.cambiaractivo');
         });
         /**
          * MODALIDADES
@@ -210,8 +212,8 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
             $entityGroup->get('/obtenerdatos', ModalidadController::class . ':obtenerDatos')->setName('api.catalogos.modalidades.obtenerdatos');
             //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
             $entityGroup->post('/guardardatos', ModalidadController::class . ':guardarDatos')->setName('api.catalogos.modalidades.guardardatos');
-            //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
-            $entityGroup->post('/cambiarestatus', ModalidadController::class . ':cambiarEstatus')->setName('api.catalogos.modalidades.cambiarestatus');
+            //CAMBIAR CAMPO ACTIVO - ACTUALIZAR ACTIVO EN BD
+            $entityGroup->post('/cambiaractivo', ModalidadController::class . ':cambiarActivo')->setName('api.catalogos.modalidades.cambiaractivo');
         });
         /**
          * TIPOS DE JORNADAS
@@ -221,8 +223,8 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
             $entityGroup->get('/obtenerdatos', TipoJornadaController::class . ':obtenerDatos')->setName('api.catalogos.tiposjornadas.obtenerdatos');
             //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
             $entityGroup->post('/guardardatos', TipoJornadaController::class . ':guardarDatos')->setName('api.catalogos.tiposjornadas.guardardatos');
-            //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
-            $entityGroup->post('/cambiarestatus', TipoJornadaController::class . ':cambiarEstatus')->setName('api.catalogos.tiposjornadas.cambiarestatus');
+            //CAMBIAR CAMPO ACTIVO - ACTUALIZAR ACTIVO EN BD
+            $entityGroup->post('/cambiaractivo', TipoJornadaController::class . ':cambiarActivo')->setName('api.catalogos.tiposjornadas.cambiaractivo');
         });
         /**
          * TIPOS DE TURNO
@@ -232,8 +234,8 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
             $entityGroup->get('/obtenerdatos', TipoTurnoController::class . ':obtenerDatos')->setName('api.catalogos.tiposturnos.obtenerdatos');
             //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
             $entityGroup->post('/guardardatos', TipoTurnoController::class . ':guardarDatos')->setName('api.catalogos.tiposturnos.guardardatos');
-            //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
-            $entityGroup->post('/cambiarestatus', TipoTurnoController::class . ':cambiarEstatus')->setName('api.catalogos.tiposturnos.cambiarestatus');
+            //CAMBIAR CAMPO ACTIVO - ACTUALIZAR ACTIVO EN BD
+            $entityGroup->post('/cambiaractivo', TipoTurnoController::class . ':cambiarActivo')->setName('api.catalogos.tiposturnos.cambiaractivo');
         });
         /**
          * DE ESTATUS DE VACANTE
@@ -243,8 +245,8 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
             $entityGroup->get('/obtenerdatos', EstatusVacanteController::class . ':obtenerDatos')->setName('api.catalogos.estatusvacantes.obtenerdatos');
             //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
             $entityGroup->post('/guardardatos', EstatusVacanteController::class . ':guardarDatos')->setName('api.catalogos.estatusvacantes.guardardatos');
-            //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
-            $entityGroup->post('/cambiarestatus', EstatusVacanteController::class . ':cambiarEstatus')->setName('api.catalogos.estatusvacantes.cambiarestatus');
+            //CAMBIAR CAMPO ACTIVO - ACTUALIZAR ACTIVO EN BD
+            $entityGroup->post('/cambiaractivo', EstatusVacanteController::class . ':cambiarActivo')->setName('api.catalogos.estatusvacantes.cambiaractivo');
         });
     });
     /**
@@ -257,7 +259,7 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
         $schemaGroup->group('/usuarios', function(RouteCollectorProxy $entityGroup){
             $entityGroup->get('/obtenerdatos', UsuarioController::class . ':obtenerDatos')->setName('api.seguridad.usuarios.obtenerdatos');
             $entityGroup->post('/guardardatos', UsuarioController::class . ':guardarDatos')->setName('api.seguridad.usuarios.guardardatos');
-            $entityGroup->post('/cambiarestatus', UsuarioController::class . ':cambiarEstatus')->setName('api.seguridad.usuarios.cambiarestatus');
+            $entityGroup->post('/cambiaractivo', UsuarioController::class . ':cambiarActivo')->setName('api.seguridad.usuarios.cambiaractivo');
             $entityGroup->post('/reestablecerclave', UsuarioController::class . ':reestablecerClave')->setName('api.seguridad.usuarios.reestablecerclave');
         });
         /**
@@ -268,8 +270,8 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
             $entityGroup->get('/obtenerdatos', PermisoController::class . ':obtenerDatos')->setName('api.seguridad.tipospermisos.obtenerdatos');
             //GUARDAR DATOS - REGISTRO/ACTUALIZAR REGISTROS BÁSICOS
             $entityGroup->post('/guardardatos', PermisoController::class . ':guardarDatos')->setName('api.seguridad.tipospermisos.guardardatos');
-            //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
-            $entityGroup->post('/cambiarestatus', PermisoController::class . ':cambiarEstatus')->setName('api.seguridad.tipospermisos.cambiarestatus');
+            //CAMBIAR CAMPO ACTIVO - ACTUALIZAR ACTIVO EN BD
+            $entityGroup->post('/cambiaractivo', PermisoController::class . ':cambiarActivo')->setName('api.seguridad.tipospermisos.cambiaractivo');
         });
         /**
          * TIPOS USUARIOS
@@ -279,8 +281,8 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
             $entityGroup->get('/obtenerdatos', TipoUsuarioController::class . ':obtenerDatos')->setName('api.seguridad.tiposusuarios.obtenerdatos');
             //GUARDAR DATOS - REGISTRO/ACTUALIZAR REGISTROS BÁSICOS
             $entityGroup->post('/guardardatos', TipoUsuarioController::class . ':guardarDatos')->setName('api.seguridad.tiposusuarios.guardardatos');
-            //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
-            $entityGroup->post('/cambiarestatus', TipoUsuarioController::class . ':cambiarEstatus')->setName('api.seguridad.tiposusuarios.cambiarestatus');
+            //CAMBIAR CAMPO ACTIVO - ACTUALIZAR ACTIVO EN BD
+            $entityGroup->post('/cambiaractivo', TipoUsuarioController::class . ':cambiarActivo')->setName('api.seguridad.tiposusuarios.cambiaractivo');
         });
         /**
          * ROLES PARA USUARIOS
@@ -290,8 +292,8 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
             $entityGroup->get('/obtenerdatos', RolController::class . ':obtenerDatos')->setName('api.seguridad.roles.obtenerdatos');
             //GUARDAR DATOS - REGISTRO/ACTUALIZAR REGISTROS BÁSICOS
             $entityGroup->post('/guardardatos', RolController::class . ':guardarDatos')->setName('api.seguridad.roles.guardardatos');
-            //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
-            $entityGroup->post('/cambiarestatus', RolController::class . ':cambiarEstatus')->setName('api.seguridad.roles.cambiarestatus');
+            //CAMBIAR CAMPO ACTIVO - ACTUALIZAR ACTIVO EN BD
+            $entityGroup->post('/cambiaractivo', RolController::class . ':cambiarActivo')->setName('api.seguridad.roles.cambiaractivo');
         });
         /**
          * PERMISOS POR ROLES
@@ -301,8 +303,8 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
             $entityGroup->get('/obtenerdatos', PermisoRolController::class . ':obtenerDatos')->setName('api.seguridad.permisosroles.obtenerdatos');
             //GUARDAR DATOS - REGISTRO/ACTUALIZAR REGISTROS BÁSICOS
             $entityGroup->post('/guardardatos', PermisoRolController::class . ':guardarDatos')->setName('api.seguridad.permisosroles.guardardatos');
-            //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
-            $entityGroup->post('/cambiarestatus', PermisoRolController::class . ':cambiarEstatus')->setName('api.seguridad.permisosroles.cambiarestatus');
+            //CAMBIAR CAMPO ACTIVO - ACTUALIZAR ACTIVO EN BD
+            $entityGroup->post('/cambiaractivo', PermisoRolController::class . ':cambiarActivo')->setName('api.seguridad.permisosroles.cambiaractivo');
         });
         /**
          * MENU
@@ -312,8 +314,8 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
             $entityGroup->get('/obtenerdatos', MenuController::class . ':obtenerDatos')->setName('api.seguridad.menu.obtenerdatos');
             //GUARDAR DATOS - NUEVO REGISTRO/ACTUALZIAR REGISTROS BASICOS
             $entityGroup->post('/guardardatos', MenuController::class . ':guardarDatos')->setName('api.seguridad.menu.guardardatos');
-            //CAMBIAR ESTATUS - ACTUALIZAR EL ESTATUS
-            $entityGroup->post('/cambiarestatus', MenuController::class . ':cambiarEstatus')->setName('api.seguridad.menu.cambiarestatus');
+            //CAMBIAR CAMPO ACTIVO - ACTUALIZAR ACTIVO EN BD
+            $entityGroup->post('/cambiaractivo', MenuController::class . ':cambiarActivo')->setName('api.seguridad.menu.cambiaractivo');
         });
     });
 });

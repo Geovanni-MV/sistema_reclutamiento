@@ -143,7 +143,7 @@
                                 required
                                 class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
 
-                                <option value="">Selecciona una empresa</option>
+                                <option value="0">Selecciona una empresa</option>
                                 {% for empresa in empresas %}
                                     <option value="{{empresa.id_empresa}}">{{empresa.nombre_empresa}}</option>
                                 {% endfor %}
@@ -400,7 +400,7 @@
             try{
                 const data = await $.ajax({
                     method: "POST",
-                    url: "{{ url_for('api.reclutamiento.sedes.cambiarestatus') }}",
+                    url: "{{ url_for('api.reclutamiento.sedes.cambiaractivo') }}",
                     contentType: "application/json",
                     dataType: "json",
                     data: JSON.stringify(payload)
@@ -442,7 +442,7 @@
                 columns: [
                 /*0*/{ title: "Id", data: "id_sede", width: "6%" },
                 /*1*/{ title: "Nombre", data: "nombre_sede", width: "28%" },
-                /*2*/{ title: "Empresa", data: "nombre_empresa", width: "16%" },
+                /*2*/{ title: "Empresa", data: "empresa_sede.nombre_empresa", width: "16%" },
                 /*3*/{ title: "Direccion", data: "direccion", width: "28%" },
                 /*4*/{ title: "Colonia", data: "colonia", width: "28%" },
                 /*5*/{ title: "Municipio", data: "municipio", width: "28%" },
@@ -652,7 +652,7 @@
             id_formulario : "#formulario_principal",
             vaciarFormulario : function(){
                 $(`${this.id_formulario} input[name="nombre_sede"]`).val("");
-                $(`${this.id_formulario} input[name="id_empresa"]`).val("");
+                $(`${this.id_formulario} input[name="id_empresa"]`).val("0");
                 $(`${this.id_formulario} input[name="colonia"]`).val("");
                 $(`${this.id_formulario} input[name="municipio"]`).val("");
                 $(`${this.id_formulario} input[name="estado"]`).val("");

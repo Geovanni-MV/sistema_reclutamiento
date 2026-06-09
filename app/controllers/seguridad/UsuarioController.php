@@ -301,7 +301,7 @@ class UsuarioController extends BaseController{
     /**
      * Pendiente
      */
-    public function cambiarEstatus(Request $request, Response $response, $args){
+    public function cambiarActivo(Request $request, Response $response, $args){
         
         try{
             $res = [

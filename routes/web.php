@@ -30,7 +30,7 @@ $app->group('/sistemareclu', function(RouteCollectorProxy $group){
         //Modulo Sedes
         $schemaGroup->get('/sedes', App\Controllers\Reclutamiento\SedeController::class . ":renderModule")->setName('sistemareclu.view.sedes');
         //Modulo Sedes
-        $schemaGroup->get('/sedesvacantes', App\Controllers\Reclutamiento\SedeVacanteController::class . ":renderModule")->setName('sistemareclu.view.sedevacante');
+        $schemaGroup->get('/sedesvacantes', App\Controllers\Reclutamiento\VacanteSedeController::class . ":renderModule")->setName('sistemareclu.view.sedevacante');
         //Modulo de Genero
         /*
         $schemaGroup->get('/candidatos', GeneroController::class . ":renderModule")->setName('view.genero');

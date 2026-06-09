@@ -198,7 +198,7 @@ class EmpresaController extends BaseController{
     /**
      * Cambiar Estatus de la Entidad
      */
-    public function cambiarEstatus(Request $request, Response $response, $args){
+    public function cambiarActivo(Request $request, Response $response, $args){
         $code = 200;
         $detalles_campos = [];
         $res =  [

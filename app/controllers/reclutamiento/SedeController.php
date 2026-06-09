@@ -51,6 +51,9 @@ class SedeController extends BaseController {
             if(isset($parametros['buscador'])){
                 $filtros['buscador']=$parametros['buscador'];
             }
+            if(isset($parametros['id_empresa'])){
+                $filtros['id_empresa']=$parametros['id_empresa'];
+            }
             if(isset($parametros['activo'])){
                 $filtros['activo']=$parametros['activo'];
             }
@@ -248,7 +251,7 @@ class SedeController extends BaseController {
     /**
      * Genera una actualizacion del campo de activo de la entidad
      */
-    public function cambiarEstatus(Request $request, Response $response, $args){
+    public function cambiarActivo(Request $request, Response $response, $args){
         $code = 200;
         $detalles_campos = [];
         $res =  [
