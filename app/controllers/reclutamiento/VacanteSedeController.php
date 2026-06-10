@@ -38,6 +38,7 @@ class VacanteSedeController extends BaseController{
         return Twig::fromRequest($request)->render($response, '/modulos/reclutamiento/VacantesSedes/VacantesSedes.twig', $template_vars);
     }
 
+
     /**
      * Obtiene Datos de la Entidad(Filtros opcionales)
      */ 
@@ -84,6 +85,46 @@ class VacanteSedeController extends BaseController{
                 ];
         }
 
+        return $this->jsonResponse($response, $res, $code);
+    }
+    
+    /** 
+     * Obtiene Vacantes que no estan vinculadas a la sede y que esten disponibles
+    */
+    public function vacantesDisponiblesPorSede(Request $request, Response $response, $args){
+        //Inicializa datos de response
+        $code = 200;
+        $res = [
+            "estatus" => true,
+            "mensaje" => "Operación pendiente",
+            "data" => [],
+            "detalles" => []
+        ];
+        try{
+            //Obtiene los parametros del endpoint
+            $parametros = $request->getQueryParams();
+            $filtros = [];
+            $filtros['id_sede'] = $parametros['id_sede'] ?? 0;
+            /** datos paginados */
+            $res['data'] = VacantesSedesModel::vacantesDisponiblesPorSede($filtros);
+
+            $res['mensaje'] = (count($res['data']) > 0) ? "Datos encontrados." : "Sin datos";
+        }catch(\Throwable $e){
+            $res['estatus'] = false;
+            $res['mensaje'] = "Error interno en el servidor, contacte con el admnistrador.";
+
+            $code = 500;
+
+            $res['detalles'] = IS_PRODUC
+                ? new \stdClass()
+                : [
+                    "error" => [
+                        "mensaje_error" => $e->getMessage(),
+                        "archivo" => $e->getFile(),
+                        "linea" => $e->getLine()
+                    ]
+                ];
+        }
         return $this->jsonResponse($response, $res, $code);
     }
     /**

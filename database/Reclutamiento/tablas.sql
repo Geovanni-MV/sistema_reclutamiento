@@ -57,7 +57,6 @@ CREATE TABLE reclutamiento.vacantes(
 	id_vacante BIGSERIAL PRIMARY KEY,
 	--Relacion con Empresa
 	id_empresa INT NOT NULL,--id empresa 1: DUNOSUSA
-	id_sede_laburo INT DEFAULT NULL,
 	--Datos informativos de la vacante para el candidato
 	nombre_vacante VARCHAR(150) NOT NULL, --DATO OBLIGATORIO
 	descripcion TEXT DEFAULT '', --OPCIONAL
@@ -160,13 +159,14 @@ CREATE TABLE reclutamiento.vacantes_sedes(
 CREATE TABLE reclutamiento.estatus_vacantes_sedes(
 	id_estatus_vacante_sede BIGSERIAL PRIMARY KEY,
 	nombre_estatus_vacante_sede VARCHAR(150) NOT NULL,
+	color_class VARCHAR(50) NOT NULL,
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
 	activo BOOLEAN DEFAULT TRUE
 );
 
 INSERT INTO reclutamiento.estatus_vacantes_sedes(nombre_estatus_vacante_sede)VALUES
-('Abierta'), ('Cubierta'), ('Pausada'), ('Cerrada'), ('Cancelada');
+('Abierta', 'green'), ('Cubierta', 'amber'), ('Pausada', 'amber'), ('Cerrada', 'red'), ('Cancelada', 'red');
 --Preguntas personalizadas para empresas
 CREATE TABLE reclutamiento.preguntas_personalizadas_empresas(
 	id_pregunta_personalizada_empresa BIGSERIAL PRIMARY KEY,

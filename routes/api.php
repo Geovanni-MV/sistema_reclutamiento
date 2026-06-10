@@ -82,6 +82,8 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
         $schemaGroup->group('/sedesvacantes', function(RouteCollectorProxy $entityGroup){
             //OBTENER DATOS
             $entityGroup->get('/obtenerdatos', VacanteSedeController::class . ':obtenerDatos')->setName('api.reclutamiento.sedesvacantes.obtenerdatos');
+            //VACANTES NO ASOCIADAS CON SEDE
+            $entityGroup->get('/vacantesdisponiblesporsede', VacanteSedeController::class . ':vacantesDisponiblesPorSede')->setName('api.reclutamiento.sedesvacantes.vacantesdisponiblesporsede');
             //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
             $entityGroup->post('/guardardatos', VacanteSedeController::class . ':guardarDatos')->setName('api.reclutamiento.sedesvacantes.guardardatos');
             //CAMBIAR CAMPO ACTIVO - ACTUALIZAR ACTIVO EN BD

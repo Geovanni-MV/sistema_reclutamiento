@@ -49,9 +49,11 @@
                 <label class="block text-sm font-medium text-zinc-700 mb-2">
                     Estatus
                 </label>
-                <select id="select_estatus">
+                <select id="select_estatus" multiple>
                     {% for estatus in estatus_vacante_sede %}
-                        <option value="{{estatus.id_estatus_vacante_sede}}">{{estatus.nombre_estatus_vacante_sede}}</option>
+                        <option value="{{estatus.id_estatus_vacante_sede}}">
+                            {{estatus.nombre_estatus_vacante_sede}}
+                        </option>
                     {% endfor %}
                 </select>
             </div>
@@ -102,10 +104,10 @@
             <div class="flex items-center justify-between p-6 border-b border-zinc-200 flex-shrink-0">
                 <div>
                     <h2 class="text-2xl font-bold text-zinc-900" id="formulario_principal_title">
-                        Registrar Sede
+                        Vincular Vacante con Sede
                     </h2>
                     <p class="text-sm text-zinc-500 mt-1">
-                        Completa la información de la Sede
+                        Completa la información de la Vinculación
                     </p>
                 </div>
 
@@ -119,219 +121,69 @@
 
                 <form id="formulario_principal">
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-2">
-
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-2">
                         <div>
-                            <label class="block text-sm font-medium text-zinc-700 mb-2" for="nombre_sede">
-                                Nombre de la Sede <span class="text-red-700">*</span>
-                            </label>
-
-                            <input
-                                type="text"
-                                name="nombre_sede"
-                                id="nombre_sede"
-                                required
-                                placeholder="Ej. Dunosusa Los Reyes"
-                                class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-medium text-zinc-700 mb-2" for="id_empresa">
-                                Empresa Perteneciente <span class="text-red-700">*</span>
+                            <label class="block text-sm font-medium text-zinc-700 mb-2" for="id_sede">
+                                Sede<span class="text-red-700">*</span>
                             </label>
 
                             <select
-                                name="id_empresa"
-                                id="id_empresa"
+                                name="id_sede"
+                                id="id_sede"
                                 required
                                 class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
-
-                                <option value="">Selecciona una empresa</option>
-                                {% for empresa in empresas %}
-                                    <option value="{{empresa.id_empresa}}">{{empresa.nombre_empresa}}</option>
-                                {% endfor %}
-
+                                <option value="" disabled selected>Seleccione una sede</option>
                             </select>
                         </div>
-
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-2">
-
                         <div>
-                            <label class="block text-sm font-medium text-zinc-700 mb-2" for="colonia">
-                                Colonia <span class="text-red-700">*</span>
+                            <label class="block text-sm font-medium text-zinc-700 mb-2" for="id_vacante">
+                                Vacante<span class="text-red-700">*</span>
                             </label>
 
-                            <input
-                                type="text"
-                                name="colonia"
-                                id="colonia"
+                            <select
+                                name="id_vacante"
+                                id="id_vacante"
                                 required
-                                placeholder="Ej. Los Reyes"
                                 class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
+                                <option value="" disabled selected>Seleccione una vacante</option>
+                            </select>
                         </div>
-
                         <div>
-                            <label class="block text-sm font-medium text-zinc-700 mb-2" for="municipio">
-                                Municipio <span class="text-red-700">*</span>
+                            <label class="block text-sm font-medium text-zinc-700 mb-2" for="numero_vacantes_disponibles">
+                                Número de Vacantes Disponibles<span class="text-red-700">*</span>
                             </label>
 
                             <input
-                                type="text"
-                                name="municipio"
-                                id="municipio"
+                                type="number"
+                                name="numero_vacantes_disponibles"
+                                id="numero_vacantes_disponibles"
                                 required
-                                placeholder="Ej. Mérida"
-                                class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-medium text-zinc-700 mb-2" for="estado">
-                                Estado <span class="text-red-700">*</span>
-                            </label>
-
-                            <input
-                                type="text"
-                                name="estado"
-                                id="estado"
-                                required
-                                placeholder="Ej. Yucatán"
-                                class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-medium text-zinc-700 mb-2" for="codigo_postal">
-                                Código Postal <span class="text-red-700">*</span>
-                            </label>
-
-                            <input
-                                type="text"
-                                name="codigo_postal"
-                                id="codigo_postal"
-                                required
-                                placeholder="Ej. 97156"
+                                placeholder="Ej. 10"
                                 class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
                         </div>
 
                     </div>
-
-                    <div class="grid gap-4 mb-2">
-
-                        <div>
-                            <label class="block text-sm font-medium text-zinc-700 mb-2" for="direccion">
-                                Dirección <span class="text-red-700">*</span>
-                            </label>
-
-                            <input
-                                type="text"
-                                name="direccion"
-                                id="direccion"
-                                required
-                                placeholder="Ej. Calle 7, No. 466"
-                                class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
-                        </div>
-
-                    </div>
-
-                    <div class="mb-2">
-
-                        <label class="block text-sm font-medium text-zinc-700 mb-2" for="referencia_ubicacion">
-                            Referencia de la ubicación
-                        </label>
-
-                        <textarea
-                            rows="2"
-                            id="referencia_ubicacion"
-                            name="referencia_ubicacion"
-                            class="w-full px-4 py-3 rounded-2xl border border-zinc-200 outline-none resize-none focus:ring-2 focus:ring-zinc-900/10"
-                            placeholder="Ej. Frente al parque principal">
-                        </textarea>
-
-                    </div>
-
-                    <div class="mb-4">
-
-                        <label class="flex items-center justify-between p-4 border border-zinc-200 rounded-2xl cursor-pointer hover:bg-zinc-50">
-
-                            <span class="text-sm font-medium text-zinc-700">
-                                ¿Es punto de entrevista?
-                            </span>
-
-                            <input
-                                type="checkbox"
-                                name="admite_entrevistas"
-                                class="w-4 h-4">
-
-                        </label>
-
-                    </div>
-
-                    <!-- MAPA -->
-
-                    <div class="mt-4">
-
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-2">
                         
+                        <div class="mb-4 mt-auto">
 
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4 mb-2">
+                            <label class="flex items-center justify-between p-4 border border-zinc-200 rounded-2xl cursor-pointer hover:bg-zinc-50">
 
-                            <div class="mx-auto w-full">
-
-                                <label class="block text-sm font-medium text-zinc-700 mb-2">
-                                    Latitud
-                                </label>
-
-                                <input
-                                    type="text"
-                                    id="latitud"
-                                    name="latitud"
-                                    class="w-full h-12 px-4 rounded-2xl border border-zinc-200 hover:bg-zinc-50">
-
-                            </div>
-
-                            <div class="mx-auto w-full">
-
-                                <label class="block text-sm font-medium text-zinc-700 mb-2">
-                                    Longitud
-                                </label>
+                                <span class="text-sm font-medium text-zinc-700">
+                                    ¿Desea mantener abierta la vacante?
+                                </span>
 
                                 <input
-                                    type="text"
-                                    id="longitud"
-                                    name="longitud"
-                                    class="w-full h-12 px-4 rounded-2xl border border-zinc-200 hover:bg-zinc-50">
+                                    type="checkbox"
+                                    name="mantener_abierta"
+                                    class="w-4 h-4">
 
-                            </div>
-                            <div class="mt-auto w-full">
-
-                                <input
-                                    type="button"
-                                    id="validar-mapa"
-                                    value="Buscar Ubicación(Deshabilitado)"
-                                    class="w-full md:w-auto h-12 px-6 rounded-2xl bg-zinc-900 text-white hover:bg-zinc-800 transition"
-                                    disabled
-                                />
-
-                            </div>
+                            </label>
 
                         </div>
-                        <!--
-                        <label class="block text-sm font-medium text-zinc-700 mb-2">
-                            Ubicación en el mapa <span class="text-red-700">*</span>
-                        </label>
-                        <p class="text-xs text-zinc-500 mt-2">
-                            Haz clic sobre el mapa para seleccionar la ubicación exacta de la sede.
-                        </p>
-                        <div
-                            id="mapa"
-                            class="w-full h-96 rounded-2xl border border-zinc-200 overflow-hidden">
-                        </div>
-                        -->
-                        
 
                     </div>
-
-                    <input type="hidden" name="id_sede" value="0">
+                    <input type="hidden" name="id_vacante_sede" value="0">
 
                 </form>
 
@@ -368,6 +220,22 @@
                 const data = await $.ajax({
                     method : "GET",
                     url: "{{ url_for('api.reclutamiento.sedesvacantes.obtenerdatos') }}" + query
+                });
+                tabla.datos_principales = data.data || [];
+                return data;
+            }catch(error){
+                console.error(error);
+                jqueryConfirm.msgError(error.responseJSON.mensaje);
+                throw error;
+            }finally{
+                console.log("finalizacion de peticion");
+            }
+        },
+        getObtenerVacantesDisponiblesPorSede : async function(query = ""){
+            try{
+                const data = await $.ajax({
+                    method : "GET",
+                    url: "{{ url_for('api.reclutamiento.sedesvacantes.vacantesdisponiblesporsede') }}" + query
                 });
                 tabla.datos_principales = data.data || [];
                 return data;
@@ -451,22 +319,45 @@
                 <table class="table table-sm table-bordered w-full">
                     <thead>
                         <tr>
-                            <th>Id Sede</th>
+                            <th class="text-center">Id Sede</th>
                             <th>Sede</th>
                             <th>Direccion</th>
-                            <th>Vacantes Disponibles</th>
-                            <th>Estatus</th>
+                            <th class="text-center">Vacantes Disponibles</th>
+                            <th class="text-center">Estatus</th>
+                            <th class="text-center">Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
                         ${sedes.map(sede=>
                         `
                         <tr>
-                            <td>${sede.id_sede}</td>
+                            <td class="text-center">${sede.id_sede}</td>
                             <td>${sede.nombre_sede}</td>
-                            <td>${sede.direccion} ${sede.codigo_postal} ${sede.colonia} ${sede.municipio} ${sede.estado} Calle 50 No. 215,97203 Francisco de Montejo, Mérida, Yucatán M</td>
-                            <td>${sede.pivot.numero_vacantes_disponibles}</td>
-                            <td>${sede.pivot.id_estatus_vacante_sede}</td>
+                            <td>${sede.direccion} ${sede.codigo_postal} ${sede.colonia} ${sede.municipio} ${sede.estado} </td>
+                            <td class="text-center">${sede.pivot.numero_vacantes_disponibles}</td>
+                            <td class="text-center">
+                                <p class="px-3 py-1 rounded-full transition hover:opacity-80 bg-${sede.color_class + '-100'} text-${sede.color_class + '-700'}">
+                                    ${sede.nombre_estatus_vacante_sede}
+                                </p>
+                            </td>
+                            <td>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button
+                                        class="btn-editar inline-flex items-center gap-2 font-semibold text-zinc-900 hover:text-zinc-600 transition"
+                                        title="Actualizar datos"
+                                    >
+                                        <i class="fa-solid fa-pen-to-square"></i>
+                                    </button>
+
+                                    <button
+                                        class="btn-cambiar-estatus inline-flex items-center gap-2 font-semibold text-zinc-900 hover:text-zinc-600 transition"
+                                        title="Actualizar estatus"
+                                    >
+                                        <i class="fa-solid fa-list-check"></i>
+                                    </button>
+                                </div>
+                                
+                            </td>
                         </tr>
                         `
                         ).join('')}
@@ -597,6 +488,7 @@
                 const id_sede = $(this).data('id_sede');
                 const datos = tabla.datos_principales.find(
                         dato => dato.id_sede == id_sede
+                        
                     );
                 const payload = {
                     id_sede : id_sede,
@@ -627,6 +519,7 @@
 
                     // Open this row
                     row.child(await tabla.format(row_data.sedes)).show();
+                    $(row.child()).closest('tr').addClass('child');
                 }
             });
 
@@ -663,20 +556,14 @@
                 e.preventDefault();
                 console.log("guardar datos");
                 const payload = {
-                    id_sede : $(`${modal.formularioPrincipal.id_formulario} input[name="id_sede"]`).val(),
-                    nombre_sede :$(`${modal.formularioPrincipal.id_formulario} input[name="nombre_sede"]`).val(),
-                    id_empresa :$(`${modal.formularioPrincipal.id_formulario} select[name="id_empresa"]`).val(),
-                    colonia :$(`${modal.formularioPrincipal.id_formulario} input[name="colonia"]`).val(),
-                    municipio :$(`${modal.formularioPrincipal.id_formulario} input[name="municipio"]`).val(),
-                    estado :$(`${modal.formularioPrincipal.id_formulario} input[name="estado"]`).val(),
-                    codigo_postal :$(`${modal.formularioPrincipal.id_formulario} input[name="codigo_postal"]`).val(),
-                    direccion :$(`${modal.formularioPrincipal.id_formulario} input[name="direccion"]`).val(),
-                    referencia_ubicacion :$(`${modal.formularioPrincipal.id_formulario} textarea[name="referencia_ubicacion"]`).val(),
-                    admite_entrevistas :$(`${modal.formularioPrincipal.id_formulario} input[name="admite_entrevistas"]`).prop("checked"),
-                    latitud :$(`${modal.formularioPrincipal.id_formulario} input[name="latitud"]`).val(),
-                    longitud : $(`${modal.formularioPrincipal.id_formulario} input[name="longitud"]`).val()
+                    id_vacante_sede : $(`${modal.formularioPrincipal.id_formulario} input[name="id_vacante_sede"]`).val(),
+                    id_sede : $(`${modal.formularioPrincipal.id_formulario} select[name="id_sede"]`).val(),
+                    id_empresa : $(`${modal.formularioPrincipal.id_formulario} select[id="select_empresa"]`).val(),
+                    id_vacante : $(`${modal.formularioPrincipal.id_formulario} select[name="id_vacante"]`).val(),
+                    numero_vacantes_disponibles : $(`${modal.formularioPrincipal.id_formulario} input[name="numero_vacantes_disponibles"]`).val(),
+                    mantener_abierta : $(`${modal.formularioPrincipal.id_formulario} input[name="mantener_abierta"]`).prop("checked")
                 };
-                
+                /*
                 peticiones_modulo.postGuardarDatosSede(payload).then(function(respuesta){
                     console.log(respuesta);
                     
@@ -684,8 +571,24 @@
                         tabla.recargarTabla();
                         modal.cerrarModal(modal.id_modal_principal);
                     }
-                });
+                });*/
                 console.log(payload);
+            });
+
+            
+            $("#id_sede").on("change", function(){
+                console.log(this.value);
+                const id_sede = this.value;
+                $('#id_vacante').empty();
+                $('#id_vacante').append(new Option("Ingrese una vacante disponible", ""));
+                if(id_sede !== ""){
+                    peticiones_modulo.getObtenerVacantesDisponiblesPorSede(`?id_sede=${id_sede}`).then(function(response){
+                        console.log(response);
+                        $.each(response.data, function(index, vacante){
+                            $('#id_vacante').append(new Option(vacante.nombre_vacante, vacante.id_vacante));
+                        });
+                    });
+                }
             });
         },
         abrirModal(id_modal) {
@@ -716,18 +619,12 @@
         formularioPrincipal : {
             id_formulario : "#formulario_principal",
             vaciarFormulario : function(){
-                $(`${this.id_formulario} input[name="nombre_sede"]`).val("");
+                $(`${this.id_formulario} input[name="id_vacante_sede"]`).val("0");
+                $(`${this.id_formulario} input[name="id_sede"]`).val("");
                 $(`${this.id_formulario} input[name="id_empresa"]`).val("");
-                $(`${this.id_formulario} input[name="colonia"]`).val("");
-                $(`${this.id_formulario} input[name="municipio"]`).val("");
-                $(`${this.id_formulario} input[name="estado"]`).val("");
-                $(`${this.id_formulario} input[name="codigo_postal"]`).val("");
-                $(`${this.id_formulario} input[name="direccion"]`).val("");
-                $(`${this.id_formulario} textarea[name="referencia_ubicacion"]`).val("");
-                $(`${this.id_formulario} input[name="admite_entrevistas"]`).prop("checked", false);
-                $(`${this.id_formulario} input[name="latitud"]`).val("");
-                $(`${this.id_formulario} input[name="longitud"]`).val("");
-                $(`${this.id_formulario} input[name="id_sede"]`).val("0");
+                $(`${this.id_formulario} input[name="id_vacante"]`).val("");
+                $(`${this.id_formulario} input[name="numero_vacantes_disponibles"]`).val("");
+                $(`${this.id_formulario} input[name="mantener_abierta"]`).prop("checked", false);
 
                 $("#formulario_principal_title").text("Registrar Sede");
             },
@@ -777,7 +674,6 @@
         $('#select_sede_empresa').val(null).trigger("change");
         //ESTATUS
         $('#select_estatus').select2({
-            placeholder: 'Selecciona un estado',
             allowClear: true,
             width: '100%'
         });
@@ -791,11 +687,14 @@
                 peticiones_modulo.getObtenerSedesPorEmpresa(`?id_empresa=${id_empresa}`).then(function(response){
                     $.each(response.data, function(index, sede){
                         $('#select_sede_empresa').append(new Option(sede.nombre_sede, sede.id_sede));
+                        $('#id_sede').append(new Option(sede.nombre_sede, sede.id_sede));
                     });
                     $('#select_sede_empresa').val(null).trigger("change");
+                    
                 });
             }
         });
+
 
         $("#filtrar_datos").on("click", function(){
 

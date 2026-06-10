@@ -55,14 +55,18 @@ table.dataTable thead th{
 }
 
 table.dataTable tbody td{
-    padding:1rem 1.5rem !important;
+    /*padding:1rem 1.5rem !important;**/
     border-bottom:1px solid #e4e4e7 !important;
 }
+
 
 table.dataTable tbody tr:hover{
     background:#fafafa !important;
 }
 
+table.dataTable tbody tr.child{
+    background:#fafafa !important;
+}
 /* =========================
    CENTRADO GLOBAL
 ========================= */

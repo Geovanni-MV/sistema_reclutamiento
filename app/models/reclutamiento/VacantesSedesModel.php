@@ -98,6 +98,25 @@ class VacantesSedesModel extends Model {
     public function estatus(){
         return $this->belongsTo(EstatusVacantesSedesModel::class,'id_estatus_vacante_sede', 'id_estatus_vacante_sede');
     }
+
+    public static function vacantesDisponiblesPorSede(array $filtros = [])
+    {
+        return self::query()
+            ->from('reclutamiento.vacantes AS rv')
+            ->select(
+                'rv.id_vacante',
+                'rv.nombre_vacante'
+            )
+            ->whereIn('rv.id_estatus_vacante', [1, 2])
+            ->whereNotExists(function ($query) use ($filtros) {
+                $query->selectRaw(1)
+                    ->from('reclutamiento.vacantes_sedes AS rvs')
+                    ->whereColumn('rvs.id_vacante', 'rv.id_vacante')
+                    ->where('rvs.id_sede', $filtros['id_sede']);
+            })
+            ->orderBy('rv.nombre_vacante')
+            ->get();
+    }
 }
 
 ?>
