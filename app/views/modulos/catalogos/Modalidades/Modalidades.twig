@@ -71,7 +71,7 @@
                     Lista general de modalidades registrados
                 </p>
             </div>
-            <button id="openModal"
+            <button id="abrirModalPrincipal"
                 class="h-11 px-5 rounded-2xl bg-zinc-900 text-white hover:bg-zinc-800 transition">
                 <i class="fa-solid fa-plus mr-2"></i>
                 Nueva Modalidad
@@ -101,7 +101,7 @@
                         Completa la información de la Modalidad
                     </p>
                 </div>
-                <button id="closeModal" class="w-11 h-11 rounded-2xl hover:bg-zinc-100 transition">
+                <button id="cerrarModalPrincipal" class="w-11 h-11 rounded-2xl hover:bg-zinc-100 transition">
                     <i class="fa-solid fa-xmark text-zinc-600"></i>
                 </button>
             </div>
@@ -134,7 +134,7 @@
             </div>
             <!-- FOOTER -->
             <div class="flex flex-col-reverse md:flex-row items-center justify-end gap-3 p-6 border-t border-zinc-200">
-                <button id="cancelModal"
+                <button id="cancelarModalPrincipal"
                     class="w-full md:w-auto h-12 px-6 rounded-2xl border border-zinc-200 hover:bg-zinc-100 transition">
                     Cancelar
                 </button>
@@ -328,11 +328,11 @@
     const modal = {
         id_modal_principal : "#modal",
         inicializarModal : function (){
-            $("#openModal").on("click", () => {
+            $("#abrirModalPrincipal").on("click", () => {
                 this.abrirModal(this.id_modal_principal);
             });
 
-            $("#closeModal, #cancelModal").on("click", () => {
+            $("#cerrarModalPrincipal, #cancelarModalPrincipal").on("click", () => {
                 this.cerrarModal(this.id_modal_principal);
             });
 

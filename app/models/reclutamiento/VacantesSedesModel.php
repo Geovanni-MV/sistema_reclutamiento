@@ -11,7 +11,7 @@ class VacantesSedesModel extends Model {
     const CANCELADA = 5;
 
     protected $table = "reclutamiento.vacantes_sedes";
-    protected $primaryKey = "id_empresa";
+    protected $primaryKey = "id_vacante_sede";
     public $timestamps = false;
     protected $fillable = [
         'id_sede',

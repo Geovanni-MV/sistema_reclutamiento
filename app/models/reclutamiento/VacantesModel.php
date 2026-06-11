@@ -147,7 +147,7 @@ class VacantesModel extends Model {
         )
         ->leftJoin('reclutamiento.estatus_vacantes_sedes as revs', 'reclutamiento.vacantes_sedes.id_estatus_vacante_sede', '=', 'revs.id_estatus_vacante_sede')
         ->select('reclutamiento.sedes.*', 'revs.nombre_estatus_vacante_sede', 'revs.color_class')
-        ->withPivot('numero_vacantes_disponibles', 'id_estatus_vacante_sede');
+        ->withPivot('numero_vacantes_disponibles', 'id_estatus_vacante_sede', 'id_vacante_sede');
     }
 
     public static function obtenerDatosParaFormulario(int $id_empresa, int $id_vacante, int $id_estatus_vacante = 0){

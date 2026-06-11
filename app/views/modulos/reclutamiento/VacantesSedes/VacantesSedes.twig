@@ -78,7 +78,7 @@
                     Lista general de Sedes registrados
                 </p>
             </div>
-            <button id="openModal"
+            <button id="abrirModalPrincipal"
                 class="h-11 px-5 rounded-2xl bg-zinc-900 text-white hover:bg-zinc-800 transition">
                 <i class="fa-solid fa-plus mr-2"></i>
                 Nueva Sede
@@ -111,7 +111,7 @@
                     </p>
                 </div>
 
-                <button id="closeModal" class="w-11 h-11 rounded-2xl hover:bg-zinc-100 transition">
+                <button id="cerrarModalPrincipal" class="w-11 h-11 rounded-2xl hover:bg-zinc-100 transition">
                     <i class="fa-solid fa-xmark text-zinc-600"></i>
                 </button>
             </div>
@@ -192,12 +192,117 @@
             <!-- FOOTER -->
             <div class="flex flex-col-reverse md:flex-row items-center justify-end gap-3 p-6 border-t border-zinc-200 flex-shrink-0">
 
-                <button id="cancelModal"
+                <button id="cancelarModalPrincipal"
                     class="w-full md:w-auto h-12 px-6 rounded-2xl border border-zinc-200 hover:bg-zinc-100 transition">
                     Cancelar
                 </button>
 
                 <button id="guardar_datos"
+                    class="w-full md:w-auto h-12 px-6 rounded-2xl bg-zinc-900 text-white hover:bg-zinc-800 transition">
+                    Guardar
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+    <!-- MODAL CAMBIO ESTATUS VACANTE - SEDE -->
+    <div id="modal_cambio_estatus" class="fixed inset-0 bg-black/50 z-[100] hidden items-center justify-center p-4">
+
+        <div class="w-full max-w-5xl max-h-[90vh] bg-white rounded-3xl shadow-2xl flex flex-col">
+
+            <!-- HEADER -->
+            <div class="flex items-center justify-between p-6 border-b border-zinc-200 flex-shrink-0">
+                <div>
+                    <h2 class="text-2xl font-bold text-zinc-900" >
+                        Cambiar el estatus de la Vacante - Sede
+                    </h2>
+                </div>
+
+                <button id="cerrarModalCambioEstatus" class="w-11 h-11 rounded-2xl hover:bg-zinc-100 transition">
+                    <i class="fa-solid fa-xmark text-zinc-600"></i>
+                </button>
+            </div>
+
+            <!-- BODY -->
+            <div class="p-6 overflow-y-auto flex-1">
+
+                <form id="formulario_cambio_estatus">
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-2">
+
+                        <div>
+                            <label class="block text-sm font-medium text-zinc-700 mb-2" for="Empresa">
+                                Empresa
+                            </label>
+
+                            <input
+                                type="text"
+                                name="Empresa"
+                                id="Empresa"
+                                disabled
+                                class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-zinc-700 mb-2" for="Vacante">
+                                Vacante
+                            </label>
+
+                            <input
+                                type="text"
+                                name="Vacante"
+                                id="Vacante"
+                                disabled
+                                class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-zinc-700 mb-2" for="Sede">
+                                Sede
+                            </label>
+                            <input
+                                type="text"
+                                name="Sede"
+                                id="Sede"
+                                disabled
+                                class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
+                        </div>
+
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-2">
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-zinc-700 mb-2" for="id_estatus_vacante_sede">
+                                Estatus<span class="text-red-700">*</span>
+                            </label>
+
+                            <select
+                                name="id_estatus_vacante_sede"
+                                id="id_estatus_vacante_sede"
+                                required
+                                class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
+                                {% for estatus_vacante_sede in estatus_vacantes_sedes %}
+                                    <option value="{{ estatus_vacante_sede.id_estatus_vacante_sede }}">{{ estatus_vacante_sede.nombre_estatus_vacante_sede }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                    </div>
+                    <input type="hidden" name="id_vacante_sede_cambio_estatus" value="0">
+
+                </form>
+
+            </div>
+
+            <!-- FOOTER -->
+            <div class="flex flex-col-reverse md:flex-row items-center justify-end gap-3 p-6 border-t border-zinc-200 flex-shrink-0">
+
+                <button id="cancelarModalCambioEstatus"
+                    class="w-full md:w-auto h-12 px-6 rounded-2xl border border-zinc-200 hover:bg-zinc-100 transition">
+                    Cancelar
+                </button>
+
+                <button id="guardar_cambio_estatus"
                     class="w-full md:w-auto h-12 px-6 rounded-2xl bg-zinc-900 text-white hover:bg-zinc-800 transition">
                     Guardar
                 </button>
@@ -247,7 +352,7 @@
                 console.log("finalizacion de peticion");
             }
         },
-        postGuardarDatosSede: async function(payload){
+        postGuardarDatosVacanteSede: async function(payload){
             try{
                 const data = await $.ajax({
                     method : "POST",
@@ -257,7 +362,12 @@
                     data: JSON.stringify(payload)
                 });
                 console.log(data);
-                jqueryConfirm.msgSuccess(data.mensaje);
+                if(data.estatus){
+                    jqueryConfirm.msgSuccess(data.mensaje);
+                }else{
+                    jqueryConfirm.msgError(data.mensaje);
+                }
+                
                 return data;
             }catch(error){
                 //jqueryConfirm.msgError(data.mensaje);
@@ -267,11 +377,11 @@
                 console.log("Finalizado");
             }
         },
-        postCambiarEstatusSede: async function(payload){
+        postCambiarEstatusVacanteSede: async function(payload){
             try{
                 const data = await $.ajax({
                     method: "POST",
-                    url: "{{ url_for('api.reclutamiento.sedesvacantes.cambiaractivo') }}",
+                    url: "{{ url_for('api.reclutamiento.sedesvacantes.cambiarEstatusVacanteSede') }}",
                     contentType: "application/json",
                     dataType: "json",
                     data: JSON.stringify(payload)
@@ -312,7 +422,7 @@
         },
         datos_principales : [],
 
-        format: async function(sedes) {
+        format: async function(sedes, id_vacante) {
             console.log(sedes);
             // `d` is the original data object for the row
             return (`
@@ -352,6 +462,8 @@
                                     <button
                                         class="btn-cambiar-estatus inline-flex items-center gap-2 font-semibold text-zinc-900 hover:text-zinc-600 transition"
                                         title="Actualizar estatus"
+                                        data-id_vacante="${id_vacante}"
+                                        data-id_sede="${sede.id_sede}"
                                     >
                                         <i class="fa-solid fa-list-check"></i>
                                     </button>
@@ -380,94 +492,13 @@
                 autoWidth: true,
                 paging: true,
                 columns: [
-                /*0*/{className: 'dt-control', orderable: false, data: null, defaultContent: ''},
+                /*0*/{ className: 'dt-control', orderable: false, data: null, defaultContent: ''},
                 /*1*/{ title: "Id", data: "id_vacante", width: "6%" },
                 /*2*/{ title: "Vacante", data: "nombre_vacante", width: "28%" },
                 /*3*/{ title: "Empresa", data: "nombre_empresa", width: "16%" },
                 /*4*/{ title: "Puestos Totales", data: "total_puestos", width: "16%" },
                 /*5*/{ title: "Sedes Vinculadas", data: "total_sedes", width: "16%" },
                 ],
-                /*
-                columnDefs: [
-                    {
-                        targets : 0,
-                        render : function(data){
-                            return `
-                                <button
-                                    class="btn-editar inline-flex items-center gap-2 font-semibold text-zinc-900 hover:text-zinc-600 transition"
-                                    data-id_sede="${data}">
-                                    <i class="fa-solid fa-pen-to-square text-sm"></i>
-                                    ${data}
-                                </button>
-                            `;
-                        }
-                    },
-                    {
-                        targets : 8,
-                        render: function (data, type, row){
-                            return `
-                                <a
-                                    class="flex items-center justify-center w-20 h-20 text-zinc-900 hover:text-zinc-600 transition rounded-full"
-                                    title="Ver Ubicación"
-                                    href="http://www.google.com/maps?q=${row.latitud},${row.longitud}"
-                                    target="_blank"
-                                >
-                                    <i class="fa-solid fa-eye text-lg"></i>
-                                </a>
-                            `;
-                        }
-                    },
-                    {
-                        targets : 9,
-                        render: function (data, type, row){
-                            return `
-                                    <p
-                                        class="px-3 py-1 rounded-full transition hover:opacity-80 text-center
-                                        ${data 
-                                            ? 'bg-green-100 text-green-700'
-                                            : 'bg-red-100 text-red-700'
-                                        }"
-                                        data-activo="${data}">
-                                        ${data ? 'SI' : 'NO'}
-                                    </p>
-                                `;
-                        }
-                    },
-                    {
-                        targets: [10, 11],
-                        render: function (data){
-                            if (!data) return '---';
-
-                            const fecha = new Date(data);
-
-                            const dia = String(fecha.getDate()).padStart(2, '0');
-                            const mes = String(fecha.getMonth() + 1).padStart(2, '0');
-                            const anio = fecha.getFullYear();
-                            const hora = String(fecha.getHours()).padStart(2, '0');
-                            const minutos = String(fecha.getMinutes()).padStart(2, '0');
-
-                            return `${dia}/${mes}/${anio} ${hora}:${minutos}`;
-                        }
-                    },
-                    {
-                        targets: 12,
-                        render: function(data, type, row) {
-                            return `
-                                    <button
-                                        type="button"
-                                        class="px-3 py-1 rounded-full transition hover:opacity-80 btn-cambiar-estatus
-                                        ${data 
-                                            ? 'bg-green-100 text-green-700 hover:bg-green-200'
-                                            : 'bg-red-100 text-red-700 hover:bg-red-200'
-                                        }"
-                                        data-id_sede="${row.id_sede}"
-                                        data-activo="${data}">
-                                        ${data ? 'Activo' : 'Inactivo'}
-                                    </button>
-                                `;
-                        }
-                    }
-                ],*/
                 pageLength: 10,
                 searching: false,
                 lengthChange: false,
@@ -482,22 +513,6 @@
                         next: "›"
                     }
                 }
-            });
-
-            $(document).on('click', tabla.id_tabla + " .btn-cambiar-estatus", async function () {
-                const id_sede = $(this).data('id_sede');
-                const datos = tabla.datos_principales.find(
-                        dato => dato.id_sede == id_sede
-                        
-                    );
-                const payload = {
-                    id_sede : id_sede,
-                    activo : !datos.activo
-                }
-                peticiones_modulo.postCambiarEstatusSede(payload).then(function(respuesta){
-                    console.log(respuesta);
-                    tabla.recargarTabla();
-                });
             });
 
             tabla.instancia.on('click', 'tbody td.dt-control', async function(e){
@@ -518,7 +533,7 @@
                 else {
 
                     // Open this row
-                    row.child(await tabla.format(row_data.sedes)).show();
+                    row.child(await tabla.format(row_data.sedes, row_data.id_vacante)).show();
                     $(row.child()).closest('tr').addClass('child');
                 }
             });
@@ -532,12 +547,13 @@
 
     const modal = {
         id_modal_principal : "#modal",
-        inicializarModal : function (){
-            $("#openModal").on("click", () => {
+        id_modal_cambio_estatus : "#modal_cambio_estatus",
+        inicializarModalPrincipal : function (){
+            $("#abrirModalPrincipal").on("click", () => {
                 this.abrirModal(this.id_modal_principal);
             });
 
-            $("#closeModal, #cancelModal").on("click", () => {
+            $("#cerrarModalPrincipal, #cancelarModalPrincipal").on("click", () => {
                 this.cerrarModal(this.id_modal_principal);
             });
 
@@ -545,6 +561,7 @@
                 if ($(e.target).is(this.id_modal_principal)) {
                 }
             });
+
             $(document).on('click', tabla.id_tabla + " .btn-editar", async function () {
                 const id_sede = $(this).data('id_sede');
 
@@ -558,20 +575,21 @@
                 const payload = {
                     id_vacante_sede : $(`${modal.formularioPrincipal.id_formulario} input[name="id_vacante_sede"]`).val(),
                     id_sede : $(`${modal.formularioPrincipal.id_formulario} select[name="id_sede"]`).val(),
-                    id_empresa : $(`${modal.formularioPrincipal.id_formulario} select[id="select_empresa"]`).val(),
+                    id_empresa : $(`select[id="select_empresa"]`).val(),
                     id_vacante : $(`${modal.formularioPrincipal.id_formulario} select[name="id_vacante"]`).val(),
                     numero_vacantes_disponibles : $(`${modal.formularioPrincipal.id_formulario} input[name="numero_vacantes_disponibles"]`).val(),
                     mantener_abierta : $(`${modal.formularioPrincipal.id_formulario} input[name="mantener_abierta"]`).prop("checked")
                 };
-                /*
-                peticiones_modulo.postGuardarDatosSede(payload).then(function(respuesta){
+                
+                peticiones_modulo.postGuardarDatosVacanteSede(payload).then(async function(respuesta){
                     console.log(respuesta);
-                    
                     if(respuesta.estatus){
+                        const id_empresa_seleccionada = $('#select_empresa').val();
+                        await peticiones_modulo.getObtenerVacantesSedes(`?id_empresa=${id_empresa_seleccionada}`)
                         tabla.recargarTabla();
                         modal.cerrarModal(modal.id_modal_principal);
                     }
-                });*/
+                });
                 console.log(payload);
             });
 
@@ -589,6 +607,43 @@
                         });
                     });
                 }
+            });
+        },
+        inicializarModalCambioEstatus: function(){
+            $(document).on('click', tabla.id_tabla + " .btn-cambiar-estatus", async function () {
+                const id_vacante = $(this).data('id_vacante');
+                const id_sede = $(this).data('id_sede');
+                console.log(id_vacante);
+                console.log(id_sede);
+                modal.formularioCambioEstatus.llenarFormulario(id_vacante, id_sede);
+            });
+
+            $("#cerrarModalCambioEstatus, #cancelarModalCambioEstatus").on("click", () => {
+                this.cerrarModal(this.id_modal_cambio_estatus);
+            });
+
+            $(this.id_modal_cambio_estatus).on("click", (e) => {
+                if ($(e.target).is(this.id_modal_cambio_estatus)) {
+                }
+            });
+
+            $(this.id_modal_cambio_estatus + ' #guardar_cambio_estatus').on("click", function(){
+                const payload = {
+                    id_vacante_sede : $(`${modal.formularioCambioEstatus.id_formulario} input[name="id_vacante_sede_cambio_estatus"]`).val(),
+                    id_estatus_vacante_sede : $(`${modal.formularioCambioEstatus.id_formulario} select[name="id_estatus_vacante_sede"]`).val()
+                };
+
+                peticiones_modulo.postCambiarEstatusVacanteSede(payload).then(async function(respuesta){
+                    console.log(respuesta);
+                    if(respuesta.estatus){
+                        const id_empresa_seleccionada = $('#select_empresa').val();
+                        await peticiones_modulo.getObtenerVacantesSedes(`?id_empresa=${id_empresa_seleccionada}`)
+                        tabla.recargarTabla();
+                        modal.cerrarModal(modal.id_modal_principal);
+                    }
+                });
+
+                console.log(payload);
             });
         },
         abrirModal(id_modal) {
@@ -614,6 +669,25 @@
 
             $('body').removeClass('overflow-hidden');
             this.formularioPrincipal.vaciarFormulario();
+        },
+        formularioCambioEstatus : {
+            id_formulario : "#formulario_cambio_estatus",
+            llenarFormulario : function(id_vacante, id_sede){
+                const vacante = tabla.datos_principales.find(
+                    dato => dato.id_vacante == id_vacante
+                );
+                const sede = vacante.sedes.find(
+                    dato => dato.id_sede == id_sede
+                );
+                $(`${this.id_formulario} input[name="Empresa"]`).val(vacante.nombre_vacante);
+                $(`${this.id_formulario} input[name="Vacante"]`).val(vacante.nombre_vacante);
+                $(`${this.id_formulario} input[name="Sede"]`).val(sede.nombre_sede);
+                $(`${this.id_formulario} select[name="id_estatus_vacante_sede"]`).val(sede.pivot.id_estatus_vacante_sede);
+                $(`${this.id_formulario} input[name="id_vacante_sede_cambio_estatus"]`).val(sede.pivot.id_vacante_sede);
+
+                modal.abrirModal(modal.id_modal_cambio_estatus);
+                console.log(sede);
+            }
         },
         
         formularioPrincipal : {
@@ -655,7 +729,8 @@
     }
 
     $(document).ready(function(){
-        modal.inicializarModal();
+        modal.inicializarModalPrincipal();
+        modal.inicializarModalCambioEstatus();
         tabla.inicializacionTabla();
         //mapa.inicializarMapa();
         //EMPRESA
@@ -699,7 +774,6 @@
         $("#filtrar_datos").on("click", function(){
 
             const id_empresa_seleccionada = $('#select_empresa').val();
-
             if(id_empresa_seleccionada !== ""){
                 peticiones_modulo.getObtenerVacantesSedes(`?id_empresa=${id_empresa_seleccionada}`).then(function(response){
                     console.log(tabla.datos_principales);
@@ -707,7 +781,6 @@
                 });
             }
 
-            console.log(id_empresa_seleccionada);
         });
         
     });

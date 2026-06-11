@@ -22,7 +22,7 @@ class VacanteSedeController extends BaseController{
             "esquema" => "Reclutamiento",
             "entidad" => "Vacantes por Sede",
             "empresas" => EmpresasModel::where("activo", true)->get(),
-            "estatus_vacante_sede" => EstatusVacantesSedesModel::where("activo", true)->get()
+            "estatus_vacantes_sedes" => EstatusVacantesSedesModel::where("activo", true)->get()
         ];
         /*
         session_start();
@@ -64,7 +64,6 @@ class VacanteSedeController extends BaseController{
                 $filtros['activo']=$parametros['activo'];
             }
             $filtros['id_empresa'] = $parametros['id_empresa'] ?? 0;
-            /** datos paginados */
             $res['data'] = VacantesModel::obtenerDatosVinculados($filtros);
 
             $res['mensaje'] = (count($res['data']) > 0) ? "Datos encontrados." : "Sin datos";
@@ -208,7 +207,7 @@ class VacanteSedeController extends BaseController{
                         "campo" => "id_sede",
                         "mensaje" => "La sede no se encuentra disponible o no existe."
                     ]);
-                }else if($exist_sede['id_empresa'] !== $id_empresa){
+                }else if($exist_sede['id_empresa'] != $id_empresa){
                     array_push($detalles_campos, [
                         "campo" => "id_sede",
                         "mensaje" => "La sede debe estar vinculada a la empresa."
@@ -223,7 +222,7 @@ class VacanteSedeController extends BaseController{
                         "campo" => "id_vacante",
                         "mensaje" => "La vacante no se encuentra disponible o no existe."
                     ]);
-                }else if($exist_vacante['id_empresa'] !== $id_empresa){
+                }else if($exist_vacante['id_empresa'] != $id_empresa){
                     array_push($detalles_campos, [
                         "campo" => "id_vacante",
                         "mensaje" => "La vacante debe estar vinculada a la empresa."
@@ -476,7 +475,7 @@ class VacanteSedeController extends BaseController{
                 ];
             }
             if($res['estatus']){
-                $buscar_registro = VacantesSedesModel::where('id_vacante_sede', $id_vacante_sede)->first();
+                $buscar_registro = VacantesSedesModel::find($id_vacante_sede);
                 if($buscar_registro){
                     $buscar_registro->id_estatus_vacante_sede = $id_estatus_vacante_sede;
                     $buscar_registro->fecha_actualizacion = date('Y-m-d H:i:s');

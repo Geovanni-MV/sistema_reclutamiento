@@ -24,13 +24,13 @@ $app->group('/sistemareclu', function(RouteCollectorProxy $group){
      */
     $group->group('/reclutamiento', function(RouteCollectorProxy $schemaGroup){
         //Modulo Vacantes
-        $schemaGroup->get('/vacantes', App\Controllers\Reclutamiento\VacanteController::class . ":renderModule")->setName('sistemareclu.view.vacantes');
+        $schemaGroup->get('/vacantes', App\Controllers\Reclutamiento\VacanteController::class . ":renderModule")->setName('sistemareclu.view.reclutamiento.vacantes');
         //Modulo Empresas
-        $schemaGroup->get('/empresas', App\Controllers\Reclutamiento\EmpresaController::class . ":renderModule")->setName('sistemareclu.view.empresas');
+        $schemaGroup->get('/empresas', App\Controllers\Reclutamiento\EmpresaController::class . ":renderModule")->setName('sistemareclu.view.reclutamiento.empresas');
         //Modulo Sedes
-        $schemaGroup->get('/sedes', App\Controllers\Reclutamiento\SedeController::class . ":renderModule")->setName('sistemareclu.view.sedes');
+        $schemaGroup->get('/sedes', App\Controllers\Reclutamiento\SedeController::class . ":renderModule")->setName('sistemareclu.view.reclutamiento.sedes');
         //Modulo Sedes
-        $schemaGroup->get('/sedesvacantes', App\Controllers\Reclutamiento\VacanteSedeController::class . ":renderModule")->setName('sistemareclu.view.sedevacante');
+        $schemaGroup->get('/sedesvacantes', App\Controllers\Reclutamiento\VacanteSedeController::class . ":renderModule")->setName('sistemareclu.view.reclutamiento.sedevacante');
         //Modulo de Genero
         /*
         $schemaGroup->get('/candidatos', GeneroController::class . ":renderModule")->setName('view.genero');

@@ -71,7 +71,7 @@
                     Lista general de condicionantes registradas
                 </p>
             </div>
-            <button id="openModal"
+            <button id="abrirModalPrincipal"
                 class="h-11 px-5 rounded-2xl bg-zinc-900 text-white hover:bg-zinc-800 transition">
                 <i class="fa-solid fa-plus mr-2"></i>
                 Nueva Condicionante
@@ -187,11 +187,11 @@
                 console.log("Finalizado");
             }
         },
-        postCambiarEstatusCondicionante: async function(payload){
+        postCambiarActivoCondicionante: async function(payload){
             try{
                 const data = await $.ajax({
                     method: "POST",
-                    url: "{{ url_for('api.catalogos.condicionantes.cambiarestatus') }}",
+                    url: "{{ url_for('api.catalogos.condicionantes.cambiaractivo') }}",
                     contentType: "application/json",
                     dataType: "json",
                     data: JSON.stringify(payload)
@@ -312,7 +312,7 @@
                     id_condicionante : id_condicionante,
                     activo : !datos.activo
                 }
-                peticiones_modulo.postCambiarEstatusCondicionante(payload).then(function(respuesta){
+                peticiones_modulo.postCambiarActivoCondicionante(payload).then(function(respuesta){
                     console.log(respuesta);
                     tabla.recargarTabla();
                 });
@@ -328,7 +328,7 @@
     const modal = {
         id_modal_principal : "#modal",
         inicializarModal : function (){
-            $("#openModal").on("click", () => {
+            $("#abrirModalPrincipal").on("click", () => {
                 this.abrirModal(this.id_modal_principal);
             });
 
