@@ -113,209 +113,460 @@
 
             <!-- BODY -->
             <div class="p-6 overflow-y-auto flex-1">
-
                 <form id="formulario_principal">
-
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-2">
-
+                    
+                    <!-- DATOS GENERALES -->
+                    <h3 class="text-lg font-semibold text-zinc-900 mb-4">Datos Generales</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
                         <div>
                             <label class="block text-sm font-medium text-zinc-700 mb-2" for="nombre_vacante">
                                 Nombre de la Vacante<span class="text-red-700">*</span>
                             </label>
-
                             <input
                                 type="text"
                                 name="nombre_vacante"
                                 id="nombre_vacante"
                                 required
-                                placeholder="Ej. Encargado de almacen"
-                                class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-zinc-700 mb-2" for="numero_vacantes_disponibles">
-                                Total de Vacantes Disponibles<span class="text-red-700">*</span>
-                            </label>
-
-                            <input
-                                type="text"
-                                name="numero_vacantes_disponibles"
-                                id="numero_vacantes_disponibles"
-                                required
-                                placeholder="Ej. 45"
+                                placeholder="Ej. Encargado de almacén"
                                 class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-zinc-700 mb-2" for="id_empresa">
                                 Vinculación de Empresa<span class="text-red-700">*</span>
                             </label>
-
                             <select
                                 name="id_empresa"
                                 id="id_empresa"
                                 required
                                 class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
                                 <option value="">Selecciona una empresa</option>
-                                <option value="">Dunosusa</option>
-                                <option value="">Abarrotes Willys</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-2">
-                        <div>
-                            <label class="block text-sm font-medium text-zinc-700 mb-2" for="id_sede_laburo">
-                                Sede de Laburo<span class="text-red-700">*</span>
-                            </label>
-
-                            <select
-                                name="id_sede_laburo"
-                                id="id_sede_laburo"
-                                required
-                                class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
-                                <option value="">Selecciona una sede</option>
-                                <option value="">Abarrotes Dunosusa Salvador Alvarado Oriente</option>
-                                <option value="">Abarrotes Dunosusa Amalia Solorzano</option>
+                                {% for empresa in empresas %}
+                                    <option value="{{empresa.id_empresa}}">{{empresa.nombre_empresa}}</option>
+                                {% endfor %}
                             </select>
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-zinc-700 mb-2" for="id_sede_entrevista">
                                 Sede de Entrevista<span class="text-red-700">*</span>
                             </label>
-
                             <select
                                 name="id_sede_entrevista"
                                 id="id_sede_entrevista"
                                 required
                                 class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
                                 <option value="">Selecciona una sede</option>
-                                <option value="">Abarrotes Dunosusa Salvador Alvarado Oriente</option>
-                                <option value="">Abarrotes Dunosusa Amalia Solorzano</option>
+                                <option value="salvador_alvarado">Abarrotes Dunosusa Salvador Alvarado Oriente</option>
+                                <option value="amalia_solorzano">Abarrotes Dunosusa Amalia Solórzano</option>
                             </select>
                         </div>
                     </div>
-                    <!--=======DIAS DE ENTREVISTA=========-->
+                    <div class="grid grid-cols-1 md:grid-cols-1 gap-4 mb-6">
+                        <div>
+                            <label class="block text-sm font-medium text-zinc-700 mb-2" for="descripcion">
+                                Descripción
+                            </label>
+                            <textarea
+                                rows="2"
+                                id="descripcion"
+                                name="descripcion"
+                                class="w-full px-4 py-3 rounded-2xl border border-zinc-200 outline-none resize-none focus:ring-2 focus:ring-zinc-900/10"
+                                placeholder=""
+                            ></textarea>
+                        </div>
+                    </div>
+                
+                    <!-- ENTREVISTA -->
+                    <h3 class="text-lg font-semibold text-zinc-900 mb-4 mt-6">Entrevista</h3>
                     <p class="block text-sm font-medium text-zinc-700 mb-2">Seleccione los días de entrevista</p>
-                    <div class="grid grid-cols-2 md:grid-cols-7 gap-4 mb-4">
-
+                    <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-3 mb-4">
                         <label class="flex items-center justify-between p-4 border border-zinc-200 rounded-2xl cursor-pointer hover:bg-zinc-50">
                             <span class="text-sm font-medium text-zinc-700">Lunes</span>
-                            <input type="checkbox" name="dias_entrevista_lunes" value="lunes" class="w-4 h-4">
+                            <input type="checkbox" name="lunes_dia_entrevista" value="lunes_dia_entrevista" class="w-4 h-4">
                         </label>
-
                         <label class="flex items-center justify-between p-4 border border-zinc-200 rounded-2xl cursor-pointer hover:bg-zinc-50">
                             <span class="text-sm font-medium text-zinc-700">Martes</span>
-                            <input type="checkbox" name="dias_entrevista_martes" value="martes" class="w-4 h-4">
+                            <input type="checkbox" name="martes_dia_entrevista" value="martes_dia_entrevista" class="w-4 h-4">
                         </label>
-
                         <label class="flex items-center justify-between p-4 border border-zinc-200 rounded-2xl cursor-pointer hover:bg-zinc-50">
                             <span class="text-sm font-medium text-zinc-700">Miércoles</span>
-                            <input type="checkbox" name="dias_entrevista_miercoles" value="miercoles" class="w-4 h-4">
+                            <input type="checkbox" name="miercoles_dia_entrevista" value="miercoles_dia_entrevista" class="w-4 h-4">
                         </label>
-
                         <label class="flex items-center justify-between p-4 border border-zinc-200 rounded-2xl cursor-pointer hover:bg-zinc-50">
                             <span class="text-sm font-medium text-zinc-700">Jueves</span>
-                            <input type="checkbox" name="dias_entrevista_jueves" value="jueves" class="w-4 h-4">
+                            <input type="checkbox" name="jueves_dia_entrevista" value="jueves_dia_entrevista" class="w-4 h-4">
                         </label>
-
                         <label class="flex items-center justify-between p-4 border border-zinc-200 rounded-2xl cursor-pointer hover:bg-zinc-50">
                             <span class="text-sm font-medium text-zinc-700">Viernes</span>
-                            <input type="checkbox" name="dias_entrevista_viernes" value="viernes" class="w-4 h-4">
+                            <input type="checkbox" name="viernes_dia_entrevista" value="viernes_dia_entrevista" class="w-4 h-4">
                         </label>
-
                         <label class="flex items-center justify-between p-4 border border-zinc-200 rounded-2xl cursor-pointer hover:bg-zinc-50">
                             <span class="text-sm font-medium text-zinc-700">Sábado</span>
-                            <input type="checkbox" name="dias_entrevista_sabado" value="sabado" class="w-4 h-4">
+                            <input type="checkbox" name="sabado_dia_entrevista" value="sabado_dia_entrevista" class="w-4 h-4">
                         </label>
-
                         <label class="flex items-center justify-between p-4 border border-zinc-200 rounded-2xl cursor-pointer hover:bg-zinc-50">
                             <span class="text-sm font-medium text-zinc-700">Domingo</span>
-                            <input type="checkbox" name="dias_entrevista_domingo" value="domingo" class="w-4 h-4">
+                            <input type="checkbox" name="domingo_dia_entrevista" value="domingo" class="w-4 h-4">
                         </label>
-
                     </div>
-                    <div class="grid grid-cols-2 md:grid-cols-1 gap-4 mb-4">
-                        <label class="block text-sm font-medium text-zinc-700 mb-2" for="horario_entrevista">
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <div>
+                            <label class="block text-sm font-medium text-zinc-700 mb-2" for="horario_entrevista">
                                 Horario de Entrevista<span class="text-red-700">*</span>
                             </label>
-
                             <input
                                 type="text"
                                 name="horario_entrevista"
                                 id="horario_entrevista"
                                 required
-                                placeholder="Ej. 45"
+                                placeholder="Ej. 09:00 AM - 02:00 PM"
                                 class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
+                        </div>
                     </div>
-                    <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-4">
+                
+                    <!-- INFORMACIÓN DE VACANTE -->
+                    <h3 class="text-lg font-semibold text-zinc-900 mb-4 mt-6">Información de Vacante</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
                         <div>
                             <label class="block text-sm font-medium text-zinc-700 mb-2" for="id_modalidad">
                                 Modalidad<span class="text-red-700">*</span>
                             </label>
-
                             <select
                                 name="id_modalidad"
                                 id="id_modalidad"
                                 required
                                 class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
-                                <option value="">Selecciona una sede</option>
-                                <option value="">Abarrotes Dunosusa Salvador Alvarado Oriente</option>
-                                <option value="">Abarrotes Dunosusa Amalia Solorzano</option>
+                                <option value="">Selecciona modalidad</option>
+                                {% for modalidad in modalidades %}
+                                    <option value="{{modalidad.id_modalidad}}">{{modalidad.nombre_modalidad}}</option>
+                                {% endfor %}
                             </select>
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-zinc-700 mb-2" for="id_tipo_jornada">
                                 Tipo de Jornada<span class="text-red-700">*</span>
                             </label>
-
                             <select
                                 name="id_tipo_jornada"
                                 id="id_tipo_jornada"
                                 required
                                 class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
-                                <option value="">Selecciona una sede</option>
-                                <option value="">Abarrotes Dunosusa Salvador Alvarado Oriente</option>
-                                <option value="">Abarrotes Dunosusa Amalia Solorzano</option>
+                                <option value="">Selecciona tipo de jornada</option>
+                                {% for tipo_jornada in tipos_jornadas %}
+                                    <option value="{{tipo_jornada.id_tipo_jornada}}">{{tipo_jornada.nombre_tipo_jornada}}</option>
+                                {% endfor %}
                             </select>
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-zinc-700 mb-2" for="id_modalidad">
+                            <label class="block text-sm font-medium text-zinc-700 mb-2" for="id_tipo_turno">
                                 Modalidad de Turno<span class="text-red-700">*</span>
                             </label>
-
                             <select
-                                name="id_modalidad"
-                                id="id_modalidad"
+                                name="id_tipo_turno"
+                                id="id_tipo_turno"
                                 required
                                 class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
-                                <option value="">Selecciona una sede</option>
-                                <option value="">Abarrotes Dunosusa Salvador Alvarado Oriente</option>
-                                <option value="">Abarrotes Dunosusa Amalia Solorzano</option>
+                                <option value="">Selecciona modalidad de turno</option>
+                                {% for tipo_turno in tipos_turnos %}
+                                    <option value="{{tipo_turno.id_tipo_turno}}">{{tipo_turno.nombre_tipo_turno}}</option>
+                                {% endfor %}
                             </select>
                         </div>
                     </div>
 
+                    <!-- TURNOS Y HORARIOS -->
+                    <h3 class="text-lg font-semibold text-zinc-900 mb-4 mt-6">Turnos y Horarios</h3>
+                    <hr class="my-4 border-zinc-200">
+                    
+                    <!-- MATUTINO -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4 items-end">
+                        <div>
+                            <label class="flex items-center justify-between p-3.5 border border-zinc-200 rounded-2xl cursor-pointer hover:bg-zinc-50 h-12">
+                                <span class="text-sm font-medium text-zinc-700">¿Tiene Horario Matutino?</span>
+                                <input type="checkbox" name="tiene_turno_matutino" value="tiene_turno_matutino" class="w-4 h-4">
+                            </label>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-zinc-700 mb-2" for="horario_matutino">
+                                Horario Matutino Detalle<span class="text-red-700">*</span>
+                            </label>
+                            <input
+                                type="text"
+                                name="horario_matutino"
+                                id="horario_matutino"
+                                placeholder="Ej. 06:00 AM a 02:00 PM"
+                                class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-zinc-700 mb-2" for="comentario_extra_horario_matutino">
+                                Descripción Matutino
+                            </label>
+                            <input 
+                                type="text"
+                                id="comentario_extra_horario_matutino"
+                                name="comentario_extra_horario_matutino"
+                                class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10"
+                                placeholder="Detalles adicionales...">
+                        </div>
+                    </div>
+
+                    <!-- VESPERTINO -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4 items-end">
+                        <div>
+                            <label class="flex items-center justify-between p-3.5 border border-zinc-200 rounded-2xl cursor-pointer hover:bg-zinc-50 h-12">
+                                <span class="text-sm font-medium text-zinc-700">¿Tiene Horario Vespertino?</span>
+                                <input type="checkbox" name="tiene_turno_vespertino" value="tiene_turno_vespertino" class="w-4 h-4">
+                            </label>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-zinc-700 mb-2" for="horario_vespertino">
+                                Horario Vespertino Detalle<span class="text-red-700">*</span>
+                            </label>
+                            <input
+                                type="text"
+                                name="horario_vespertino"
+                                id="horario_vespertino"
+                                placeholder="Ej. 02:00 PM a 10:00 PM"
+                                class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-zinc-700 mb-2" for="comentario_extra_horario_vespertino">
+                                Descripción Vespertino
+                            </label>
+                            <input 
+                                type="text"
+                                id="comentario_extra_horario_vespertino"
+                                name="comentario_extra_horario_vespertino"
+                                class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10"
+                                placeholder="Detalles adicionales...">
+                        </div>
+                    </div>
+
+                    <!-- NOCTURNO -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6 items-end">
+                        <div>
+                            <label class="flex items-center justify-between p-3.5 border border-zinc-200 rounded-2xl cursor-pointer hover:bg-zinc-50 h-12">
+                                <span class="text-sm font-medium text-zinc-700">¿Tiene Horario Nocturno?</span>
+                                <input type="checkbox" name="tiene_turno_nocturno" value="tiene_turno_nocturno" class="w-4 h-4">
+                            </label>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-zinc-700 mb-2" for="horario_nocturno">
+                                Horario Nocturno Detalle<span class="text-red-700">*</span>
+                            </label>
+                            <input
+                                type="text"
+                                name="horario_nocturno"
+                                id="horario_nocturno"
+                                placeholder="Ej. 10:00 PM a 06:00 AM"
+                                class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-zinc-700 mb-2" for="comentario_extra_horario_nocturno">
+                                Descripción Nocturno
+                            </label>
+                            <input 
+                                type="text"
+                                id="comentario_extra_horario_nocturno"
+                                name="comentario_extra_horario_nocturno"
+                                class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10"
+                                placeholder="Detalles adicionales...">
+                        </div>
+                    </div>
+
+                    <!-- DÍAS LABORALES -->
+                    <p class="block text-sm font-medium text-zinc-700 mb-2">Seleccione los días de Jornada</p>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-3 mb-6">
+                        <label class="flex items-center justify-between p-4 border border-zinc-200 rounded-2xl cursor-pointer hover:bg-zinc-50">
+                            <span class="text-sm font-medium text-zinc-700">Lunes</span>
+                            <input type="checkbox" name="lunes_dia_jornada" value="lunes_dia_jornada" class="w-4 h-4">
+                        </label>
+                        <label class="flex items-center justify-between p-4 border border-zinc-200 rounded-2xl cursor-pointer hover:bg-zinc-50">
+                            <span class="text-sm font-medium text-zinc-700">Martes</span>
+                            <input type="checkbox" name="martes_dia_jornada" value="martes_dia_jornada" class="w-4 h-4">
+                        </label>
+                        <label class="flex items-center justify-between p-4 border border-zinc-200 rounded-2xl cursor-pointer hover:bg-zinc-50">
+                            <span class="text-sm font-medium text-zinc-700">Miércoles</span>
+                            <input type="checkbox" name="miercoles_dia_jornada" value="miercoles_dia_jornada" class="w-4 h-4">
+                        </label>
+                        <label class="flex items-center justify-between p-4 border border-zinc-200 rounded-2xl cursor-pointer hover:bg-zinc-50">
+                            <span class="text-sm font-medium text-zinc-700">Jueves</span>
+                            <input type="checkbox" name="jueves_dia_jornada" value="jueves_dia_jornada" class="w-4 h-4">
+                        </label>
+                        <label class="flex items-center justify-between p-4 border border-zinc-200 rounded-2xl cursor-pointer hover:bg-zinc-50">
+                            <span class="text-sm font-medium text-zinc-700">Viernes</span>
+                            <input type="checkbox" name="viernes_dia_jornada" value="viernes_dia_jornada" class="w-4 h-4">
+                        </label>
+                        <label class="flex items-center justify-between p-4 border border-zinc-200 rounded-2xl cursor-pointer hover:bg-zinc-50">
+                            <span class="text-sm font-medium text-zinc-700">Sábado</span>
+                            <input type="checkbox" name="sabado_dia_jornada" value="sabado_dia_jornada" class="w-4 h-4">
+                        </label>
+                        <label class="flex items-center justify-between p-4 border border-zinc-200 rounded-2xl cursor-pointer hover:bg-zinc-50">
+                            <span class="text-sm font-medium text-zinc-700">Domingo</span>
+                            <input type="checkbox" name="domingo_dia_jornada" value="domingo_dia_jornada" class="w-4 h-4">
+                        </label>
+                    </div>
+                
+                    <!-- SUELDO -->
+                    <h3 class="text-lg font-semibold text-zinc-900 mb-4 mt-6">Sueldo</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <div>
+                            <label class="block text-sm font-medium text-zinc-700 mb-2" for="sueldo_semanal">
+                                Sueldo Semanal<span class="text-red-700">*</span>
+                            </label>
+                            <input
+                                type="number"
+                                name="sueldo_semanal"
+                                id="sueldo_semanal"
+                                required
+                                placeholder="Ej. 2500"
+                                class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-zinc-700 mb-2" for="sueldo_quincenal">
+                                Sueldo Quincenal<span class="text-red-700">*</span>
+                            </label>
+                            <input
+                                type="number"
+                                name="sueldo_quincenal"
+                                id="sueldo_quincenal"
+                                required
+                                placeholder="Ej. 5000"
+                                class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-zinc-700 mb-2" for="sueldo_mensual">
+                                Sueldo Mensual<span class="text-red-700">*</span>
+                            </label>
+                            <input
+                                type="number"
+                                name="sueldo_mensual"
+                                id="sueldo_mensual"
+                                required
+                                placeholder="Ej. 10000"
+                                class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
+                        </div>
+                    </div>
+                
+                    <!-- REQUISITOS -->
+                    <h3 class="text-lg font-semibold text-zinc-900 mb-4 mt-6">Requisitos del Candidato</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                        <div>
+                            <label class="block text-sm font-medium text-zinc-700 mb-2" for="edad_minima">
+                                Edad Mínima<span class="text-red-700">*</span>
+                            </label>
+                            <input
+                                type="number"
+                                name="edad_minima"
+                                id="edad_minima"
+                                required
+                                placeholder="Ej. 18"
+                                class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-zinc-700 mb-2" for="edad_maxima">
+                                Edad Máxima<span class="text-red-700">*</span>
+                            </label>
+                            <input
+                                type="number"
+                                name="edad_maxima"
+                                id="edad_maxima"
+                                required
+                                placeholder="Ej. 35"
+                                class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-zinc-700 mb-2" for="id_genero_admitido">
+                                Género Requerido<span class="text-red-700">*</span>
+                            </label>
+                            <select
+                                name="id_genero_admitido"
+                                id="id_genero_admitido"
+                                required
+                                class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
+                                <option value="">Selecciona género</option>
+                                {% for genero in generos %}
+                                    <option value="{{genero.id_genero}}">{{genero.nombre_genero}}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- ESCOLARIDAD -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <div>
+                            <label class="block text-sm font-medium text-zinc-700 mb-2" for="id_escolaridad_min">
+                                Escolaridad Mínima<span class="text-red-700">*</span>
+                            </label>
+                            <select
+                                name="id_escolaridad_min"
+                                id="id_escolaridad_min"
+                                required
+                                class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
+                                <option value="">Selecciona escolaridad</option>
+                                {% for escolaridad in escolaridades %}
+                                    <option value="{{escolaridad.id_escolaridad}}">{{escolaridad.nombre_escolaridad}}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-zinc-700 mb-2" for="id_escolaridad_max">
+                                Escolaridad Máxima<span class="text-red-700">*</span>
+                            </label>
+                            <select
+                                name="id_escolaridad_max"
+                                id="id_escolaridad_max"
+                                required
+                                class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
+                                <option value="">Selecciona escolaridad</option>
+                                {% for escolaridad in escolaridades %}
+                                    <option value="{{escolaridad.id_escolaridad}}">{{escolaridad.nombre_escolaridad}}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                
+                    <!-- DOCUMENTOS OBLIGATORIOS -->
+                    <h3 class="text-lg font-semibold text-zinc-900 mb-4 mt-6">Documentos Obligatorios</h3>
+                    <p class="block text-sm font-medium text-zinc-700 mb-2">Seleccione los documentos obligatorios</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                        <label class="flex items-center justify-between p-4 border border-zinc-200 rounded-2xl cursor-pointer hover:bg-zinc-50">
+                            <span class="text-sm font-medium text-zinc-700">Carta Laboral</span>
+                            <input type="checkbox" name="requiere_carta_laboral" value="requiere_carta_laboral" class="w-4 h-4">
+                        </label>
+                        <label class="flex items-center justify-between p-4 border border-zinc-200 rounded-2xl cursor-pointer hover:bg-zinc-50">
+                            <span class="text-sm font-medium text-zinc-700">Carta de Recomendación</span>
+                            <input type="checkbox" name="requiere_carta_recomendacion" value="requiere_carta_recomendacion" class="w-4 h-4">
+                        </label>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                        <label class="flex items-center justify-between p-4 border border-zinc-200 rounded-2xl cursor-pointer hover:bg-zinc-50">
+                            <span class="text-sm font-medium text-zinc-700">Constancia de Situación Fiscal (RFC)</span>
+                            <input type="checkbox" name="requiere_rfc" value="requiere_rfc" class="w-4 h-4">
+                        </label>
+                        <label class="flex items-center justify-between p-4 border border-zinc-200 rounded-2xl cursor-pointer hover:bg-zinc-50">
+                            <span class="text-sm font-medium text-zinc-700">Número de Seguro Social (NSS)</span>
+                            <input type="checkbox" name="requiere_nss" value="requiere_nss" class="w-4 h-4">
+                        </label>
+                    </div>
+
                     <input type="hidden" name="id_vacante" value="0">
-
                 </form>
-
             </div>
 
             <!-- FOOTER -->
             <div class="flex flex-col-reverse md:flex-row items-center justify-end gap-3 p-6 border-t border-zinc-200 flex-shrink-0">
-
                 <button id="cancelarModalPrincipal"
                     class="w-full md:w-auto h-12 px-6 rounded-2xl border border-zinc-200 hover:bg-zinc-100 transition">
                     Cancelar
                 </button>
-
                 <button id="guardar_datos"
                     class="w-full md:w-auto h-12 px-6 rounded-2xl bg-zinc-900 text-white hover:bg-zinc-800 transition">
                     Guardar
                 </button>
-
             </div>
 
         </div>
-
     </div>
 </div>
 </main>
@@ -342,7 +593,7 @@
                 console.log("finalizacion de peticion");
             }
         },
-        postGuardarDatosSede: async function(payload){
+        postGuardarDatosVacante: async function(payload){
             try{
                 const data = await $.ajax({
                     method : "POST",
@@ -362,7 +613,7 @@
                 console.log("Finalizado");
             }
         },
-        postCambiarEstatusSede: async function(payload){
+        postCambiarActivoVacante: async function(payload){
             try{
                 const data = await $.ajax({
                     method: "POST",
@@ -377,6 +628,22 @@
                 jqueryConfirm.msgError(error.responseJSON.mensaje);
             }finally{
                 console.log("finalizado");
+            }
+        },
+        //Elementos dinamicos
+        getObtenerSedesPorEmpresa :  async function(query = ""){
+            try{
+                const data = await $.ajax({
+                    method : "GET",
+                    url: "{{ url_for('api.reclutamiento.sedes.obtenerdatos') }}" + query
+                });
+                return data;
+            }catch(error){
+                console.error(error);
+                jqueryConfirm.msgError(error.responseJSON.mensaje);
+                throw error;
+            }finally{
+                console.log("finalizacion de peticion");
             }
         }
     };
@@ -503,8 +770,9 @@
                                     </a>
 
                                     <a class="flex items-center justify-center w-8 h-8 font-semibold text-zinc-900 hover:text-zinc-600 transition"
-                                    title="Gestionar sedes"
-                                    href="#">
+                                    title="Gestionar sedes vinculadass"
+                                    target="_blank"
+                                    href="{{ url_for('sistemareclu.view.reclutamiento.sedevacante') }}">
                                         <i class="fa-solid fa-building text-base"></i>
                                     </a>
 
@@ -831,20 +1099,62 @@
                 console.log("guardar datos");
                 const payload = {
                     id_vacante : $(`${modal.formularioPrincipal.id_formulario} input[name="id_vacante"]`).val(),
-                    nombre_sede :$(`${modal.formularioPrincipal.id_formulario} input[name="nombre_sede"]`).val(),
                     id_empresa :$(`${modal.formularioPrincipal.id_formulario} select[name="id_empresa"]`).val(),
-                    colonia :$(`${modal.formularioPrincipal.id_formulario} input[name="colonia"]`).val(),
-                    municipio :$(`${modal.formularioPrincipal.id_formulario} input[name="municipio"]`).val(),
-                    estado :$(`${modal.formularioPrincipal.id_formulario} input[name="estado"]`).val(),
-                    codigo_postal :$(`${modal.formularioPrincipal.id_formulario} input[name="codigo_postal"]`).val(),
-                    direccion :$(`${modal.formularioPrincipal.id_formulario} input[name="direccion"]`).val(),
-                    referencia_ubicacion :$(`${modal.formularioPrincipal.id_formulario} textarea[name="referencia_ubicacion"]`).val(),
-                    admite_entrevistas :$(`${modal.formularioPrincipal.id_formulario} input[name="admite_entrevistas"]`).prop("checked"),
-                    latitud :$(`${modal.formularioPrincipal.id_formulario} input[name="latitud"]`).val(),
-                    longitud : $(`${modal.formularioPrincipal.id_formulario} input[name="longitud"]`).val()
-                };
+                    id_sede_entrevista :$(`${modal.formularioPrincipal.id_formulario} select[name="id_sede_entrevista"]`).val(),
+                    nombre_vacante :$(`${modal.formularioPrincipal.id_formulario} input[name="nombre_vacante"]`).val(),
+                    descripcion :$(`${modal.formularioPrincipal.id_formulario} textarea[name="descripcion"]`).val(),
+                    
+                    lunes_dia_entrevista :$(`${modal.formularioPrincipal.id_formulario} input[name="lunes_dia_entrevista"]`).prop("checked"),
+                    martes_dia_entrevista :$(`${modal.formularioPrincipal.id_formulario} input[name="martes_dia_entrevista"]`).prop("checked"),
+                    miercoles_dia_entrevista :$(`${modal.formularioPrincipal.id_formulario} input[name="miercoles_dia_entrevista"]`).prop("checked"),
+                    jueves_dia_entrevista :$(`${modal.formularioPrincipal.id_formulario} input[name="jueves_dia_entrevista"]`).prop("checked"),
+                    viernes_dia_entrevista :$(`${modal.formularioPrincipal.id_formulario} input[name="viernes_dia_entrevista"]`).prop("checked"),
+                    sabado_dia_entrevista :$(`${modal.formularioPrincipal.id_formulario} input[name="sabado_dia_entrevista"]`).prop("checked"),
+                    domingo_dia_entrevista :$(`${modal.formularioPrincipal.id_formulario} input[name="domingo_dia_entrevista"]`).prop("checked"),
+                    horario_entrevista :$(`${modal.formularioPrincipal.id_formulario} input[name="horario_entrevista"]`).val(),
+
+                    id_modalidad :$(`${modal.formularioPrincipal.id_formulario} select[name="id_modalidad"]`).val(),
+                    id_tipo_jornada :$(`${modal.formularioPrincipal.id_formulario} select[name="id_tipo_jornada"]`).val(),
+                    id_tipo_turno :$(`${modal.formularioPrincipal.id_formulario} select[name="id_tipo_turno"]`).val(),
+
+                    tiene_turno_matutino :$(`${modal.formularioPrincipal.id_formulario} input[name="tiene_turno_matutino"]`).prop("checked"),
+                    horario_matutino :$(`${modal.formularioPrincipal.id_formulario} input[name="horario_matutino"]`).val(),
+                    comentario_extra_horario_matutino :$(`${modal.formularioPrincipal.id_formulario} input[name="comentario_extra_horario_matutino"]`).val(),
+
+                    tiene_turno_vespertino :$(`${modal.formularioPrincipal.id_formulario} input[name="tiene_turno_vespertino"]`).prop("checked"),
+                    horario_vespertino :$(`${modal.formularioPrincipal.id_formulario} input[name="horario_vespertino"]`).val(),
+                    comentario_extra_horario_vespertino :$(`${modal.formularioPrincipal.id_formulario} input[name="comentario_extra_horario_vespertino"]`).val(),
+
+                    tiene_turno_nocturno :$(`${modal.formularioPrincipal.id_formulario} input[name="tiene_turno_nocturno"]`).prop("checked"),
+                    horario_nocturno :$(`${modal.formularioPrincipal.id_formulario} input[name="horario_nocturno"]`).val(),
+                    comentario_extra_horario_nocturno :$(`${modal.formularioPrincipal.id_formulario} input[name="comentario_extra_horario_nocturno"]`).val(),
+
+                    lunes_dia_jornada :$(`${modal.formularioPrincipal.id_formulario} input[name="lunes_dia_jornada"]`).prop("checked"),
+                    martes_dia_jornada :$(`${modal.formularioPrincipal.id_formulario} input[name="martes_dia_jornada"]`).prop("checked"),
+                    miercoles_dia_jornada :$(`${modal.formularioPrincipal.id_formulario} input[name="miercoles_dia_jornada"]`).prop("checked"),
+                    jueves_dia_jornada :$(`${modal.formularioPrincipal.id_formulario} input[name="jueves_dia_jornada"]`).prop("checked"),
+                    viernes_dia_jornada :$(`${modal.formularioPrincipal.id_formulario} input[name="viernes_dia_jornada"]`).prop("checked"),
+                    sabado_dia_jornada :$(`${modal.formularioPrincipal.id_formulario} input[name="sabado_dia_jornada"]`).prop("checked"),
+                    domingo_dia_jornada :$(`${modal.formularioPrincipal.id_formulario} input[name="domingo_dia_jornada"]`).prop("checked"),
+                    
+                    sueldo_semanal :$(`${modal.formularioPrincipal.id_formulario} input[name="sueldo_semanal"]`).val(),
+                    sueldo_quincenal :$(`${modal.formularioPrincipal.id_formulario} input[name="sueldo_quincenal"]`).val(),
+                    sueldo_mensual :$(`${modal.formularioPrincipal.id_formulario} input[name="sueldo_mensual"]`).val(),
+
+                    edad_maxima :$(`${modal.formularioPrincipal.id_formulario} input[name="edad_maxima"]`).val(),
+                    edad_minima :$(`${modal.formularioPrincipal.id_formulario} input[name="edad_minima"]`).val(),
+
+                    id_genero_admitido :$(`${modal.formularioPrincipal.id_formulario} select[name="id_genero_admitido"]`).val(),
+                    id_escolaridad_max :$(`${modal.formularioPrincipal.id_formulario} select[name="id_escolaridad_max"]`).val(),
+                    id_escolaridad_min :$(`${modal.formularioPrincipal.id_formulario} select[name="id_escolaridad_min"]`).val(),
+                    
+                    requiere_carta_laboral :$(`${modal.formularioPrincipal.id_formulario} input[name="requiere_carta_laboral"]`).prop("checked"),
+                    requiere_carta_recomendacion :$(`${modal.formularioPrincipal.id_formulario} input[name="requiere_carta_recomendacion"]`).prop("checked"),
+                    requiere_rfc :$(`${modal.formularioPrincipal.id_formulario} input[name="requiere_rfc"]`).prop("checked"),
+                    requiere_nss :$(`${modal.formularioPrincipal.id_formulario} input[name="requiere_nss"]`).prop("checked"),
+                }
                 
-                peticiones_modulo.postGuardarDatosSede(payload).then(function(respuesta){
+                peticiones_modulo.postGuardarDatosVacante(payload).then(function(respuesta){
                     console.log(respuesta);
                     
                     if(respuesta.estatus){
@@ -862,12 +1172,6 @@
                 .addClass('flex');
 
             $('body').addClass('overflow-hidden');
-            /*
-            setTimeout(() => {
-                if (window.mapa) {
-                    mapa.mapa_objeto.invalidateSize();
-                }
-            }, 150);*/
         },
 
         cerrarModal(id_modal) {
@@ -883,20 +1187,75 @@
         formularioPrincipal : {
             id_formulario : "#formulario_principal",
             vaciarFormulario : function(){
-                $(`${this.id_formulario} input[name="nombre_sede"]`).val("");
-                $(`${this.id_formulario} input[name="id_empresa"]`).val("");
-                $(`${this.id_formulario} input[name="colonia"]`).val("");
-                $(`${this.id_formulario} input[name="municipio"]`).val("");
-                $(`${this.id_formulario} input[name="estado"]`).val("");
-                $(`${this.id_formulario} input[name="codigo_postal"]`).val("");
-                $(`${this.id_formulario} input[name="direccion"]`).val("");
-                $(`${this.id_formulario} textarea[name="referencia_ubicacion"]`).val("");
-                $(`${this.id_formulario} input[name="admite_entrevistas"]`).prop("checked", false);
-                $(`${this.id_formulario} input[name="latitud"]`).val("");
-                $(`${this.id_formulario} input[name="longitud"]`).val("");
-                $(`${this.id_formulario} input[name="id_vacante"]`).val("0");
+                const formulario = modal.formularioPrincipal.id_formulario;
 
-                $("#formulario_principal_title").text("Registrar Sede");
+                // Hidden / Inputs / Textareas
+                $(`${formulario} input[name="id_vacante"]`).val("");
+                $(`${formulario} select[name="id_empresa"]`).val("").trigger("change");
+                $(`${formulario} input[name="nombre_vacante"]`).val("");
+                $(`${formulario} textarea[name="descripcion"]`).val("");
+
+                // Días entrevista
+                $(`${formulario} input[name="lunes_dia_entrevista"]`).prop("checked", false);
+                $(`${formulario} input[name="martes_dia_entrevista"]`).prop("checked", false);
+                $(`${formulario} input[name="miercoles_dia_entrevista"]`).prop("checked", false);
+                $(`${formulario} input[name="jueves_dia_entrevista"]`).prop("checked", false);
+                $(`${formulario} input[name="viernes_dia_entrevista"]`).prop("checked", false);
+                $(`${formulario} input[name="sabado_dia_entrevista"]`).prop("checked", false);
+                $(`${formulario} input[name="domingo_dia_entrevista"]`).prop("checked", false);
+
+                $(`${formulario} input[name="horario_entrevista"]`).val("");
+
+                // Modalidad / Jornada / Turno
+                $(`${formulario} select[name="id_modalidad"]`).val("").trigger("change");
+                $(`${formulario} select[name="id_tipo_jornada"]`).val("").trigger("change");
+                $(`${formulario} select[name="id_tipo_turno"]`).val("").trigger("change");
+
+                // Turno matutino
+                $(`${formulario} input[name="tiene_turno_matutino"]`).prop("checked", false);
+                $(`${formulario} input[name="horario_matutino"]`).val("");
+                $(`${formulario} input[name="comentario_extra_horario_matutino"]`).val("");
+
+                // Turno vespertino
+                $(`${formulario} input[name="tiene_turno_vespertino"]`).prop("checked", false);
+                $(`${formulario} input[name="horario_vespertino"]`).val("");
+                $(`${formulario} input[name="comentario_extra_horario_vespertino"]`).val("");
+
+                // Turno nocturno
+                $(`${formulario} input[name="tiene_turno_nocturno"]`).prop("checked", false);
+                $(`${formulario} input[name="horario_nocturno"]`).val("");
+                $(`${formulario} input[name="comentario_extra_horario_nocturno"]`).val("");
+
+                // Días jornada
+                $(`${formulario} input[name="lunes_dia_jornada"]`).prop("checked", false);
+                $(`${formulario} input[name="martes_dia_jornada"]`).prop("checked", false);
+                $(`${formulario} input[name="miercoles_dia_jornada"]`).prop("checked", false);
+                $(`${formulario} input[name="jueves_dia_jornada"]`).prop("checked", false);
+                $(`${formulario} input[name="viernes_dia_jornada"]`).prop("checked", false);
+                $(`${formulario} input[name="sabado_dia_jornada"]`).prop("checked", false);
+                $(`${formulario} input[name="domingo_dia_jornada"]`).prop("checked", false);
+
+                // Sueldos
+                $(`${formulario} input[name="sueldo_semanal"]`).val("");
+                $(`${formulario} input[name="sueldo_quincenal"]`).val("");
+                $(`${formulario} input[name="sueldo_mensual"]`).val("");
+
+                // Edad
+                $(`${formulario} input[name="edad_maxima"]`).val("");
+                $(`${formulario} input[name="edad_minima"]`).val("");
+
+                // Perfil
+                $(`${formulario} select[name="id_genero_admitido"]`).val("").trigger("change");
+                $(`${formulario} select[name="id_escolaridad_max"]`).val("").trigger("change");
+                $(`${formulario} select[name="id_escolaridad_min"]`).val("").trigger("change");
+
+                // Requisitos
+                $(`${formulario} input[name="requiere_carta_laboral"]`).prop("checked", false);
+                $(`${formulario} input[name="requiere_carta_recomendacion"]`).prop("checked", false);
+                $(`${formulario} input[name="requiere_rfc"]`).prop("checked", false);
+                $(`${formulario} input[name="requiere_nss"]`).prop("checked", false);
+
+                $("#formulario_principal_title").text("Registrar Vacante");
             },
             llenarFormulario : async function(id_vacante){
                 const datos = tabla.datos_principales.find(
@@ -905,98 +1264,66 @@
 
                 if(!datos) return;
 
-                $(`${this.id_formulario} input[name="nombre_sede"]`).val(datos.nombre_sede);
-                $(`${this.id_formulario} input[name="id_empresa"]`).val(datos.id_empresa);
-                $(`${this.id_formulario} input[name="colonia"]`).val(datos.colonia);
-                $(`${this.id_formulario} input[name="municipio"]`).val(datos.municipio);
-                $(`${this.id_formulario} input[name="estado"]`).val(datos.estado);
-                $(`${this.id_formulario} input[name="codigo_postal"]`).val(datos.codigo_postal);
-                $(`${this.id_formulario} input[name="direccion"]`).val(datos.direccion);
-                $(`${this.id_formulario} textarea[name="referencia_ubicacion"]`).val(datos.referencia_ubicacion);
-                $(`${this.id_formulario} input[name="admite_entrevistas"]`).prop("checked", datos.admite_entrevistas);
-                $(`${this.id_formulario} input[name="latitud"]`).val(datos.latitud);
-                $(`${this.id_formulario} input[name="longitud"]`).val(datos.longitud);
                 $(`${this.id_formulario} input[name="id_vacante"]`).val(datos.id_vacante);
+                $(`${this.id_formulario} select[name="id_empresa"]`).val(datos.id_empresa);
+                $(`${this.id_formulario} input[name="nombre_vacante"]`).val(datos.nombre_vacante);
+                $(`${this.id_formulario} textarea[name="descripcion"]`).val(datos.descripcion);
 
-                $("#formulario_principal_title").text("Actualizar Sede");
+                $(`${this.id_formulario} input[name="lunes_dia_entrevista"]`).prop("checked", datos.lunes_dia_entrevista);
+                $(`${this.id_formulario} input[name="martes_dia_entrevista"]`).prop("checked", datos.martes_dia_entrevista);
+                $(`${this.id_formulario} input[name="miercoles_dia_entrevista"]`).prop("checked", datos.miercoles_dia_entrevista);
+                $(`${this.id_formulario} input[name="jueves_dia_entrevista"]`).prop("checked", datos.jueves_dia_entrevista);
+                $(`${this.id_formulario} input[name="viernes_dia_entrevista"]`).prop("checked", datos.viernes_dia_entrevista);
+                $(`${this.id_formulario} input[name="sabado_dia_entrevista"]`).prop("checked", datos.sabado_dia_entrevista);
+                $(`${this.id_formulario} input[name="domingo_dia_entrevista"]`).prop("checked", datos.domingo_dia_entrevista);
+
+                $(`${this.id_formulario} input[name="horario_entrevista"]`).val(datos.horario_entrevista);
+
+                $(`${this.id_formulario} select[name="id_modalidad"]`).val(datos.id_modalidad);
+                $(`${this.id_formulario} select[name="id_tipo_jornada"]`).val(datos.id_tipo_jornada);
+                $(`${this.id_formulario} select[name="id_tipo_turno"]`).val(datos.id_tipo_turno);
+
+                $(`${this.id_formulario} input[name="tiene_turno_matutino"]`).prop("checked", datos.tiene_turno_matutino);
+                $(`${this.id_formulario} input[name="horario_matutino"]`).val(datos.horario_matutino);
+                $(`${this.id_formulario} input[name="comentario_extra_horario_matutino"]`).val(datos.comentario_extra_horario_matutino);
+
+                $(`${this.id_formulario} input[name="tiene_turno_vespertino"]`).prop("checked", datos.tiene_turno_vespertino);
+                $(`${this.id_formulario} input[name="horario_vespertino"]`).val(datos.horario_vespertino);
+                $(`${this.id_formulario} input[name="comentario_extra_horario_vespertino"]`).val(datos.comentario_extra_horario_vespertino);
+
+                $(`${this.id_formulario} input[name="tiene_turno_nocturno"]`).prop("checked", datos.tiene_turno_nocturno);
+                $(`${this.id_formulario} input[name="horario_nocturno"]`).val(datos.horario_nocturno);
+                $(`${this.id_formulario} input[name="comentario_extra_horario_nocturno"]`).val(datos.comentario_extra_horario_nocturno);
+
+                $(`${this.id_formulario} input[name="lunes_dia_jornada"]`).prop("checked", datos.lunes_dia_jornada);
+                $(`${this.id_formulario} input[name="martes_dia_jornada"]`).prop("checked", datos.martes_dia_jornada);
+                $(`${this.id_formulario} input[name="miercoles_dia_jornada"]`).prop("checked", datos.miercoles_dia_jornada);
+                $(`${this.id_formulario} input[name="jueves_dia_jornada"]`).prop("checked", datos.jueves_dia_jornada);
+                $(`${this.id_formulario} input[name="viernes_dia_jornada"]`).prop("checked", datos.viernes_dia_jornada);
+                $(`${this.id_formulario} input[name="sabado_dia_jornada"]`).prop("checked", datos.sabado_dia_jornada);
+                $(`${this.id_formulario} input[name="domingo_dia_jornada"]`).prop("checked", datos.domingo_dia_jornada);
+
+                $(`${this.id_formulario} input[name="sueldo_semanal"]`).val(datos.sueldo_semanal);
+                $(`${this.id_formulario} input[name="sueldo_quincenal"]`).val(datos.sueldo_quincenal);
+                $(`${this.id_formulario} input[name="sueldo_mensual"]`).val(datos.sueldo_mensual);
+
+                $(`${this.id_formulario} input[name="edad_maxima"]`).val(datos.edad_maxima);
+                $(`${this.id_formulario} input[name="edad_minima"]`).val(datos.edad_minima);
+
+                $(`${this.id_formulario} select[name="id_genero_admitido"]`).val(datos.id_genero_admitido);
+                $(`${this.id_formulario} select[name="id_escolaridad_max"]`).val(datos.id_escolaridad_max);
+                $(`${this.id_formulario} select[name="id_escolaridad_min"]`).val(datos.id_escolaridad_min);
+
+                $(`${this.id_formulario} input[name="requiere_carta_laboral"]`).prop("checked", datos.requiere_carta_laboral);
+                $(`${this.id_formulario} input[name="requiere_carta_recomendacion"]`).prop("checked", datos.requiere_carta_recomendacion);
+                $(`${this.id_formulario} input[name="requiere_rfc"]`).prop("checked", datos.requiere_rfc);
+                $(`${this.id_formulario} input[name="requiere_nss"]`).prop("checked", datos.requiere_nss);
+
+                $("#formulario_principal_title").text("Actualizar Vacante");
                 modal.abrirModal();
             }
         }
     }
-    /*
-    const mapa = {
-        mapa_objeto : null,
-        marcador : null,
-        inicializarMapa : function(){
-            if (mapa.mapa_objeto) return;
-
-            mapa.mapa_objeto = L.map('mapa').setView(
-                [20.9673702, -89.5925857],
-                13
-            );
-
-            L.tileLayer(
-                'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                {
-                    attribution: '&copy; OpenStreetMap'
-                }
-            ).addTo(mapa.mapa_objeto);
-
-            mapa.mapa_objeto.on('click', function (e) {
-
-                const latitud = e.latlng.lat.toFixed(7);
-                const longitud = e.latlng.lng.toFixed(7);
-
-                $('#latitud').val(latitud);
-                $('#longitud').val(longitud);
-
-                if (mapa.marcador) {
-                    mapa.mapa_objeto.removeLayer(mapa.marcador);
-                }
-
-                mapa.marcador = L.marker([latitud, longitud])
-                    .addTo(mapa.mapa_objeto);
-            });
-            const geocoder = L.Control.geocoder({
-                defaultMarkGeocode: false
-            })
-            .addTo(mapa.mapa_objeto);
-            geocoder.on('markgeocode', function(e) {
-
-                const latlng = e.geocode.center;
-
-                mapa.mapa_objeto.setView(latlng, 17);
-
-                $('#latitud').val(latlng.lat.toFixed(7));
-                $('#longitud').val(latlng.lng.toFixed(7));
-
-                if (mapa.marcador) {
-                    mapa.mapa_objeto.removeLayer(mapa.marcador);
-                }
-
-                mapa.marcador = L.marker(latlng)
-                    .addTo(mapa.mapa_objeto)
-                    .bindPopup(e.geocode.name)
-                    .openPopup();
-            });
-            $("#validar-mapa").on("click", function(){
-                const lat = parseFloat($("#latitud").val());
-                const lng = parseFloat($("#longitud").val());
-                console.log("lat: " + lat);
-                console.log("lng: " + lng);
-                if (isNaN(lat) || isNaN(lng)) {
-                    alert('Ingresa coordenadas válidas');
-                    return;
-                }
-                mapa.mapa_objeto.setView([lat, lng], 17);
-                if(mapa.marcador){
-                    mapa.mapa_objeto.removeLayer(mapa.marcador);
-                }
-                mapa.marcador = L.marker([lat, lng]).addTo(mapa.mapa_objeto);
-            });
-        }
-    }
-    */
     $(document).ready(function(){
         modal.inicializarModal();
         tabla.inicializacionTabla();
@@ -1005,6 +1332,19 @@
             placeholder: 'Selecciona un estado',
             allowClear: true,
             width: '100%'
+        });
+        $("#id_empresa").on("change", function(){
+            console.log(this.value);
+            const id_empresa = this.value;
+            $('#id_sede_entrevista').empty();
+            if(id_empresa !== ""){
+                peticiones_modulo.getObtenerSedesPorEmpresa(`?id_empresa=${id_empresa}&&admite_entrevistas=true`).then(function(response){
+                    $.each(response.data, function(index, sede){
+                        $('#id_sede_entrevista').append(new Option(sede.nombre_sede, sede.id_sede));
+                    });
+                    
+                });
+            }
         });
         
         

@@ -12,11 +12,18 @@ class VacantesModel extends Model {
     protected $fillable = [
         //Relacion con Empresas
         'id_empresa',
-        'id_sede_laburo',
         //Datos informativos de la vacante parael candidato
         'nombre_vacante',
         'descripcion',
-        'dias_entrevista',
+        //Dias de entrevista
+        'lunes_dia_entrevista',
+        'martes_dia_entrevista',
+        'miercoles_dia_entrevista',
+        'jueves_dia_entrevista',
+        'viernes_dia_entrevista',
+        'sabado_dia_entrevista',
+        'domingo_dia_entrevista',
+
         'horario_entrevista',
         'id_sede_entrevista',
         'id_modalidad',
@@ -34,12 +41,18 @@ class VacantesModel extends Model {
         'tiene_turno_nocturno',
         'horario_nocturno',
         'comentario_extra_horario_nocturno',
+        //Dias de Jornada
+        'lunes_dia_jornada',
+        'martes_dia_jornada',
+        'miercoles_dia_jornada',
+        'jueves_dia_jornada',
+        'viernes_dia_jornada',
+        'sabado_dia_jornada',
+        'domingo_dia_jornada',
         //Sueldos
         'sueldo_semanal',
         'sueldo_quincenal',
         'sueldo_mensual',
-        //Numero de vacantes disponbles
-        'numero_vacantes_disponbles',
         //Validaciones de datos
         'edad_minima',
         'edad_maxima',

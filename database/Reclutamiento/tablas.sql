@@ -60,7 +60,15 @@ CREATE TABLE reclutamiento.vacantes(
 	--Datos informativos de la vacante para el candidato
 	nombre_vacante VARCHAR(150) NOT NULL, --DATO OBLIGATORIO
 	descripcion TEXT DEFAULT '', --OPCIONAL
-	dias_entrevista VARCHAR(150) DEFAULT '', --Ejemplo: Lun, Mar, Mie
+	--DIAS DE ENTREVISTA
+	lunes_dia_entrevista BOOLEAN DEFAULT FALSE,
+	martes_dia_entrevista BOOLEAN DEFAULT FALSE,
+	miercoles_dia_entrevista BOOLEAN DEFAULT FALSE,
+	jueves_dia_entrevista BOOLEAN DEFAULT FALSE,
+	viernes_dia_entrevista BOOLEAN DEFAULT FALSE,
+	sabado_dia_entrevista BOOLEAN DEFAULT FALSE,
+	domingo_dia_entrevista BOOLEAN DEFAULT FALSE,
+
 	horario_entrevista VARCHAR(150) DEFAULT '', --Ejemplo: 10:00 AM - Ejemplo: 5:00 PM
 	id_sede_entrevista INT DEFAULT NULL,
 	id_modalidad INT DEFAULT 0, --Presencial
@@ -78,13 +86,18 @@ CREATE TABLE reclutamiento.vacantes(
 	tiene_turno_nocturno BOOLEAN DEFAULT FALSE,
 	horario_nocturno VARCHAR(150) DEFAULT '',
 	comentario_extra_horario_nocturno TEXT DEFAULT '',
-	dias_jornada VARCHAR(150) DEFAULT '',
+	--DIAS DE JORNADA
+	lunes_dia_jornada BOOLEAN DEFAULT FALSE,
+	martes_dia_jornada BOOLEAN DEFAULT FALSE,
+	miercoles_dia_jornada BOOLEAN DEFAULT FALSE,
+	jueves_dia_jornada BOOLEAN DEFAULT FALSE,
+	viernes_dia_jornada BOOLEAN DEFAULT FALSE,
+	sabado_dia_jornada BOOLEAN DEFAULT FALSE,
+	domingo_dia_jornada BOOLEAN DEFAULT FALSE,
 	--Sueldos
 	sueldo_semanal NUMERIC(10, 2) NOT NULL, --Ejemplo: 2900
 	sueldo_quincenal NUMERIC(10, 2) NOT NULL, --Ejemplo: 2900 * 15(dos semanas)
 	sueldo_mensual NUMERIC(10, 2) NOT NULL, --Ejemplo: 2900 * 30(Mes laboral estandar)
-	-- Número de vacantes disponibles
-    numero_vacantes_disponibles INT DEFAULT 0, --Numero de vacantes dsponbles
 	--Validaciones de datos
 	edad_minima INT DEFAULT 0, --Determinar un edad minima o sin edad minima
 	edad_maxima INT DEFAULT 0, --Determinar un edad maxima o sin edad maxima

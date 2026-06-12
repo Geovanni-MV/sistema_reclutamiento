@@ -6,8 +6,7 @@
 
 {% block head %}
     <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
-    <link rel="stylesheet"
-      href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css">
+    
 {% endblock %}
 
 {% block content %}
@@ -356,8 +355,6 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
-<script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
 <script>
     const peticiones_modulo = {
         getObtenerSedes : async function(){

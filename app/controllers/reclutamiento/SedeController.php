@@ -57,6 +57,9 @@ class SedeController extends BaseController {
             if(isset($parametros['activo'])){
                 $filtros['activo']=$parametros['activo'];
             }
+            if(isset($parametros['admite_entrevistas'])){
+                $filtros['admite_entrevistas']=$parametros['admite_entrevistas'];
+            }
             /** datos paginados */
             $res['data'] = SedesModel::obtenerDatos($filtros);
 

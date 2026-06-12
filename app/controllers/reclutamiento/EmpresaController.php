@@ -31,7 +31,7 @@ class EmpresaController extends BaseController{
             $template_vars['nombre_usuario'] = $usuario['nombre_usuario'] ?? 'Usuario sin nombre';
         }
         session_destroy();*/
-        return Twig::fromRequest($request)->render($response, '/modulos/reclutamiento/empresas.twig', $template_vars);
+        return Twig::fromRequest($request)->render($response, '/modulos/reclutamiento/Empresas/Empresas.twig', $template_vars);
     }
 
     /**

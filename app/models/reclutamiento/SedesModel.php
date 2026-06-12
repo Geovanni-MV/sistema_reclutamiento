@@ -63,6 +63,9 @@ class SedesModel extends Model {
         if(isset($filtros['activo'])){
             $query->where('activo', $filtros['activo']);
         }
+        if(isset($filtros['admite_entrevistas'])){
+            $query->where('admite_entrevistas', $filtros['admite_entrevistas']);
+        }
 
         return $query
             ->with('empresaSede:id_empresa,nombre_empresa')

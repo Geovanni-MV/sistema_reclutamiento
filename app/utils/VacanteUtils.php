@@ -4,13 +4,19 @@ class VacanteUtils {
     public static function camposFormater($campos){
         return [
             // Relación con Empresa - Sede
-            'id_vacante' => $campos['id_vacante'] ?? 0,
             'id_empresa' => $campos['id_empresa'] ?? 0,
-            'id_sede_laburo' => $campos['id_sede_laburo'] ?? 0,
             // Datos informativos
             'nombre_vacante' => trim($campos['nombre_vacante'] ?? ''),
             'descripcion' => trim($campos['descripcion'] ?? ''),
-            'dias_entrevista' => trim($campos['dias_entrevista'] ?? ''),
+
+            'lunes_dia_entrevista' => filter_var($campos['lunes_dia_entrevista'] ?? null, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE),
+            'martes_dia_entrevista' => filter_var($campos['martes_dia_entrevista'] ?? null, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE),
+            'miercoles_dia_entrevista' => filter_var($campos['miercoles_dia_entrevista'] ?? null, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE),
+            'jueves_dia_entrevista' => filter_var($campos['jueves_dia_entrevista'] ?? null, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE),
+            'viernes_dia_entrevista' => filter_var($campos['viernes_dia_entrevista'] ?? null, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE),
+            'sabado_dia_entrevista' => filter_var($campos['sabado_dia_entrevista'] ?? null, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE),
+            'domingo_dia_entrevista' => filter_var($campos['domingo_dia_entrevista'] ?? null, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE),
+
             'horario_entrevista' => trim($campos['horario_entrevista'] ?? ''),
             'id_sede_entrevista' => $campos['id_sede_entrevista'] ?? 0,
             'id_modalidad' => $campos['id_modalidad'] ?? 0,
@@ -40,18 +46,22 @@ class VacanteUtils {
                 FILTER_VALIDATE_BOOLEAN,
                 FILTER_NULL_ON_FAILURE
             ),
+            //Dias de Jornada
+            'lunes_dia_jornada' => filter_var($campos['lunes_dia_jornada'] ?? null, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE),
+            'martes_dia_jornada' => filter_var($campos['martes_dia_jornada'] ?? null, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE),
+            'miercoles_dia_jornada' => filter_var($campos['miercoles_dia_jornada'] ?? null, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE),
+            'jueves_dia_jornada' => filter_var($campos['jueves_dia_jornada'] ?? null, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE),
+            'viernes_dia_jornada' => filter_var($campos['viernes_dia_jornada'] ?? null, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE),
+            'sabado_dia_jornada' => filter_var($campos['sabado_dia_jornada'] ?? null, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE),
+            'domingo_dia_jornada' => filter_var($campos['domingo_dia_jornada'] ?? null, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE),
+
             'horario_nocturno' => trim($campos['horario_nocturno'] ?? ''),
             'comentario_extra_horario_nocturno' => trim($campos['comentario_extra_horario_nocturno'] ?? ''),
-
-            'dias_jornada' => trim($campos['dias_jornada'] ?? ''),
 
             // Sueldos
             'sueldo_semanal' => $campos['sueldo_semanal'] ?? 0,
             'sueldo_quincenal' => $campos['sueldo_quincenal'] ?? 0,
             'sueldo_mensual' => $campos['sueldo_mensual'] ?? 0,
-
-            // Vacantes
-            'numero_vacantes_disponibles' => $campos['numero_vacantes_disponibles'] ?? 0,
 
             // Validaciones
             'edad_minima' => $campos['edad_minima'] ?? 0,
@@ -92,23 +102,10 @@ class VacanteUtils {
                 'msj_tipo' => 'El id de la empresa debe ser numerico'
             ],
             [
-                'nombre_campo' => 'id_sede_laburo',
-                'tipo' => 'numerico',
-                'requerido' => true,
-                'msj_obligatorio' => 'El id de la sede de laburo es requerida',
-                'msj_tipo' => 'El id de la sede de laburo debe ser numerico'
-            ],
-            [
                 'nombre_campo' => 'nombre_vacante',
                 'tipo' => 'cadena_texto',
                 'requerido' => true,
                 'msj_obligatorio' => 'El nombre de la vacante es obligatorio',
-            ],
-            [
-                'nombre_campo' => 'dias_entrevista',
-                'tipo' => 'cadena_texto',
-                'requerido' => true,
-                'msj_obligatorio' => 'Los dias de entrevista son obligatorios',
             ],
             [
                 'nombre_campo' => 'horario_entrevista',
@@ -195,13 +192,6 @@ class VacanteUtils {
             ],
             [
                 'nombre_campo' => 'id_escolaridad_max',
-                'tipo' => 'numerico',
-                'requerido' => true,
-                'msj_obligatorio' => 'La escolaridad máxima es obligatoria',
-                'msj_tipo' => 'La escolaridad máxima debe ser numerico'
-            ],
-            [
-                'nombre_campo' => 'numero_vacantes_disponibles',
                 'tipo' => 'numerico',
                 'requerido' => true,
                 'msj_obligatorio' => 'La escolaridad máxima es obligatoria',

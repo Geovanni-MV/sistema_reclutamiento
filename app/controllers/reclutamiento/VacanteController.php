@@ -24,19 +24,19 @@ use Illuminate\Database\Capsule\Manager as DB;
 class VacanteController extends BaseController{
 
     public function renderModule(Request $request, Response $response, $args){
-        $filtros = ['activo' => 1];
+        $filtros = ['activo' => true];
         $template_vars['titulo_modulo'] = 'Gestor de Vacantes';
         $template_vars = [
             "titulo" => "Vacantes",
             "titulo_tabla" => "Registros de Vacantes",
             "esquema" => "Reclutamiento",
             "entidad" => "Vacantes",
-            "empresas" => EmpresasModel::obtenerDatos($filtros),
-            "tipos_jornada" => TiposJornadaModel::obtenerDatos($filtros),
-            "tipos_turno" => TiposTurnoModel::obtenerDatos($filtros),
-            "generos" => GenerosModel::obtenerDatos($filtros),
-            "escolaridades" => EscolaridadesModel::obtenerDatos($filtros),
-            "modalidades" => ModalidadesModel::obtenerDatos($filtros)
+            "empresas" => EmpresasModel::obtenerDatos(['activo' => true]),
+            "modalidades" => ModalidadesModel::obtenerDatos(['activo' => true]),
+            "tipos_jornadas" => TiposJornadaModel::obtenerDatos(['activo' => true]),
+            "tipos_turnos" => TiposTurnoModel::obtenerDatos(['activo' => true]),
+            "generos" => GenerosModel::obtenerDatos(['activo' => true]),
+            "escolaridades" => EscolaridadesModel::obtenerDatos(['activo' => true])
         ];
         //$usuario = $this->asignacionVariablesPlantilla();
         //$template_vars['usuario'] = $usuario['usuario'];
@@ -134,6 +134,8 @@ class VacanteController extends BaseController{
         try{
 
             $datos = json_decode($request->getBody()->getContents(), true);
+            
+            $id_vacante = $datos['id_vacante'] ?? 0;
             $datos_vacante = VacanteUtils::camposFormater($datos);
             
             $campos_validaciones = VacanteUtils::camposObligatorios();
@@ -157,9 +159,9 @@ class VacanteController extends BaseController{
                         }else{
                             if($datos_vacante[$campo_validacion['nombre_campo']] == 0){
                                 array_push($detalles_campos, [
-                                "campo" => $campo_validacion['nombre_campo'],
-                                "mensaje" => $campo_validacion['msj_obligatorio']
-                            ]);
+                                    "campo" => $campo_validacion['nombre_campo'],
+                                    "mensaje" => $campo_validacion['msj_obligatorio']
+                                ]);
                             }
                         }
                     }
@@ -203,6 +205,20 @@ class VacanteController extends BaseController{
                     "mensaje" => "La escolaridad minima debe ser menor a la escolaridad maxima."
                 ]);
             }
+            //Días de entrevista
+            if(!$datos_vacante['lunes_dia_entrevista'] && !$datos_vacante['martes_dia_entrevista'] && !$datos_vacante['miercoles_dia_entrevista'] && !$datos_vacante['jueves_dia_entrevista'] && !$datos_vacante['viernes_dia_entrevista'] && !$datos_vacante['sabado_dia_entrevista'] && !$datos_vacante['domingo_dia_entrevista']){
+                array_push($detalles_campos, [
+                    "campo" => "dias_entrevista",
+                    "mensaje" => "Almenos un día de entrevista debe estar activa"
+                ]);
+            }
+            //Dias de Laburo
+            if(!$datos_vacante['lunes_dia_jornada'] && !$datos_vacante['martes_dia_jornada'] && !$datos_vacante['miercoles_dia_jornada'] && !$datos_vacante['jueves_dia_jornada'] && !$datos_vacante['viernes_dia_jornada'] && !$datos_vacante['sabado_dia_jornada'] && !$datos_vacante['domingo_dia_jornada']){
+                array_push($detalles_campos, [
+                    "campo" => "dias_laburo",
+                    "mensaje" => "Almenos un día de laburo debe estar activa"
+                ]);
+            }
             $validacion_empresa_existente = EmpresasModel::where('id_empresa', $datos_vacante['id_empresa'])
                 ->first();
             if(!$validacion_empresa_existente){
@@ -210,32 +226,7 @@ class VacanteController extends BaseController{
                     "campo" => "id_empresa",
                     "mensaje" => "La empresa introducida no existe o esta inactiva."
                 ]);
-            }else{
-                $validacion_sede_laburo_existente = SedesModel::where('id_sede', $datos_vacante['id_sede_laburo'])
-                ->where('id_empresa', $datos_vacante['id_empresa'])
-                ->where('admite_entrevistas', true)
-                ->where('activo', true)
-                ->first();
-                
-                if(!$validacion_sede_laburo_existente){
-                    array_push($detalles_campos, [
-                        "campo" => "id_sede_laburo",
-                        "mensaje" => "La sede de laburo introducida es invalida(inexiste/inactiva, no vinculada con la empresa introducida o no admite entrevistas)"
-                    ]);
-                }
-                $validacion_sede_entrevista_existente = SedesModel::where('id_sede', $datos_vacante['id_sede_entrevista'])
-                ->where('id_empresa', $datos_vacante['id_empresa'])
-                ->where('activo', true)
-                ->first();
-                if(!$validacion_sede_entrevista_existente){
-                    array_push($detalles_campos, [
-                        "campo" => "id_sede_entrevista",
-                        "mensaje" => "La sede de entrevista introducida es invalida(inexiste/inactiva, no vinculada con la empresa introducida o no admite entrevistas)"
-                    ]);
-                }
             }
-            
-
             if(count($detalles_campos) > 0){
                 $res['estatus'] = false;
                 $res['mensaje'] = "Operación inválida.";
@@ -244,13 +235,21 @@ class VacanteController extends BaseController{
                     'detalles_campos' => $detalles_campos
                 ];
             }
-
             if($res['estatus']){
-                if($datos_vacante['id_vacante'] == 0){
+                if($id_vacante == 0){
                     $insert = VacantesModel::create($datos_vacante);
                     $res['estatus'] = true;
                     $res['mensaje'] = "Datos guardados correctamente.";
                     $res['data'] = $insert;
+                }
+                if($id_vacante !== 0){
+                    $update = VacantesModel::find($id_vacante);
+                    if($update){
+                        $update->update($datos_vacante);
+                        $res['estatus'] = true;
+                        $res['mensaje'] = "Datos guardados correctamente.";
+                        $res['data'] = $update;
+                    }
                 }
             }
 
