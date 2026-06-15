@@ -51,6 +51,8 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
             $entityGroup->post('/guardardatos', EmpresaController::class . ':guardarDatos')->setName('api.reclutamiento.empresas.guardardatos');
             //CAMBIAR CAMPO ACTIVO - ACTUALIZAR ACTIVO EN BD
             $entityGroup->post('/cambiaractivo', EmpresaController::class . ':cambiarActivo')->setName('api.reclutamiento.empresas.cambiaractivo');
+            //REGISTRO/ACTUALIZACION DE PREGUNTAS PERSONALIZADAS
+            $entityGroup->post('/cambiaractivo', EmpresaController::class . ':cambiarActivo')->setName('api.reclutamiento.empresas.cambiaractivo');
         });
         /**
          * SEDES
@@ -90,6 +92,21 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
             $entityGroup->post('/cambiaractivo', VacanteSedeController::class . ':cambiarActivo')->setName('api.reclutamiento.sedesvacantes.cambiaractivo');
             //CAMBIAR EL ESTATUS DE LA VINCULACIÓN DE VACANTE SEDE
             $entityGroup->post('/cambiarestatusvacantesede', VacanteSedeController::class . ':cambiarEstatusVacanteSede')->setName('api.reclutamiento.sedesvacantes.cambiarEstatusVacanteSede');
+        });
+        /**
+         * TIPOS DE CAMPOS
+         */
+        $schemaGroup->group('/tiposcampos', function(RouteCollectorProxy $entityGroup){
+            //OBTENER DATOS
+            $entityGroup->get('/obtenerdatos', TipoCampoController::class . ':obtenerDatos')->setName('api.reclutamiento.tiposcampos.obtenerdatos');
+        });
+        /**
+         * TIPOS DE CONDICIONALES
+         * SIN USO
+         */
+        $schemaGroup->group('/tiposcondicionales', function(RouteCollectorProxy $entityGroup){
+            //OBTENER DATOS
+            $entityGroup->get('/obtenerdatos', TipoCondicionalController::class . ':obtenerDatos')->setName('api.reclutamiento.tiposcondicionales.obtenerdatos');
         });
     });
     

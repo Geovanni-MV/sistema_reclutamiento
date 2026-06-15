@@ -34,4 +34,39 @@ class TipoCondicionalController extends BaseController {
         }
         return $this->jsonResponse($response, $res);
     }
+
+    public function obtenerDatos(Request $request, Response $response, $args){
+        $code = 200;
+        $res = [
+            "estatus" => true,
+            "mensaje" => "Operación pendiente",
+            "data" => [],
+            "detalles" => []
+        ];
+        try{
+            $parametros = $request->getQueryParams();
+            $filtros = [];
+            if(isset($parametros['activo'])){
+                $filtros['activo']=$parametros['activo'];
+            }
+            $res['data'] = TiposCondicionalesModel::obtenerDatos($filtros);
+            $res['mensaje'] = (count($res['data']) > 0) ? "Datos encontrados." : "Sin datos";
+        }catch(\Throwable $e){
+            $res['estatus'] = false;
+            $res['mensaje'] = "Error interno en el servidor, contacte con el admnistrador.";
+
+            $code = 500;
+
+            $res['detalles'] = IS_PRODUC
+                ? new \stdClass()
+                : [
+                    "error" => [
+                        "mensaje_error" => $e->getMessage(),
+                        "archivo" => $e->getFile(),
+                        "linea" => $e->getLine()
+                    ]
+                ];
+        }
+        return $this->jsonResponse($response, $res, $code);
+    }
 }

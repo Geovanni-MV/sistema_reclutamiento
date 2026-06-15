@@ -27,8 +27,6 @@ CREATE TABLE reclutamiento.candidatos (
     fecha_actualizacion TIMESTAMP DEFAULT NULL,
     activo BOOLEAN DEFAULT TRUE
 );
-
-
 --Tabla: Postulaciones
 CREATE TABLE  reclutamiento.postulaciones (
 	id_postulacion BIGSERIAL PRIMARY KEY,
@@ -114,10 +112,8 @@ CREATE TABLE reclutamiento.vacantes(
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
 
-	activo SMALLINT DEFAULT 1
+	activo BOOLEAN DEFAULT TRUE
 );
-
-
 --Tabla de Localidades disponibles a vacantes
 CREATE TABLE reclutamiento.vacantes_localidades(
 	id_vacante_localidad BIGSERIAL PRIMARY KEY,
@@ -153,7 +149,7 @@ CREATE TABLE reclutamiento.sedes(
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
 	activo BOOLEAN DEFAULT TRUE
-)
+);
 --Tabla: Vinculación de vacante a sedes
 CREATE TABLE reclutamiento.vacantes_sedes(
 	id_vacante_sede BIGSERIAL PRIMARY KEY,
@@ -221,45 +217,54 @@ CREATE TABLE reclutamiento.tipos_condicionales(
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
 	activo BOOLEAN DEFAULT TRUE
 );
-INSERT INTO reclutamiento.tipos_condicionales(nombre_condicional, operador_logica)
+INSERT INTO reclutamiento.tipos_condicionales
+(nombre_condicional, operador_logica)
 VALUES
-('Igual a', '='),
-('Distinto de', '<>'),
-('Mayor que', '>'),
-('Mayor o igual que', '>='),
-('Menor que', '<'),
-('Menor o igual que', '<=');
+('Es igual a', '='),
+('Es diferente de', '<>'),
+('Es mayor que', '>'),
+('Es mayor o igual que', '>='),
+('Es menor que', '<'),
+('Es menor o igual que', '<='),
+('Está entre', 'BETWEEN'),
+('Contiene', 'LIKE'),
+('No contiene', 'NOT LIKE'),
+('Tiene respuesta', 'IS NOT NULL'),
+('No tiene respuesta', 'IS NULL');
 --Tipos de campos(Datos kernel)
 CREATE TABLE reclutamiento.tipos_campos(
 	id_tipo_campo BIGSERIAL PRIMARY KEY,
 	nombre_tipo_campo varchar(150) default '',
 	tipo_campo_html varchar(150) default '',
+	requiere_opciones BOOLEAN DEFAULT FALSE,
 	fecha_registro timestamp default NOW(),
 	fecha_actualizacion timestamp default null,
-	activo smallint default 1
+	activo BOOLEAN DEFAULT TRUE
 );
 --Datos Kernel
 
 insert into reclutamiento.tipos_campos(
 	nombre_tipo_campo,
-	tipo_campo_html
-)VALUES('Texto corto', 'text'),
-('Texto largo', 'textarea'),
-('Número', 'number'),
-('Fecha', 'date'),
-('Lista desplegable', 'select'),
-('Opción única', 'radio'),
-('Opcion multiple', 'checkbox');
+	tipo_campo_html,
+	requiere_opciones
+)VALUES('Texto corto', 'text', FALSE),
+('Texto largo', 'textarea', FALSE),
+('Número', 'number', FALSE),
+('Fecha', 'date', FALSE),
+('Lista desplegable', 'select', TRUE),
+('Opción única', 'radio', TRUE),
+('Opcion multiple', 'checkbox', TRUE);
 --Opciones por pregunta de empresa
 CREATE TABLE reclutamiento.opciones_respuesta_preguntas_empresa(
 	id_opcion_respuesta_empresa BIGSERIAL PRIMARY KEY,
 	id_pregunta_personalizada_empresa INT NOT NULL DEFAULT 0,
 	nombre_opcion VARCHAR(150) DEFAULT '',
 	valor VARCHAR(150) DEFAULT '',
+	es_valor_esperado BOOLEAN DEFAULT FALSE,
 	orden INT DEFAULT 0,
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
-	activo SMALLINT DEFAULT 1
+	activo BOOLEAN DEFAULT TRUE
 );
 --Opciones por pregunta de vacante
 CREATE TABLE reclutamiento.opciones_respuesta_preguntas_vacante(
@@ -267,10 +272,11 @@ CREATE TABLE reclutamiento.opciones_respuesta_preguntas_vacante(
 	id_pregunta_personalizada_vacante INT NOT NULL DEFAULT 0,
 	nombre_opcion VARCHAR(150) DEFAULT '',
 	valor VARCHAR(150) DEFAULT '',
+	es_valor_esperado BOOLEAN DEFAULT FALSE,
 	orden INT DEFAULT 0,
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
-	activo SMALLINT DEFAULT 1
+	activo BOOLEAN DEFAULT TRUE
 );
 
 --Tabla: Vinculacion de beneficios a vacante - Tabla pendiente no incorporada por el momento
@@ -286,5 +292,5 @@ CREATE TABLE reclutamiento.vacantes_beneficios(
 
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
-	activo SMALLINT DEFAULT 1
+	activo BOOLEAN DEFAULT TRUE
 );

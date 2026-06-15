@@ -30,7 +30,7 @@
 
             <!-- FORMULARIO DE EDICIÓN -->
             <form id="preguntas_personalizadas_form" class="grid grid-cols-1 gap-5">
-
+                <input type="hidden" id="id_entidad" value="0">
             </form>
 
             <!-- SEPARADOR -->
@@ -80,8 +80,9 @@
               Cancelar
           </button>
           <button id="guardar_datos"
-              class="w-full md:w-auto h-12 px-6 rounded-2xl bg-zinc-900 text-white hover:bg-zinc-800 transition">
-              Guardar
+                onclick="modal_pregunta_perso.funciones_modal.prepararPayload()"
+                class="w-full md:w-auto h-12 px-6 rounded-2xl bg-zinc-900 text-white hover:bg-zinc-800 transition">
+                Guardar
           </button>
         </div>
 

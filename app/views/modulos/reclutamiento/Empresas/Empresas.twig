@@ -308,14 +308,14 @@
 
                                 <div class="flex items-center justify-center gap-x-1">
 
-                                    <a class="ver-subir-logo flex items-center justify-center w-8 h-8 font-semibold text-zinc-900 hover:text-zinc-600 transition"
+                                    <a class="abrirModalPreguntaPerso flex items-center justify-center w-8 h-8 font-semibold text-zinc-900 hover:text-zinc-600 transition"
                                     title="Gestionar preguntas personalizadas"
-                                    data-id_empresa="${data}"
+                                    data-id_entidad="${data}"
                                     href="#">
                                         <i class="fa-solid fa-question text-base"></i>
                                     </a>
 
-                                    <a class="flex items-center justify-center w-8 h-8 font-semibold text-zinc-900 hover:text-zinc-600 transition" data-id_empresa="${data}"
+                                    <a class="ver-subir-logo flex items-center justify-center w-8 h-8 font-semibold text-zinc-900 hover:text-zinc-600 transition" data-id_empresa="${data}"
                                     title="Ver subir logo"
                                     >
                                         <i class="fa-solid fa-image text-base"></i>
@@ -458,6 +458,7 @@
         modal.inicializarModal();
         tabla.inicializacionTabla();
         modal_pregunta_perso.inicializacion();
+        modal_pregunta_perso.elementos_dinamicos.estatus_entidad.empresas = true;
         //mapa.inicializarMapa();
         $('#select_estado').select2({
             placeholder: 'Selecciona un estado',

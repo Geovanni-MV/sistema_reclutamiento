@@ -456,8 +456,6 @@ class EmpresaController extends BaseController{
                     'descripcion' => isset($pregunta['descripcion']) ? trim($pregunta['descripcion']) : null,
                     'placeholder' => isset($pregunta['placeholder']) ? trim($pregunta['placeholder']) : null,
                     'id_tipo_campo' => isset($pregunta['id_tipo_campo']) ? (int)$pregunta['id_tipo_campo'] : 0,
-                    'id_condicional' => isset($pregunta['id_condicional']) ? (int)$pregunta['id_condicional'] : null,
-                    'valor_esperado_condicional' => isset($pregunta['valor_esperado']) ? trim($pregunta['valor_esperado']) : null,
                     'respuesta_requerida' => filter_var($pregunta['respuesta_requerida'] ?? false, FILTER_VALIDATE_BOOLEAN),
                     'activo' => 1
                 ];

@@ -8,6 +8,19 @@ class TiposCondicionalesModel extends Model {
     protected $table = "reclutamiento.tipos_condicionales";
     protected $primaryKey = "id_tipo_condicional";
     public $timestamps = false;
+
+    public static function obtenerDatos(array $filtros = [])
+    {
+        $query = self::query();
+
+        if(isset($filtros['activo'])){
+            $query->where('activo', $filtros['activo']);
+        }
+        return $query
+            ->select('id_tipo_condicional', 'nombre_condicional')
+            ->orderBy('id_tipo_condicional', 'ASC')
+            ->get();
+    }
 }
 
 ?>
