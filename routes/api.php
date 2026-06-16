@@ -52,7 +52,7 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
             //CAMBIAR CAMPO ACTIVO - ACTUALIZAR ACTIVO EN BD
             $entityGroup->post('/cambiaractivo', EmpresaController::class . ':cambiarActivo')->setName('api.reclutamiento.empresas.cambiaractivo');
             //REGISTRO/ACTUALIZACION DE PREGUNTAS PERSONALIZADAS
-            $entityGroup->post('/cambiaractivo', EmpresaController::class . ':cambiarActivo')->setName('api.reclutamiento.empresas.cambiaractivo');
+            $entityGroup->post('/registrarpreguntas', EmpresaController::class . ':registrarPreguntas')->setName('api.reclutamiento.empresas.registrarpreguntas');
         });
         /**
          * SEDES

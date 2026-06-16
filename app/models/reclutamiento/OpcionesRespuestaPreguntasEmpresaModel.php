@@ -12,7 +12,7 @@ class OpcionesRespuestaPreguntasEmpresaModel extends Model {
     protected $fillable = [
         'id_pregunta_personalizada_empresa',
         'nombre_opcion',
-        'valor',
+        'es_valor_esperado',
         'orden',
         'activo'
     ];

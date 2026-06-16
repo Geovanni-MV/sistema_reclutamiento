@@ -16,6 +16,9 @@ class TiposCamposModel extends Model {
         if(isset($filtros['activo'])){
             $query->where('activo', $filtros['activo']);
         }
+        if(isset($filtros['requiere_opciones'])){
+            $query->where('requiere_opciones', $filtros['requiere_opciones']);
+        }
         return $query
             ->select('id_tipo_campo', 'nombre_tipo_campo', 'requiere_opciones')
             ->orderBy('id_tipo_campo', 'ASC')
