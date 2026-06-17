@@ -3,7 +3,7 @@
   const modal_pregunta_perso = {
     id_modal : "#modal_pregunta_perso",
     id_formulario : "#preguntas_personalizadas_form",
-    
+    datos : [],
     elementos_dinamicos : {
         contadorContenido : 0,
         contadorOpciones : [],
@@ -28,21 +28,39 @@
             }else{
                 contador.contador_opciones ++;
             }
-            console.log(this.contadorOpciones);
-            return this.contadorOpciones;
+            return await this.buscarContadorOpciones(id_referencia_html_preg_perso);
         },
-        formularioContenido : async function(){
+        formularioContenido : async function(id_pregunta_personalizada_empresa = 0,titulo_pregunta = "", descripcion = "", id_tipo_campo = 0, placeholder = "", respuesta_requerida = false, requiere_opciones = false, opciones_respuesta = []){
             modal_pregunta_perso.elementos_dinamicos.contadorContenido ++;
 
             const id_referencia_html_preg_perso = `child_div_preg_perso_${modal_pregunta_perso.elementos_dinamicos.contadorContenido}`;
-            console.log(modal_pregunta_perso.elementos_dinamicos.contadorContenido);
+            console.log({
+                id_pregunta_personalizada_empresa : id_pregunta_personalizada_empresa,
+                titulo_pregunta : titulo_pregunta,
+                descripcion : descripcion,
+                id_tipo_campo : id_tipo_campo,
+                placeholder : placeholder,
+                respuesta_requerida : respuesta_requerida,
+                requiere_opciones : requiere_opciones,
+                opciones_respuesta : opciones_respuesta
+            });
+            let opciones_html = [];
 
+            for (const opcion_respuesta of opciones_respuesta) {
+                opciones_html.push(
+                    await this.prepararOpcionContenido(
+                        id_referencia_html_preg_perso,
+                        opcion_respuesta
+                    )
+                );
+            }
+            
             return `<div id="${id_referencia_html_preg_perso}" class="pregunta-personalizada rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm" data-id-ref=${modal_pregunta_perso.elementos_dinamicos.contadorContenido}>
                         <!-- ENCABEZADO -->
                         <div class="flex items-center justify-between mb-6">
                             <div>
                                 <h3 class="text-lg font-semibold text-zinc-900">
-                                    Nueva Pregunta
+                                    ${(id_pregunta_personalizada_empresa !== 0) ? "Actualizar Pregunta" : "Nueva Pregunta"}
                                 </h3>
                                 <p class="text-sm text-zinc-500">
                                     Configura la pregunta que responderá el candidato.
@@ -64,6 +82,7 @@
                             <input
                                 type="text"
                                 name="titulo_pregunta"
+                                value="${titulo_pregunta}"
                                 placeholder="Ej. ¿Cuántos años de experiencia tienes?"
                                 class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
                         </div>
@@ -76,7 +95,7 @@
                                 name="descripcion"
                                 rows="3"
                                 placeholder="Información adicional para el candidato..."
-                                class="w-full px-4 py-3 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10"></textarea>
+                                class="w-full px-4 py-3 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">${descripcion}</textarea>
                         </div>
                         <!-- CONFIGURACIÓN -->
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
@@ -91,7 +110,7 @@
                                     <option>Seleccione una opción</option>
                                     ${this.datos_selectivos.tipos_campos.map((campo, index)=>
                                         `
-                                        <option value="${campo.id_tipo_campo}" data-requiere_opciones="${campo.requiere_opciones}">${campo.nombre_tipo_campo}</option>
+                                        <option value="${campo.id_tipo_campo}" ${(id_tipo_campo == campo.id_tipo_campo) ? "selected" : ""} data-requiere_opciones="${campo.requiere_opciones}">${campo.nombre_tipo_campo}</option>
                                         `
                                     )}
                                 </select>
@@ -103,6 +122,7 @@
                                 <input
                                     type="text"
                                     name="placeholder"
+                                    value="${placeholder}"
                                     placeholder="Ej. 2 años en ventas"
                                     class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
                             </div>
@@ -114,11 +134,11 @@
                                 <span class="text-sm font-medium text-zinc-700">
                                     Respuesta obligatoria
                                 </span>
-                                <input type="checkbox" class="w-4 h-4" name="respuesta_requerida">
+                                <input type="checkbox" class="w-4 h-4" name="respuesta_requerida" ${respuesta_requerida ? "checked" : ""}>
                             </label>
                         </div>
                         <!-- OPCIONES -->
-                        <div id="opciones_contenido" class="rounded-2xl border border-zinc-200 bg-zinc-50 p-4 hidden">
+                        <div id="opciones_contenido" class="rounded-2xl border border-zinc-200 bg-zinc-50 p-4 ${!requiere_opciones ? "hidden" : ""}">
 
                             <div class="flex items-center justify-between mb-4">
 
@@ -136,21 +156,22 @@
 
                                 <button
                                     type="button"
-                                    onclick="modal_pregunta_perso.elementos_dinamicos.agregarPreguntaContenido('${id_referencia_html_preg_perso}')"
-                                    class="px-4 py-2 rounded-xl bg-zinc-900 text-white hover:bg-zinc-800">
-
+                                    class="px-4 py-2 rounded-xl bg-zinc-900 text-white hover:bg-zinc-800 agregar-nueva-opcion" data-id_referencia_html_preg_perso="${id_referencia_html_preg_perso}">
+                                    
                                     Agregar opción
 
                                 </button>
 
                             </div>
                             <div id="opciones" class="grid grid-cols gap-5">
-                            
+                                ${opciones_html.join('')}
                             </div>
                         </div>
+                        <input type="hidden" name="id_pregunta_personalizada_empresa" value="${id_pregunta_personalizada_empresa}">
                     </div>`;
         },
-        opcionesContenido: function(id_referencia_html_preg_perso, opcion_contador){
+        opcionesContenido: function(id_referencia_html_preg_perso, opcion_contador, nombre_opcion = "", es_valor_esperado = false, id_opcion_respuesta_empresa = 0){
+
             const id_referencia_html_opcion = `child_div_opciones_${opcion_contador}`
             return `<div id="${id_referencia_html_opcion}" class="space-y-2 opcion-personalizada" data-id-ref="${opcion_contador}">
                         <div class="flex items-center gap-2">
@@ -158,12 +179,13 @@
                                 type="text"
                                 placeholder="Ej. Sí"
                                 name="nombre_opcion"
+                                value="${nombre_opcion}"
                                 class="flex-1 h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
                             <label class="flex items-center justify-between gap-3 px-4 h-12 border border-zinc-200 rounded-2xl cursor-pointer hover:bg-white whitespace-nowrap">
                                 <span class="text-sm font-medium text-zinc-700">
                                     Valor esperado
                                 </span>
-                                <input type="checkbox" class="w-4 h-4" name="es_valor_esperado">
+                                <input type="checkbox" class="w-4 h-4" name="es_valor_esperado" ${es_valor_esperado ? "checked" : ""}>
                             </label>
                             <button
                                 type="button"
@@ -172,9 +194,11 @@
                                 Eliminar
                             </button>
                         </div>
+                        <input type="hidden" name="id_opcion_respuesta_empresa" value="${id_opcion_respuesta_empresa}">
                     </div>`;
         },
-        preguntasRegistradascontenido : async function(){
+        preguntasRegistradasContenido : async function(pregunta_reg){
+            console.log(pregunta_reg);
             return `<div class="rounded-2xl border border-zinc-200 bg-white p-4">
 
                             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
@@ -184,25 +208,28 @@
                                     <div class="flex flex-wrap gap-2 mb-2">
                                         <!-- IDENTIFICADOR -->
                                         <span class="px-3 py-1 rounded-full text-xs font-medium bg-sky-100 text-sky-700">
-                                            #15
+                                            #${ modal_pregunta_perso.elementos_dinamicos.estatus_entidad.empresas ? pregunta_reg.id_pregunta_personalizada_empresa : modal_pregunta_perso.elementos_dinamicos.estatus_entidad.Vacantes ? pregunta_reg.id_pregunta_personalizada_vacante : '' }
                                         </span>
                                         <!-- TIPO DE CAMPO -->
                                         <span class="px-3 py-1 rounded-full text-xs font-medium bg-zinc-100 text-zinc-700">
-                                            Texto corto
+                                            ${pregunta_reg.nombre_tipo_campo}
                                         </span>
                                         <!-- OBLIGATORIO? -->
-                                        <span class="px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700">
+                                        ${pregunta_reg.respuesta_requerida ?
+                                        `<span class="px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700">
                                             Obligatoria
-                                        </span>
+                                        </span>` : ''}
                                         <!-- TOTAL DE OPCIONES -->
-                                        <span class="px-3 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-700">
-                                            5 opciones
-                                        </span>
+                                        ${pregunta_reg.requiere_opciones ? `<span class="px-3 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-700">
+                                            ${pregunta_reg.opciones_respuesta.length} opciones
+                                        </span>` : ''}
+                                        
+                                        
 
                                     </div>
 
                                     <h4 class="font-semibold text-zinc-900">
-                                        ¿Cuántos años de experiencia tienes?
+                                        ${pregunta_reg.titulo_pregunta}
                                     </h4>
 
                                 </div>
@@ -211,16 +238,16 @@
 
                                     <button
                                         type="button"
-                                        class="px-4 py-2 rounded-xl border border-zinc-200 hover:bg-zinc-50">
-
+                                        class="px-4 py-2 rounded-xl border border-zinc-200 hover:bg-zinc-50 editar-pregunta" data-id_entidad="${pregunta_reg.id_pregunta_personalizada_empresa}">
+                                        
                                         Editar
 
                                     </button>
 
                                     <button
                                         type="button"
-                                        class="px-4 py-2 rounded-xl border border-red-300 text-red-600 hover:bg-red-50">
-
+                                        class="px-4 py-2 rounded-xl border border-red-300 text-red-600 hover:bg-red-50 eliminar-pregunta" data-id_entidad="${pregunta_reg.id_pregunta_personalizada_empresa}">
+                                        
                                         Eliminar
 
                                     </button>
@@ -231,10 +258,27 @@
 
             </div>`;
         },
-        agregarPreguntaContenido : async function(id_referencia_html_preg_perso){
+        prepararOpcionContenido : async function(id_referencia_html_preg_perso, opcion = null){
+
             const contador_opciones = await this.agregarContadorOpciones(id_referencia_html_preg_perso);
-            console.log(contador_opciones);
-            $(`#${id_referencia_html_preg_perso} #opciones`).append(await this.opcionesContenido(id_referencia_html_preg_perso, contador_opciones.contador_opciones));
+            let html_opcion_content = "";
+
+            if(opcion){
+                html_opcion_content = this.opcionesContenido(
+                    id_referencia_html_preg_perso,
+                    contador_opciones.contador_opciones,
+                    opcion.nombre_opcion,
+                    opcion.es_valor_esperado,
+                    opcion.id_opcion_respuesta_empresa
+                );
+            }else{
+                html_opcion_content = this.opcionesContenido(
+                    id_referencia_html_preg_perso,
+                    contador_opciones.contador_opciones
+                );
+            }
+
+            return html_opcion_content;
         }
         
     },
@@ -257,6 +301,38 @@
                 console.log("finalizacion de peticion");
             }
         },
+        getObtenerPreguntaEmpresa : async function(id_empresa){
+            try{
+                const data = await $.ajax({
+                    method : "GET",
+                    url: "{{ url_for('api.reclutamiento.empresas.obtenerpreguntaspersonalizadas') }}?id_empresa="+id_empresa
+                });
+                modal_pregunta_perso.datos = data.data || [];
+                return data;
+            }catch(error){
+                console.error(error);
+                jqueryConfirm.msgError(error.responseJSON.mensaje);
+                throw error;
+            }finally{
+                console.log("finalizacion de peticion");
+            }
+        },
+        /*getObtenerPreguntaVacante : async function(id_vacante){
+            try{
+                const data = await $.ajax({
+                    method : "GET",
+                    url: "{{ url_for('api.reclutamiento.empresas.obtenerpreguntaspersonalizadas') }}?id_vacante"+id_vacante
+                });
+                modal_pregunta_perso.datos = data.data || [];
+                return data;
+            }catch(error){
+                console.error(error);
+                jqueryConfirm.msgError(error.responseJSON.mensaje);
+                throw error;
+            }finally{
+                console.log("finalizacion de peticion");
+            }
+        },*/
         prepararPayload : async function(){
             const preguntas = {
                 preguntas: []
@@ -290,14 +366,51 @@
                 
             });
             console.log(preguntas);
+        },
+        buscarPregunta: function(pregunta_entidad) {
+            const campoBusqueda =
+                modal_pregunta_perso.elementos_dinamicos.estatus_entidad.empresas
+                    ? 'id_pregunta_personalizada_empresa'
+                    : modal_pregunta_perso.elementos_dinamicos.estatus_entidad.vacantes
+                        ? 'id_pregunta_personalizada_vacante'
+                        : null;
+
+            if (!campoBusqueda) {
+                return null;
+            }
+
+            return modal_pregunta_perso.datos.find(
+                dato => dato[campoBusqueda] == pregunta_entidad
+            );
         }
     },
     inicializacion : async function(){
     
         $(document).on('click', `${tabla.id_tabla} .abrirModalPreguntaPerso`, async function() {
-            $(`${modal_pregunta_perso.id_formulario} #id_entidad`).val($(this).data('id_entidad'));
-            console.log($(this).data('id_entidad'))
-            modal_pregunta_perso.abrirModal(modal_pregunta_perso.id_modal);
+            const id_entidad = $(this).data('id_entidad');
+            $(`${modal_pregunta_perso.id_formulario} #id_entidad`).val(id_entidad);
+            console.log(id_entidad);
+            
+
+            if(modal_pregunta_perso.elementos_dinamicos.estatus_entidad.empresas){
+                
+                const datos = await modal_pregunta_perso.funciones_modal.getObtenerPreguntaEmpresa(id_entidad);
+
+                const html_contenido = await Promise.all(
+                    datos.data.map(pregunta => 
+                        modal_pregunta_perso.elementos_dinamicos.preguntasRegistradasContenido(pregunta)
+                    )
+                );
+                $('#lista_pregunta').append(html_contenido.join(''));
+
+                modal_pregunta_perso.abrirModal(modal_pregunta_perso.id_modal);
+            }
+            /*
+            if(modal_pregunta_perso.elementos_dinamicos.estatus_entidad.vacantes){
+                modal_pregunta_perso.funciones_modal.getObtenerPreguntaVacante(id_entidad).then(function(response){
+                    console.log(response);
+                });
+            }*/
         });
 
         $("#cerrarModalPreguntaPerso, #cancelarModalPreguntaPerso").on("click", () => {
@@ -311,6 +424,21 @@
 
         $('#agregar_pregunta_personalizada').on('click', async function(){
             $('#preguntas_personalizadas_form').append(await modal_pregunta_perso.elementos_dinamicos.formularioContenido());
+        });
+        $(document).on('click', '.agregar-nueva-opcion',async function(){
+            const id_referencia_html_preg_perso = $(this).data('id_referencia_html_preg_perso');
+            const html_content = await modal_pregunta_perso.elementos_dinamicos.prepararOpcionContenido(id_referencia_html_preg_perso, null);
+            $(`#${id_referencia_html_preg_perso} #opciones`).append(await html_content);
+
+        });
+        $(document).on('click', '.editar-pregunta',async function(){
+            const id_entidad = $(this).data('id_entidad');
+            const pregunta = modal_pregunta_perso.funciones_modal.buscarPregunta(id_entidad);
+            console.log(pregunta);
+            if(pregunta){
+                const html_content = await modal_pregunta_perso.elementos_dinamicos.formularioContenido(pregunta.id_pregunta_personalizada_empresa, pregunta.titulo_pregunta, pregunta.descripcion, pregunta.id_tipo_campo, pregunta.placeholder, pregunta.respuesta_requerida,pregunta.requiere_opciones, pregunta.opciones_respuesta);
+                $(modal_pregunta_perso.id_formulario).append(html_content);
+            }
         });
         $(document).on('change', '.tipo-campo', async function(){
             const id_referencia_html_preg_perso = $(this).data('id_referencia_html_preg_perso');
@@ -347,7 +475,10 @@
             .addClass('hidden')
             .removeClass('flex');
         $('body').removeClass('overflow-hidden');
-        this.formularioPrincipal.vaciarFormulario();
+        $('#preguntas_personalizadas_form').empty();
+        $('#lista_pregunta').empty();
+        $('#id_entidad').val(0);
+        //this.formularioPrincipal.vaciarFormulario();
     },
   }
 

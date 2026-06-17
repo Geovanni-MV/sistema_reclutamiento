@@ -53,6 +53,8 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
             $entityGroup->post('/cambiaractivo', EmpresaController::class . ':cambiarActivo')->setName('api.reclutamiento.empresas.cambiaractivo');
             //REGISTRO/ACTUALIZACION DE PREGUNTAS PERSONALIZADAS
             $entityGroup->post('/registrarpreguntas', EmpresaController::class . ':registrarPreguntas')->setName('api.reclutamiento.empresas.registrarpreguntas');
+            //OBTENER
+            $entityGroup->get('/obtenerpreguntaspersonalizadas', EmpresaController::class . ':obtenerPreguntasPersonalizadas')->setName('api.reclutamiento.empresas.obtenerpreguntaspersonalizadas');
         });
         /**
          * SEDES
@@ -77,6 +79,7 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
             $entityGroup->post('/cambiaractivo', VacanteController::class . ':cambiarActivo')->setName('api.reclutamiento.vacantes.cambiaractivo');
             //CAMBIA LOS EL ESTATUS DE VACANTE
             $entityGroup->post('/cambiarestatusvacante', VacanteController::class . ':cambiarEstatusVacante')->setName('api.reclutamiento.vacantes.cambiarestatusvacante');
+
         });
         /**
          * VINCULACIÓN DE VACANTES CON SEDES

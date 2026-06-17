@@ -16,7 +16,7 @@ class PreguntasPersonalizadasEmpresaModel extends Model {
         'placeholder',
         'id_tipo_campo',
         'id_condicional',
-        'valor_esperado_condicional', // Asegúrate que esté igual que en la DB
+        'valor_esperado_condicional',
         'respuesta_requerida',
         'orden',
         'activo'
@@ -33,10 +33,9 @@ class PreguntasPersonalizadasEmpresaModel extends Model {
         ->select(
             'id_opcion_respuesta_empresa',
             'id_pregunta_personalizada_empresa',
-            'nombre_opcion',
-            'valor'
+            'nombre_opcion'
         )
-        ->orderBy('orden', 'ASC');
+        ->orderBy('id_opcion_respuesta_empresa', 'ASC');
     }
     
     public static function consultarPregPersoXEmpresa($id_empresa)
@@ -54,9 +53,10 @@ class PreguntasPersonalizadasEmpresaModel extends Model {
             ->select(
                 'reclutamiento.preguntas_personalizadas_empresas.*',
                 't.nombre_tipo_campo',
-                't.tipo_campo_html'
+                't.tipo_campo_html',
+                't.requiere_opciones'
             )
-            ->orderBy('reclutamiento.preguntas_personalizadas_empresas.orden', 'ASC')
+            ->orderBy('reclutamiento.preguntas_personalizadas_empresas.id_pregunta_personalizada_empresa', 'ASC')
             ->get();
     }
 

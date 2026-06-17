@@ -373,46 +373,65 @@ class EmpresaController extends BaseController{
     /**
      * Obtener preguntas personalizadas por empresa
      */
-    public function obtenerPregPerso(Request $request, Response $response, $args) {
-        try{
-            $res = [
-                'estatus' => true,
-                'mensaje' => 'Pendiente',
-                'mensajes_error' => [],
-                'data' => []
-            ];
-            
-            $datos = $request->getQueryParams();
-            if(!isset($datos['id_empresa'])){
-                array_push($res['mensajes_error'], 'Falta el id de la empresa.');
-            }else{
-                if(!is_numeric($datos['id_empresa'])){
-                    array_push($res['mensajes_error'], 'El id de la empresa no es de tipo numérico.');
-                }
-            }
-            if(count($res['mensajes_error']) > 0){
-                $res['estatus'] = false;
-                $res['mensaje'] = 'Error en la peticion';
-            }else{
-                $empresa = PreguntasPersonalizadasEmpresaModel::consultarPregPersoXEmpresa($datos['id_empresa']);
-                $res['data'] = $empresa ?? [];
-                if($res['data']){
-                    $res['mensaje'] = 'Datos encontrados.';
-                }else{
-                    $res['mensaje'] = 'Sin datos encontrados.';
-                }
-            }
-            
-            
-        }catch(\Throwable $e){
-            $mensaje = 'Error en línea: ' . $e->getLine(). ' '. $e->getMessage();
-            $res['estatus'] = 0;
-            $res['mensaje'] = $mensaje;
-            $res['data'] = [];
+    public function obtenerPreguntasPersonalizadas(Request $request, Response $response, $args) {
 
-            return $this->jsonResponse($response, $res, 500);
+        //Inicializa datos de response
+        $code = 200;
+        $detalles_campos = [];
+        $res = [
+            "estatus" => true,
+            "mensaje" => "Operación pendiente",
+            "data" => [],
+            "detalles" => []
+        ];
+
+        try {
+            //Obtiene los parametros del endpoint
+            $parametros = $request->getQueryParams();
+            //$filtros = [];
+            if(!isset($parametros['id_empresa'])){
+                array_push($detalles_campos, ['campo'=>'id_empresa', 'mensaje'=>'El id de la empresa es requerida.']);
+            }else{
+                if(!is_numeric($parametros['id_empresa'])){
+                    array_push($detalles_campos, ['campo'=>'id_empresa', 'mensaje'=>'El id de la empresa es debe ser numerica.']);
+                }
+            }
+            /** datos paginados */
+            
+
+            if(count($detalles_campos) > 0){
+                $res['estatus'] = false;
+                $res['mensaje'] = "Operación inválida.";
+                $code = 400;
+                $res['detalles'] = [
+                    'detalles_campos' => $detalles_campos
+                ];
+
+            }else{
+                $res['data'] = PreguntasPersonalizadasEmpresaModel::consultarPregPersoXEmpresa($parametros['id_empresa']);
+                $res['mensaje'] = (count($res['data']) > 0) ? "Datos encontrados." : "Sin datos";
+            }
+
+            $res['mensaje'] = (count($res['data']) > 0) ? "Datos encontrados." : "Sin datos";
+        } catch (\Throwable $e) {
+            $res['estatus'] = false;
+            $res['mensaje'] = "Error interno en el servidor, contacte con el admnistrador.";
+
+            $code = 500;
+
+            $res['detalles'] = IS_PRODUC
+                ? new \stdClass()
+                : [
+                    "error" => [
+                        "mensaje_error" => $e->getMessage(),
+                        "archivo" => $e->getFile(),
+                        "linea" => $e->getLine()
+                    ]
+                ];
         }
-        return $this->jsonResponse($response, $res);
+
+        return $this->jsonResponse($response, $res, $code);
+
     }
     /**
      * Registrar Preguntas Personalizadas Por Empresa
@@ -437,17 +456,17 @@ class EmpresaController extends BaseController{
             $preguntas  = $datos['preguntas'] ?? [];
             $id_empresa = $datos['id_empresa'] ?? 0;
 
-            // ── Validaciones iniciales ─────────────────────────────────────────
+            // Validaciones iniciales
             if ($id_empresa == 0 || !is_numeric($id_empresa)) {
                 $detalles_campos[] = [
-                    "campo"   => "id_empresa",
+                    "campo" => "id_empresa",
                     "mensaje" => "El id de la empresa es inválido."
                 ];
             }
 
             if (empty($preguntas)) {
                 $detalles_campos[] = [
-                    "campo"   => "preguntas",
+                    "campo" => "preguntas",
                     "mensaje" => "No se encontraron preguntas para registrar."
                 ];
             }
@@ -460,8 +479,8 @@ class EmpresaController extends BaseController{
                 return $this->jsonResponse($response, $res, $code);
             }
 
-            // ── Validación de cada pregunta ────────────────────────────────────
-            $datos_format           = [];
+            // Validación por pregunta
+            $datos_format = [];
             $campos_requiere_opciones = TiposCamposModel::obtenerDatos(['requiere_opciones' => true]);
 
             foreach ($preguntas as $preguntaIndex => $pregunta) {
@@ -469,12 +488,12 @@ class EmpresaController extends BaseController{
                 $errores_pregunta = [];
 
                 $id_pregunta_personalizada_empresa = $pregunta['id_pregunta_personalizada_empresa'] ?? 0;
-                $titulo_pregunta                   = trim($pregunta['titulo_pregunta'] ?? '');
-                $descripcion                       = trim($pregunta['descripcion'] ?? '');
-                $id_tipo_campo                     = $pregunta['id_tipo_campo'] ?? 0;
-                $placeholder                       = trim($pregunta['placeholder'] ?? '');
-                $opciones                          = $pregunta['opciones'] ?? [];
-                $opciones_format                   = [];
+                $titulo_pregunta = trim($pregunta['titulo_pregunta'] ?? '');
+                $descripcion = trim($pregunta['descripcion'] ?? '');
+                $id_tipo_campo = $pregunta['id_tipo_campo'] ?? 0;
+                $placeholder = trim($pregunta['placeholder'] ?? '');
+                $opciones = $pregunta['opciones'] ?? [];
+                $opciones_format = [];
 
                 $respuesta_requerida = filter_var(
                     $pregunta['respuesta_requerida'] ?? null,
@@ -484,33 +503,33 @@ class EmpresaController extends BaseController{
 
                 if (!is_numeric($id_pregunta_personalizada_empresa)) {
                     $errores_pregunta[] = [
-                        "campo"   => "id_pregunta_personalizada_empresa",
+                        "campo" => "id_pregunta_personalizada_empresa",
                         "mensaje" => "El id de la pregunta debe ser numérico."
                     ];
                 }
 
                 if ($respuesta_requerida === null) {
                     $errores_pregunta[] = [
-                        "campo"   => "respuesta_requerida",
+                        "campo" => "respuesta_requerida",
                         "mensaje" => "El valor debe ser true o false."
                     ];
                 }
 
                 if (empty($titulo_pregunta)) {
                     $errores_pregunta[] = [
-                        "campo"   => "titulo_pregunta",
+                        "campo" => "titulo_pregunta",
                         "mensaje" => "El título de la pregunta es obligatorio."
                     ];
                 }
 
                 if (!is_numeric($id_tipo_campo)) {
                     $errores_pregunta[] = [
-                        "campo"   => "id_tipo_campo",
+                        "campo" => "id_tipo_campo",
                         "mensaje" => "El id del tipo de campo debe ser numérico."
                     ];
                 } elseif ($id_tipo_campo == 0) {
                     $errores_pregunta[] = [
-                        "campo"   => "id_tipo_campo",
+                        "campo" => "id_tipo_campo",
                         "mensaje" => "El id del tipo de campo es obligatorio."
                     ];
                 } elseif (
@@ -519,7 +538,7 @@ class EmpresaController extends BaseController{
                         ->doesntExist()
                 ) {
                     $errores_pregunta[] = [
-                        "campo"   => "id_tipo_campo",
+                        "campo" => "id_tipo_campo",
                         "mensaje" => "El tipo de campo no existe."
                     ];
                 } else {
@@ -529,17 +548,16 @@ class EmpresaController extends BaseController{
                     if ($requiere_opciones) {
                         if (empty($opciones)) {
                             $errores_pregunta[] = [
-                                "campo"   => "opciones",
+                                "campo" => "opciones",
                                 "mensaje" => "Las opciones son obligatorias para este tipo de campo."
                             ];
                         } else {
                             foreach ($opciones as $opcionIndex => $opcion) {
                                 $errores_opcion = [];
 
-                                // ✅ Variables leídas correctamente del array actual
                                 $id_opcion_respuesta_empresa = $opcion['id_opcion_respuesta_empresa'] ?? 0;
-                                $nombre_opcion               = trim($opcion['nombre_opcion'] ?? '');
-                                $es_valor_esperado           = filter_var(
+                                $nombre_opcion = trim($opcion['nombre_opcion'] ?? '');
+                                $es_valor_esperado = filter_var(
                                     $opcion['es_valor_esperado'] ?? null,
                                     FILTER_VALIDATE_BOOLEAN,
                                     FILTER_NULL_ON_FAILURE
@@ -547,36 +565,36 @@ class EmpresaController extends BaseController{
 
                                 if (!is_numeric($id_opcion_respuesta_empresa)) {
                                     $errores_opcion[] = [
-                                        "campo"   => "id_opcion_respuesta_empresa",
+                                        "campo" => "id_opcion_respuesta_empresa",
                                         "mensaje" => "El ID de la opción debe ser numérico."
                                     ];
                                 }
 
                                 if (empty($nombre_opcion)) {
                                     $errores_opcion[] = [
-                                        "campo"   => "nombre_opcion",
+                                        "campo" => "nombre_opcion",
                                         "mensaje" => "El nombre de la opción es obligatorio."
                                     ];
                                 }
 
                                 if ($es_valor_esperado === null) {
                                     $errores_opcion[] = [
-                                        "campo"   => "es_valor_esperado",
+                                        "campo" => "es_valor_esperado",
                                         "mensaje" => "El valor debe ser true o false."
                                     ];
                                 }
 
                                 if (!empty($errores_opcion)) {
                                     $errores_pregunta[] = [
-                                        "campo"   => "opciones",
-                                        "opcion"  => $opcionIndex,
+                                        "campo" => "opciones",
+                                        "opcion" => $opcionIndex,
                                         "errores" => $errores_opcion
                                     ];
                                 } else {
                                     $opciones_format[] = [
                                         "id_opcion_respuesta_empresa" => (int) $id_opcion_respuesta_empresa,
-                                        "nombre_opcion"               => $nombre_opcion,
-                                        "es_valor_esperado"           => $es_valor_esperado
+                                        "nombre_opcion" => $nombre_opcion,
+                                        "es_valor_esperado" => $es_valor_esperado
                                     ];
                                 }
                             }
@@ -587,7 +605,7 @@ class EmpresaController extends BaseController{
                 if (!empty($errores_pregunta)) {
                     $detalles_campos[] = [
                         "pregunta" => [
-                            "indice"                           => $preguntaIndex,
+                            "indice"=> $preguntaIndex,
                             "id_pregunta_personalizada_empresa" => $id_pregunta_personalizada_empresa
                         ],
                         "errores" => $errores_pregunta
@@ -595,12 +613,12 @@ class EmpresaController extends BaseController{
                 } else {
                     $datos_format[] = [
                         "id_pregunta_personalizada_empresa" => (int) $id_pregunta_personalizada_empresa,
-                        "titulo_pregunta"                   => $titulo_pregunta,
-                        "descripcion"                       => $descripcion,
-                        "placeholder"                       => $placeholder,
-                        "respuesta_requerida"               => $respuesta_requerida,
-                        "id_tipo_campo"                     => $id_tipo_campo,
-                        "opciones"                          => $opciones_format
+                        "titulo_pregunta" => $titulo_pregunta,
+                        "descripcion" => $descripcion,
+                        "placeholder" => $placeholder,
+                        "respuesta_requerida" => $respuesta_requerida,
+                        "id_tipo_campo" => $id_tipo_campo,
+                        "opciones" => $opciones_format
                     ];
                 }
             }
@@ -619,18 +637,18 @@ class EmpresaController extends BaseController{
 
             foreach ($datos_format as $pregunta_data_format) {
 
-                $id_ppe            = $pregunta_data_format['id_pregunta_personalizada_empresa'];
+                $id_ppe = $pregunta_data_format['id_pregunta_personalizada_empresa'];
                 $requiere_opciones = collect($campos_requiere_opciones)
                     ->contains('id_tipo_campo', $pregunta_data_format['id_tipo_campo']);
 
                 if ($id_ppe == 0) {
                     // ── INSERT pregunta ────────────────────────────────────────
                     $insert_pregunta = PreguntasPersonalizadasEmpresaModel::create([
-                        'id_empresa'          => $id_empresa,
-                        'titulo_pregunta'     => $pregunta_data_format['titulo_pregunta'],
-                        'descripcion'         => $pregunta_data_format['descripcion'],
-                        'placeholder'         => $pregunta_data_format['placeholder'],
-                        'id_tipo_campo'       => $pregunta_data_format['id_tipo_campo'],
+                        'id_empresa' => $id_empresa,
+                        'titulo_pregunta' => $pregunta_data_format['titulo_pregunta'],
+                        'descripcion' => $pregunta_data_format['descripcion'],
+                        'placeholder' => $pregunta_data_format['placeholder'],
+                        'id_tipo_campo' => $pregunta_data_format['id_tipo_campo'],
                         'respuesta_requerida' => $pregunta_data_format['respuesta_requerida']
                     ]);
 
@@ -639,8 +657,8 @@ class EmpresaController extends BaseController{
                             // En insert siempre son opciones nuevas (id == 0)
                             OpcionesRespuestaPreguntasEmpresaModel::create([
                                 'id_pregunta_personalizada_empresa' => $insert_pregunta->id_pregunta_personalizada_empresa,
-                                'nombre_opcion'                     => $opcion_data['nombre_opcion'],
-                                'es_valor_esperado'                 => $opcion_data['es_valor_esperado']
+                                'nombre_opcion' => $opcion_data['nombre_opcion'],
+                                'es_valor_esperado' => $opcion_data['es_valor_esperado']
                             ]);
                         }
                     }
@@ -660,38 +678,40 @@ class EmpresaController extends BaseController{
                         return $this->jsonResponse($response, $res, $code);
                     }
 
-                    // ✅ Variable correcta: $update_pregunta (no $update_data)
-                    $update_pregunta->id_empresa          = $id_empresa;
-                    $update_pregunta->titulo_pregunta     = $pregunta_data_format['titulo_pregunta'];
-                    $update_pregunta->descripcion         = $pregunta_data_format['descripcion'];
-                    $update_pregunta->placeholder         = $pregunta_data_format['placeholder'];
-                    $update_pregunta->id_tipo_campo       = $pregunta_data_format['id_tipo_campo'];
+                    // Variable correcta: $update_pregunta (no $update_data)
+                    $update_pregunta->id_empresa = $id_empresa;
+                    $update_pregunta->titulo_pregunta = $pregunta_data_format['titulo_pregunta'];
+                    $update_pregunta->descripcion = $pregunta_data_format['descripcion'];
+                    $update_pregunta->placeholder = $pregunta_data_format['placeholder'];
+                    $update_pregunta->id_tipo_campo = $pregunta_data_format['id_tipo_campo'];
                     $update_pregunta->respuesta_requerida = $pregunta_data_format['respuesta_requerida'];
                     $update_pregunta->fecha_actualizacion = date('Y-m-d H:i:s');
                     $update_pregunta->save();
 
                     if ($requiere_opciones) {
                         foreach ($pregunta_data_format['opciones'] as $opcion_data) {
-                            // ✅ Variable leída del array actual, no del scope exterior
+                            // Variable leída del array actual, no del scope exterior
                             $id_opcion = $opcion_data['id_opcion_respuesta_empresa'];
 
                             if ($id_opcion == 0) {
                                 // INSERT opción nueva
                                 OpcionesRespuestaPreguntasEmpresaModel::create([
                                     'id_pregunta_personalizada_empresa' => $id_ppe,
-                                    'nombre_opcion'                     => $opcion_data['nombre_opcion'],
-                                    'es_valor_esperado'                 => $opcion_data['es_valor_esperado']
+                                    'nombre_opcion' => $opcion_data['nombre_opcion'],
+                                    'es_valor_esperado' => $opcion_data['es_valor_esperado']
                                 ]);
                             } else {
                                 // UPDATE opción existente
-                                $update_opcion = OpcionesRespuestaPreguntasEmpresaModel::find($id_opcion);
+                                $update_opcion = OpcionesRespuestaPreguntasEmpresaModel::where('id_pregunta_personalizada_empresa', $id_ppe)
+                                ->where('id_opcion_respuesta_empresa', $id_opcion)
+                                ->first();
 
                                 if ($update_opcion) {
-                                    // ✅ Campos leídos de $opcion_data, no de $pregunta_data_format
+                                    // Campos leídos de $opcion_data, no de $pregunta_data_format
                                     $update_opcion->id_pregunta_personalizada_empresa = $id_ppe;
-                                    $update_opcion->nombre_opcion                     = $opcion_data['nombre_opcion'];
-                                    $update_opcion->es_valor_esperado                 = $opcion_data['es_valor_esperado'];
-                                    $update_opcion->fecha_actualizacion               = date('Y-m-d H:i:s');
+                                    $update_opcion->nombre_opcion = $opcion_data['nombre_opcion'];
+                                    $update_opcion->es_valor_esperado  = $opcion_data['es_valor_esperado'];
+                                    $update_opcion->fecha_actualizacion = date('Y-m-d H:i:s');
                                     $update_opcion->save();
                                 }
                             }
@@ -703,7 +723,7 @@ class EmpresaController extends BaseController{
             DB::commit();
             $res['estatus'] = true;
             $res['mensaje'] = "Datos guardados correctamente.";
-            $res['data']    = ['total_procesadas' => count($datos_format)];
+            $res['data'] = ['total_procesadas' => count($datos_format)];
 
         } catch (\Throwable $e) {
             if (DB::transactionLevel() > 0) {
