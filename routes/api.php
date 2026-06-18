@@ -10,6 +10,8 @@ use App\Controllers\Reclutamiento\TipoCampoController;
 use App\Controllers\Reclutamiento\TipoCondicionalController;
 use App\Controllers\Reclutamiento\SedeController;
 use App\Controllers\Reclutamiento\VacanteSedeController;
+
+use App\Controllers\Reclutamiento\PreguntaPersonalizadaController;
 /**
  * Controladores del Esquema de Catalogos
  */
@@ -110,6 +112,16 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
         $schemaGroup->group('/tiposcondicionales', function(RouteCollectorProxy $entityGroup){
             //OBTENER DATOS
             $entityGroup->get('/obtenerdatos', TipoCondicionalController::class . ':obtenerDatos')->setName('api.reclutamiento.tiposcondicionales.obtenerdatos');
+        });
+        $schemaGroup->group('/preguntaspersonalizadas', function(RouteCollectorProxy $entityGroup){
+            //OBTENER DATOS
+            $entityGroup->get('/obtenerdatos', PreguntaPersonalizadaController::class . ':obtenerDatos')->setName('api.reclutamiento.preguntaspersonalizadas.obtenerdatos');
+            //GUARDAR DATOS - NUEVO REGISTRO/ACTUALIZAR REGISTRO BÁSICOS
+            $entityGroup->post('/guardardatos', PreguntaPersonalizadaController::class . ':guardarDatos')->setName('api.reclutamiento.preguntaspersonalizadas.guardardatos');
+            //CAMBIAR CAMPO ACTIVO - ACTUALIZAR ACTIVO EN BD
+            $entityGroup->post('/cambiaractivo', PreguntaPersonalizadaController::class . ':cambiarActivo')->setName('api.reclutamiento.preguntaspersonalizadas.cambiaractivo');
+            //CAMBIAR CAMPO ACTIVO - TABLA OPCIONES RESPUESTA PREGUNTAS - ACTUALIZAR ACTIVO EN BD
+            $entityGroup->post('/cambiaractivoopcionrespuesta', PreguntaPersonalizadaController::class . ':cambiarActivoOpcionRespuesta')->setName('api.reclutamiento.preguntaspersonalizadas.cambiaractivoopcionrespuesta');
         });
     });
     

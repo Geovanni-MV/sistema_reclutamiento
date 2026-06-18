@@ -176,26 +176,12 @@ CREATE TABLE reclutamiento.estatus_vacantes_sedes(
 
 INSERT INTO reclutamiento.estatus_vacantes_sedes(nombre_estatus_vacante_sede)VALUES
 ('Abierta', 'green'), ('Cubierta', 'amber'), ('Pausada', 'amber'), ('Cerrada', 'red'), ('Cancelada', 'red');
---Preguntas personalizadas para empresas
-CREATE TABLE reclutamiento.preguntas_personalizadas_empresas(
-	id_pregunta_personalizada_empresa BIGSERIAL PRIMARY KEY,
-	id_empresa BIGINT NOT NULL,
-	titulo_pregunta VARCHAR(150) NOT NULL,
-	descripcion TEXT DEFAULT NULL,
-	placeholder VARCHAR(150) DEFAULT NULL,
-	id_tipo_campo INT DEFAULT NULL,
-	id_condicional INT DEFAULT NULL,
-	valor_esperado_condicional VARCHAR(150) DEFAULT NULL,
-	respuesta_requerida BOOL DEFAULT NULL,
-	orden INT NOT NULL DEFAULT 1,
-	fecha_registro TIMESTAMP DEFAULT NOW(),
-	fecha_actualizacion TIMESTAMP DEFAULT NULL,
-	activo BOOLEAN DEFAULT TRUE
-);
---Preguntas personalizadas para vacantes
-CREATE TABLE reclutamiento.preguntas_personalizadas_vacantes(
-	id_pregunta_personalizada_vacantes BIGSERIAL PRIMARY KEY,
-	id_vacante BIGINT NOT NULL,
+
+--Preguntas personalizadas
+CREATE TABLE reclutamiento.preguntas_personalizadas(
+	id_pregunta_personalizada BIGSERIAL PRIMARY KEY,
+	id_entidad BIGINT DEFAULT NULL, --Si no es null es pregunta personalizada de empresa
+	tipo_entidad VARCHAR(150) DEFAULT NULL, --Si no es null es pregunta personalizada de empresa
 	titulo_pregunta VARCHAR(150) NOT NULL,
 	descripcion TEXT DEFAULT NULL,
 	placeholder VARCHAR(150) DEFAULT NULL,
@@ -204,6 +190,17 @@ CREATE TABLE reclutamiento.preguntas_personalizadas_vacantes(
 	valor_esperado_condicional VARCHAR(150) DEFAULT NULL,
 	respuesta_requerida BOOL DEFAULT NULL, 
 	orden INT NOT NULL DEFAULT 1,
+	fecha_registro TIMESTAMP DEFAULT NOW(),
+	fecha_actualizacion TIMESTAMP DEFAULT NULL,
+	activo BOOLEAN DEFAULT TRUE
+);
+--Opciones por pregunta
+CREATE TABLE reclutamiento.opciones_respuesta_preguntas(
+	id_opcion_respuesta BIGSERIAL PRIMARY KEY,
+	id_pregunta_personalizada INT NOT NULL DEFAULT 0,
+	nombre_opcion VARCHAR(150) DEFAULT '',
+	es_valor_esperado BOOLEAN DEFAULT FALSE,
+	orden INT DEFAULT 0,
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
 	activo BOOLEAN DEFAULT TRUE
@@ -254,28 +251,6 @@ insert into reclutamiento.tipos_campos(
 ('Lista desplegable', 'select', TRUE),
 ('Opción única', 'radio', TRUE),
 ('Opcion multiple', 'checkbox', TRUE);
---Opciones por pregunta de empresa
-CREATE TABLE reclutamiento.opciones_respuesta_preguntas_empresa(
-	id_opcion_respuesta_empresa BIGSERIAL PRIMARY KEY,
-	id_pregunta_personalizada_empresa INT NOT NULL DEFAULT 0,
-	nombre_opcion VARCHAR(150) DEFAULT '',
-	es_valor_esperado BOOLEAN DEFAULT FALSE,
-	orden INT DEFAULT 0,
-	fecha_registro TIMESTAMP DEFAULT NOW(),
-	fecha_actualizacion TIMESTAMP DEFAULT NULL,
-	activo BOOLEAN DEFAULT TRUE
-);
---Opciones por pregunta de vacante
-CREATE TABLE reclutamiento.opciones_respuesta_preguntas_vacante(
-	id_opcion_respuesta_vacante BIGSERIAL PRIMARY KEY,
-	id_pregunta_personalizada_vacante INT NOT NULL DEFAULT 0,
-	nombre_opcion VARCHAR(150) DEFAULT '',
-	es_valor_esperado BOOLEAN DEFAULT FALSE,
-	orden INT DEFAULT 0,
-	fecha_registro TIMESTAMP DEFAULT NOW(),
-	fecha_actualizacion TIMESTAMP DEFAULT NULL,
-	activo BOOLEAN DEFAULT TRUE
-);
 
 --Tabla: Vinculacion de beneficios a vacante - Tabla pendiente no incorporada por el momento
 CREATE TABLE reclutamiento.vacantes_beneficios(
