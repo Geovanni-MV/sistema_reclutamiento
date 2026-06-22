@@ -53,6 +53,7 @@ class VacantesModel extends Model {
         'sueldo_semanal',
         'sueldo_quincenal',
         'sueldo_mensual',
+        'detalles_bonos_extras',
         //Validaciones de datos
         'edad_minima',
         'edad_maxima',
@@ -94,18 +95,13 @@ class VacantesModel extends Model {
                 $query->where('id_empresa', $filtros['id_empresa']);
             }
         }
-        //BUSCAR POR SEDE
-        if(isset($filtros['id_sede_laburo'])){
-            if(is_array($filtros['id_sede_laburo'])){
-                $query->whereIn('id_sede_laburo', $filtros['id_sede_laburo']);
-            }else{
-                $query->where('id_sede_laburo', $filtros['id_sede_laburo']);
-            }
-        }
+
         //RELACIONES CON TABLAS FORANEAS
         $query->with([
-                'sedeLaburo:id_sede,nombre_sede,direccion,colonia,municipio,estado,codigo_postal,referencia_ubicacion,latitud,longitud',
-                'sedeEntrevista:id_sede,nombre_sede,direccion,colonia,municipio,estado,codigo_postal,referencia_ubicacion,latitud,longitud'
+                'sedesLaburo:id_sede,nombre_sede,direccion,colonia,municipio,estado,codigo_postal,referencia_ubicacion,latitud,longitud',
+                'sedeEntrevista:id_sede,nombre_sede,direccion,colonia,municipio,estado,codigo_postal,referencia_ubicacion,latitud,longitud',
+                'preguntasVacante',
+                'preguntasEmpresa'
             ])
             ->leftJoin('reclutamiento.empresas AS re', 'reclutamiento.vacantes.id_empresa', '=', 're.id_empresa')
             ->leftJoin('catalogos.modalidades AS cm', 'reclutamiento.vacantes.id_modalidad', '=', 'cm.id_modalidad')
@@ -160,22 +156,203 @@ class VacantesModel extends Model {
         )
         ->leftJoin('reclutamiento.estatus_vacantes_sedes as revs', 'reclutamiento.vacantes_sedes.id_estatus_vacante_sede', '=', 'revs.id_estatus_vacante_sede')
         ->select('reclutamiento.sedes.*', 'revs.nombre_estatus_vacante_sede', 'revs.color_class')
+        ->orderBy('reclutamiento.sedes.id_sede')
         ->withPivot('numero_vacantes_disponibles', 'id_estatus_vacante_sede', 'id_vacante_sede');
     }
-
-    public static function obtenerDatosParaFormulario(int $id_empresa, int $id_vacante, int $id_estatus_vacante = 0){
-
-        $resultado = DB::select('select * from reclutamiento.datos_vacante_candidato(?, ?, ?)', [$id_empresa, $id_vacante, $id_estatus_vacante]);
-        
-        return (isset($resultado[0])) ? $resultado[0] : [] ;
+    /**
+     * Trae sedes de laburo
+     */
+    public function sedesLaburo()
+    {
+        return $this->belongsToMany(
+            SedesModel::class,
+            'reclutamiento.vacantes_sedes',
+            'id_vacante',
+            'id_sede'
+        )
+        ->leftJoin('reclutamiento.estatus_vacantes_sedes as revs', 'reclutamiento.vacantes_sedes.id_estatus_vacante_sede', '=', 'revs.id_estatus_vacante_sede')
+        ->where('reclutamiento.vacantes_sedes.id_estatus_vacante_sede', '=', EstatusVacantesSedesModel::ABIERTA)
+        ->select('reclutamiento.sedes.*', 'revs.nombre_estatus_vacante_sede', 'revs.color_class')
+        ->orderBy('reclutamiento.sedes.id_sede')
+        ->withPivot('numero_vacantes_disponibles', 'id_estatus_vacante_sede', 'id_vacante_sede');
     }
-    
+    /**
+     * Trae Preguntas de la vacante
+     */
+    public function preguntasVacante()
+    {
+        return $this->hasMany(
+            PreguntasPersonalizadasModel::class,
+            'id_entidad',
+            'id_vacante'
+        )
+        ->with('opciones_respuesta')
+        ->leftJoin('reclutamiento.tipos_campos AS rtc', 'rtc.id_tipo_campo', '=', 'reclutamiento.preguntas_personalizadas.id_tipo_campo')
+        ->select(
+            'reclutamiento.preguntas_personalizadas.id_pregunta_personalizada',
+            'reclutamiento.preguntas_personalizadas.id_entidad',
+            'reclutamiento.preguntas_personalizadas.titulo_pregunta',
+            'reclutamiento.preguntas_personalizadas.descripcion',
+            'reclutamiento.preguntas_personalizadas.placeholder',
+            'reclutamiento.preguntas_personalizadas.respuesta_requerida',
+            'rtc.nombre_tipo_campo'
+        )
+        ->where('tipo_entidad', 'vacante')
+        ->orderBy('id_pregunta_personalizada');
+    }
+    public function preguntasEmpresa()
+    {
+        return $this->hasMany(
+            PreguntasPersonalizadasModel::class,
+            'id_entidad',
+            'id_empresa'
+        )
+        ->with('opciones_respuesta')
+        ->leftJoin('reclutamiento.tipos_campos AS rtc', 'rtc.id_tipo_campo', '=', 'reclutamiento.preguntas_personalizadas.id_tipo_campo')
+        ->select(
+            'reclutamiento.preguntas_personalizadas.id_pregunta_personalizada',
+            'reclutamiento.preguntas_personalizadas.id_entidad',
+            'reclutamiento.preguntas_personalizadas.titulo_pregunta',
+            'reclutamiento.preguntas_personalizadas.descripcion',
+            'reclutamiento.preguntas_personalizadas.placeholder',
+            'reclutamiento.preguntas_personalizadas.respuesta_requerida',
+            'rtc.nombre_tipo_campo'
+        )
+        ->where('tipo_entidad', 'empresa')
+        ->orderBy('id_pregunta_personalizada');
+    }
+    /*
     public function sedeLaburo(){
         return $this->belongsTo(SedesModel::class,'id_sede_laburo', 'id_sede');
-    }
+    }*/
     public function sedeEntrevista(){
         return $this->belongsTo(SedesModel::class,'id_sede_entrevista', 'id_sede');
     }
+    /**
+     * Funciones para cargar datos necesarios para  el formulario de postulación de candidato
+     */
+    public function sedesDisponiblesXVacante()
+    {
+        return $this->belongsToMany(
+            SedesModel::class,
+            'reclutamiento.vacantes_sedes',
+            'id_vacante',
+            'id_sede'
+        )
+        ->leftJoin(
+            'reclutamiento.estatus_vacantes_sedes as revs',
+            'reclutamiento.vacantes_sedes.id_estatus_vacante_sede',
+            '=',
+            'revs.id_estatus_vacante_sede'
+        )
+        ->where(
+            'reclutamiento.vacantes_sedes.id_estatus_vacante_sede',
+            1
+        )
+        ->select(
+            'reclutamiento.sedes.id_sede',
+            'reclutamiento.sedes.nombre_sede'
+        )
+        ->withPivot(
+            'id_vacante_sede'
+        );
+    }
+
+    public static function obtenerDatosParaFormulario(
+        int $id_empresa,
+        int $id_vacante,
+        int $id_estatus_vacante = 0
+    ){
+        $vacante = self::query()
+            ->from('reclutamiento.vacantes as rv')
+            ->with('sedesDisponiblesXVacante')
+            ->select(
+                'rv.id_vacante',
+                'rv.nombre_vacante',
+                'rv.descripcion',
+
+                // Entrevista
+                'rv.lunes_dia_entrevista',
+                'rv.martes_dia_entrevista',
+                'rv.miercoles_dia_entrevista',
+                'rv.jueves_dia_entrevista',
+                'rv.viernes_dia_entrevista',
+                'rv.sabado_dia_entrevista',
+                'rv.domingo_dia_entrevista',
+                'rv.horario_entrevista',
+
+                // Jornada
+                'rv.lunes_dia_jornada',
+                'rv.martes_dia_jornada',
+                'rv.miercoles_dia_jornada',
+                'rv.jueves_dia_jornada',
+                'rv.viernes_dia_jornada',
+                'rv.sabado_dia_jornada',
+                'rv.domingo_dia_jornada'
+            )
+            ->where('rv.id_empresa', $id_empresa)
+            ->where('rv.id_vacante', $id_vacante)
+            ->where('rv.id_estatus_vacante', $id_estatus_vacante)
+            ->first();
+
+        if (!$vacante) {
+            return null;
+        }
+
+        $diasEntrevista = [];
+        $diasJornada = [];
+
+        $dias = [
+            'lunes'     => 'Lunes',
+            'martes'    => 'Martes',
+            'miercoles' => 'Miércoles',
+            'jueves'    => 'Jueves',
+            'viernes'   => 'Viernes',
+            'sabado'    => 'Sábado',
+            'domingo'   => 'Domingo',
+        ];
+
+        foreach ($dias as $campo => $nombre) {
+
+            if ($vacante->{$campo . '_dia_entrevista'}) {
+                $diasEntrevista[] = $nombre;
+            }
+
+            if ($vacante->{$campo . '_dia_jornada'}) {
+                $diasJornada[] = $nombre;
+            }
+        }
+
+        $vacante->dias_entrevista = self::formatearDias($diasEntrevista);
+        $vacante->dias_jornada = self::formatearDias($diasJornada);
+
+        return $vacante;
+    }
+
+    private static function formatearDias(array $dias): string
+    {
+        $total = count($dias);
+
+        if ($total === 0) {
+            return '';
+        }
+
+        if ($total === 1) {
+            return $dias[0];
+        }
+
+        if ($total === 2) {
+            return implode(' y ', $dias);
+        }
+
+        $ultimo = array_pop($dias);
+
+        return implode(', ', $dias) . ' y ' . $ultimo;
+    }
+
+
+    
+
 
     
 

@@ -23,17 +23,12 @@
 </head>
 
 <body class="bg-zinc-100 overflow-hidden">
+    <div id="loader_global"
+         class="hidden fixed inset-0 z-[99999] flex items-center justify-center bg-white/70 backdrop-blur-sm">
+        <span class="loader"></span>
+    </div>
     <div class="flex h-screen overflow-hidden">
-    <!--
-        <div class="sk-chase" id="loader_global">
-            <div class="sk-chase-dot"></div>
-            <div class="sk-chase-dot"></div>
-            <div class="sk-chase-dot"></div>
-            <div class="sk-chase-dot"></div>
-            <div class="sk-chase-dot"></div>
-            <div class="sk-chase-dot"></div>
-        </div>
-    -->
+
         <!--Sidebar-->
         {% include "Extends/SideBar.twig" %}
         <!--Content-->
@@ -45,6 +40,7 @@
         </div>
     </div>
     
+    
     <!--Scripts-->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
@@ -53,17 +49,18 @@
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
     <script>
         const loader = {
-            abrirLoader : function(){
-                //document.querySelector('#loader_global').classList.remove('hidden');
+            abrirLoader: function () {
+                $('#loader_global').removeClass('hidden');
                 this.estado = true;
-                
             },
-            cerrarLoader : function(){
-                //document.querySelector('#loader_global').classList.add('hidden');
+
+            cerrarLoader: function () {
+                $('#loader_global').addClass('hidden');
                 this.estado = false;
             },
-            estado :false //False = Cerrado, True = Abierto
-        }
+
+            estado: false
+        };
 
         const jqueryConfirm = {
             msgSuccess : function(contenido = "La operación se realizó correctamente.", titulo = "Exito!", box_width = "400px"){

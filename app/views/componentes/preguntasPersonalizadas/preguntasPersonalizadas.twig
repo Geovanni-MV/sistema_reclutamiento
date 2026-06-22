@@ -29,8 +29,8 @@
         <div class="p-6 overflow-y-auto flex-1 space-y-8">
 
             <!-- FORMULARIO DE EDICIÓN -->
-            <form id="preguntas_personalizadas_form" class="grid grid-cols-1 gap-5">
-                <div id="lista_preguntas_edicion"></div>
+            <form id="preguntas_personalizadas_form">
+                <div id="lista_preguntas_edicion" class="grid grid-cols-1 gap-5"></div>
                 <input type="hidden" id="id_entidad" value="0">
             </form>
 
@@ -80,8 +80,7 @@
               class="w-full md:w-auto h-12 px-6 rounded-2xl border border-zinc-200 hover:bg-zinc-100 transition">
               Cancelar
           </button>
-          <button id="guardar_datos"
-                onclick="modal_pregunta_perso.funciones_modal.prepararPayload()"
+          <button id="guardar_datos_preguntas_perso"
                 class="w-full md:w-auto h-12 px-6 rounded-2xl bg-zinc-900 text-white hover:bg-zinc-800 transition">
                 Guardar
           </button>

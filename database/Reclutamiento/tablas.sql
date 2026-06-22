@@ -96,6 +96,7 @@ CREATE TABLE reclutamiento.vacantes(
 	sueldo_semanal NUMERIC(10, 2) NOT NULL, --Ejemplo: 2900
 	sueldo_quincenal NUMERIC(10, 2) NOT NULL, --Ejemplo: 2900 * 15(dos semanas)
 	sueldo_mensual NUMERIC(10, 2) NOT NULL, --Ejemplo: 2900 * 30(Mes laboral estandar)
+	detalles_bonos TEXT DEFAULT '',
 	--Validaciones de datos
 	edad_minima INT DEFAULT 0, --Determinar un edad minima o sin edad minima
 	edad_maxima INT DEFAULT 0, --Determinar un edad maxima o sin edad maxima

@@ -42,16 +42,6 @@ class EmpresasModel extends Model {
             ->get();
     }
 
-    public static function registrarActualizarEmpresa($id_empresa, $nombre_empresa){
-        $resultado = DB::select('SELECT * FROM reclutamiento.registrar_actualizar_empresa(?, ?)', 
-        [
-            $id_empresa,
-            $nombre_empresa
-        ]);
-
-        return $resultado[0];
-    }
-
     public static function obtenerDatosParaFormulario($id_empresa){
         $query = Self::query();
         return $query->where('id_empresa', $id_empresa)

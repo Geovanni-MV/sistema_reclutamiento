@@ -154,9 +154,6 @@
                                 id="id_sede_entrevista"
                                 required
                                 class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
-                                <option value="">Selecciona una sede</option>
-                                <option value="salvador_alvarado">Abarrotes Dunosusa Salvador Alvarado Oriente</option>
-                                <option value="amalia_solorzano">Abarrotes Dunosusa Amalia Solórzano</option>
                             </select>
                         </div>
                     </div>
@@ -447,6 +444,20 @@
                                 class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
                         </div>
                     </div>
+                    <div class="grid grid-cols-1 md:grid-cols-1 gap-4 mb-6">
+                        <div>
+                            <label class="block text-sm font-medium text-zinc-700 mb-2" for="detalles_bonos_extras">
+                                Detalles de Bonos Extra
+                            </label>
+                            <textarea
+                                rows="2"
+                                id="detalles_bonos_extras"
+                                name="detalles_bonos_extras"
+                                class="w-full px-4 py-3 rounded-2xl border border-zinc-200 outline-none resize-none focus:ring-2 focus:ring-zinc-900/10"
+                                placeholder=""
+                            ></textarea>
+                        </div>
+                    </div>
                 
                     <!-- REQUISITOS -->
                     <h3 class="text-lg font-semibold text-zinc-900 mb-4 mt-6">Requisitos del Candidato</h3>
@@ -569,12 +580,14 @@
         </div>
     </div>
 </div>
+{% include 'componentes/preguntasPersonalizadas/preguntasPersonalizadas.twig' %}
 </main>
 {% endblock %}
 
 {% block scripts %}
 <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
+{% include 'componentes/preguntasPersonalizadas/preguntasPersonalizadasScript.twig' %}
 <script>
     const peticiones_modulo = {
         getObtenerSedes : async function(){
@@ -753,31 +766,67 @@
                         render: function (data, type, row){
                             return `
 
-                                <div class="flex items-center justify-center gap-x-1">
+                                    <div class="dropdown-container inline-block">
 
-                                    <a class="ver-detalles flex items-center justify-center w-8 h-8 font-semibold text-zinc-900 hover:text-zinc-600 transition"
-                                    title="Ver detalles"
-                                    data-id_vacante="${data}"
-                                    href="#">
-                                        <i class="fa-solid fa-eye text-base"></i>
-                                    </a>
+                                        <!-- Trigger -->
+                                        <button
+                                            type="button"
+                                            class="btn-dropdown-acciones flex items-center justify-center w-8 h-8 rounded-lg hover:bg-zinc-100 transition"
+                                            title="Acciones"
+                                        >
+                                            <i class="fa-solid fa-ellipsis-vertical"></i>
+                                        </button>
 
-                                    <a class="flex items-center justify-center w-8 h-8 font-semibold text-zinc-900 hover:text-zinc-600 transition"
-                                    title="Ver ubicación de entrevista"
-                                    href="http://www.google.com/maps?q=${row.sede_entrevista.latitud},${row.sede_entrevista.longitud}"
-                                    target="_blank">
-                                        <i class="fa-solid fa-map-pin text-base"></i>
-                                    </a>
+                                        <!-- Menú -->
+                                        <div class="dropdown-menu-acciones hidden absolute right-0 mt-2 bg-white border border-zinc-200 rounded-lg shadow-lg z-50 min-w-[250px] overflow-hidden">
 
-                                    <a class="flex items-center justify-center w-8 h-8 font-semibold text-zinc-900 hover:text-zinc-600 transition"
-                                    title="Gestionar sedes vinculadass"
-                                    target="_blank"
-                                    href="{{ url_for('sistemareclu.view.reclutamiento.sedevacante') }}">
-                                        <i class="fa-solid fa-building text-base"></i>
-                                    </a>
+                                            <a
+                                                class="ver-detalles flex items-center gap-3 px-4 py-3 hover:bg-zinc-100 transition"
+                                                data-id_vacante="${data}"
+                                                href="#"
+                                            >
+                                                <i class="fa-solid fa-eye w-4"></i>
+                                                <span>Ver detalles</span>
+                                            </a>
 
+                                            <a
+                                                class="flex items-center gap-3 px-4 py-3 hover:bg-zinc-100 transition"
+                                                href="http://www.google.com/maps?q=${row.sede_entrevista.latitud},${row.sede_entrevista.longitud}"
+                                                target="_blank"
+                                            >
+                                                <i class="fa-solid fa-map-pin w-4"></i>
+                                                <span>Ver ubicación de entrevista</span>
+                                            </a>
 
-                                </div>
+                                            <a
+                                                class="flex items-center gap-3 px-4 py-3 hover:bg-zinc-100 transition"
+                                                target="_blank"
+                                                href="{{ url_for('sistemareclu.view.reclutamiento.sedevacante') }}"
+                                            >
+                                                <i class="fa-solid fa-building w-4"></i>
+                                                <span>Gestionar sedes vinculadas</span>
+                                            </a>
+
+                                            <a
+                                                class="abrirModalPreguntaPerso flex items-center gap-3 px-4 py-3 hover:bg-zinc-100 transition"
+                                                data-id_entidad="${data}"
+                                                href="#"
+                                            >
+                                                <i class="fa-solid fa-question w-4"></i>
+                                                <span>Preguntas personalizadas</span>
+                                            </a>
+                                            <a
+                                                class="abrirModalPreguntaPerso flex items-center gap-3 px-4 py-3 hover:bg-zinc-100 transition"
+                                                data-id_entidad="${data}"
+                                                href="#"
+                                            >
+                                                <i class="fa-solid fa-list-check w-4"></i>
+                                                <span>Preguntas personalizadas</span>
+                                            </a>
+
+                                        </div>
+
+                                    </div>
                             `;
                         }
                     },
@@ -817,252 +866,334 @@
                 const id_vacante = $(this).data('id_vacante');
                 const datos = tabla.datos_principales.find(dato => dato.id_vacante == id_vacante);
                 console.log(datos);
-                //Funcion que genera contenido de turnos
+
+                /*
+                HELPERS
+                */ 
+
                 const turnosBadge = (tiene, label, horario, comentario) => {
                     if (!tiene) return "";
                     return `
-                        <div class="mb-2    ">
-                            <span class="inline-block bg-blue-100 text-xs font-medium px-2 py-2 rounded">
+                        <div class="flex items-start gap-3 mb-3 last:mb-0">
+                            <span class="inline-block bg-blue-100 text-blue-700 text-xs font-semibold px-3 py-1 rounded-full whitespace-nowrap">
                                 ${label}
                             </span>
-                            <span class="text-sm text-gray-600 ml-2">${horario}</span>
-                            ${ comentario ? `<p class="text-xs text-gray-400 mt-1">Comentario: ${comentario}</p>` : '' }
+                            <div>
+                                <span class="text-sm text-gray-700">${horario}</span>
+                                ${comentario ? `<p class="text-xs text-gray-400 mt-0.5">${comentario}</p>` : ''}
+                            </div>
                         </div>
-                    `
+                    `;
                 };
-                //Funcion que genera equisitos
+
                 const requisitoBadge = (tiene, label) => {
                     if (!tiene) return "";
-
                     return `
-                        <span class="inline-flex items-center bg-green-100 text-green-800 text-xs px-3 py-2 rounded">
-                            <i class="fa-solid fa-check mr-2"></i>
+                        <span class="inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-medium px-3 py-2 rounded-lg">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                            </svg>
                             ${label}
                         </span>
                     `;
                 };
-                //Generación de contenido
+
+                const tipoIconSVG = (tipo) => {
+                    const iconos = {
+                        "Opción única":      `<circle cx="12" cy="12" r="9" stroke-width="1.5"/><circle cx="12" cy="12" r="4" fill="currentColor"/>`,
+                        "Opción múltiple":   `<rect x="3" y="3" width="18" height="18" rx="3" stroke-width="1.5"/><path d="M7 12l3.5 3.5L17 8" stroke-width="2" stroke-linecap="round"/>`,
+                        "Texto corto":       `<path d="M4 7h16M4 12h10" stroke-width="1.5" stroke-linecap="round"/>`,
+                        "Texto largo":       `<path d="M4 6h16M4 10h16M4 14h16M4 18h10" stroke-width="1.5" stroke-linecap="round"/>`,
+                        "Números":           `<path d="M9 3l-3 18M15 3l-3 18M3 9h16M5 15h16" stroke-width="1.5" stroke-linecap="round"/>`,
+                        "Fechas":            `<rect x="3" y="4" width="18" height="18" rx="2" stroke-width="1.5"/><path d="M3 10h18M8 2v4M16 2v4" stroke-width="1.5" stroke-linecap="round"/>`,
+                        "Lista desplegable": `<path d="M4 6h16M4 12h16M4 18h16" stroke-width="1.5" stroke-linecap="round"/><path d="M19 15l2 2-2 2" stroke-width="1.5" stroke-linecap="round"/>`,
+                    };
+                    const path = iconos[tipo] || `<circle cx="12" cy="12" r="9" stroke-width="1.5"/>`;
+                    return `<svg class="w-3.5 h-3.5 inline-block mr-1 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">${path}</svg>`;
+                };
+
+                const preguntaCard = (p) => {
+                    const tieneOpciones = p.opciones_respuesta && p.opciones_respuesta.length > 0;
+                    return `
+                        <div class="rounded-xl border border-zinc-200 bg-zinc-50 p-4">
+                            <div class="flex flex-wrap gap-2 mb-2">
+                                <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-100 text-sky-700">
+                                    #${p.id_pregunta_personalizada}
+                                </span>
+                                <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-white border border-zinc-200 text-zinc-600">
+                                    ${tipoIconSVG(p.nombre_tipo_campo)}${p.nombre_tipo_campo}
+                                </span>
+                                ${p.respuesta_requerida
+                                    ? `<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-red-50 border border-red-100 text-red-600">Obligatoria</span>`
+                                    : ''
+                                }
+                                ${tieneOpciones
+                                    ? `<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-purple-50 border border-purple-100 text-purple-700">${p.opciones_respuesta.length} opciones</span>`
+                                    : ''
+                                }
+                            </div>
+
+                            <p class="font-semibold text-zinc-800 text-sm mb-0">
+                                ${p.titulo_pregunta}
+                            </p>
+                            ${p.descripcion ? `<p class="text-xs text-zinc-400 mt-1">${p.descripcion}</p>` : ''}
+
+                            ${tieneOpciones ? `
+                                <div class="mt-3 pt-3 border-t border-zinc-200 flex flex-col gap-1.5">
+                                    ${p.opciones_respuesta.map(op => `
+                                        <div class="flex items-center gap-2.5 text-xs px-3 py-2 rounded-lg border
+                                            ${op.es_valor_esperado
+                                                ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                                                : 'border-zinc-200 bg-white text-zinc-600'
+                                            }">
+                                            <span class="w-1.5 h-1.5 rounded-full flex-shrink-0 ${op.es_valor_esperado ? 'bg-emerald-500' : 'bg-zinc-300'}"></span>
+                                            <span class="flex-1">${op.nombre_opcion}</span>
+                                            ${op.es_valor_esperado
+                                                ? `<span class="text-xs px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-800 font-semibold whitespace-nowrap">✓ Esperada</span>`
+                                                : ''
+                                            }
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                };
+
+                /*
+                Cálculos
+                */ 
+
+                const diasEntrevista = [
+                    datos.lunes_dia_entrevista    ? 'Lunes'     : null,
+                    datos.martes_dia_entrevista   ? 'Martes'    : null,
+                    datos.miercoles_dia_entrevista? 'Miércoles' : null,
+                    datos.jueves_dia_entrevista   ? 'Jueves'    : null,
+                    datos.viernes_dia_entrevista  ? 'Viernes'   : null,
+                    datos.sabado_dia_entrevista   ? 'Sábado'    : null,
+                    datos.domingo_dia_entrevista  ? 'Domingo'   : null,
+                ].filter(Boolean).join(', ');
+
+                const diasJornada = [
+                    datos.lunes_dia_jornada    ? 'Lunes'     : null,
+                    datos.martes_dia_jornada   ? 'Martes'    : null,
+                    datos.miercoles_dia_jornada? 'Miércoles' : null,
+                    datos.jueves_dia_jornada   ? 'Jueves'    : null,
+                    datos.viernes_dia_jornada  ? 'Viernes'   : null,
+                    datos.sabado_dia_jornada   ? 'Sábado'    : null,
+                    datos.domingo_dia_jornada  ? 'Domingo'   : null,
+                ].filter(Boolean).join(', ');
+
+                const totalVacantes = datos.sedes_laburo.reduce(
+                    (total, sede) => total + Number(sede.pivot.numero_vacantes_disponibles || 0), 0
+                );
+
+                const sedesTrabajoHTML = datos.sedes_laburo.map(sede => `
+                    <div class="border border-zinc-200 rounded-xl p-4 bg-white">
+                        <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3 text-center">
+                            ${sede.nombre_sede}
+                        </p>
+                        <div class="space-y-1 text-sm text-gray-600">
+                            <p>${sede.direccion}</p>
+                            <p>${sede.colonia}</p>
+                            <p>${sede.municipio}, ${sede.estado} — CP ${sede.codigo_postal}</p>
+                            ${sede.referencia_ubicacion
+                                ? `<p class="text-xs text-gray-400">Ref: ${sede.referencia_ubicacion}</p>`
+                                : ''
+                            }
+                            <p class="pt-2 font-semibold text-gray-700">Vacantes: ${sede.pivot.numero_vacantes_disponibles}</p>
+                            <a href="http://www.google.com/maps?q=${sede.latitud},${sede.longitud}" target="_blank"
+                            class="text-blue-500 text-xs hover:underline inline-block pt-1">
+                                Ver en Google Maps →
+                            </a>
+                        </div>
+                    </div>
+                `).join('');
+
+                /*
+                * Bloque de información general (chips de estatus)
+                */
+
+                const estatusColor = {
+                    'Borrador':   'bg-zinc-100 text-zinc-600',
+                    'Activa':     'bg-emerald-100 text-emerald-700',
+                    'Pausada':    'bg-amber-100 text-amber-700',
+                    'Cerrada':    'bg-red-100 text-red-700',
+                };
+                const estatusClass = estatusColor[datos.estatus_vacante] || 'bg-zinc-100 text-zinc-600';
+                /*
+                * Sección helper
+                */
+                const seccion = (titulo, contenidoInner, colSpan = 2) => `
+                    <div class="${colSpan === 2 ? 'md:col-span-2' : ''} border border-zinc-200 rounded-xl p-5 bg-white">
+                        <p class="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-4 text-center">
+                            ${titulo}
+                        </p>
+                        ${contenidoInner}
+                    </div>
+                `;
+                /*
+                * Contenido
+                */
                 const contenido = `
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm p-2">
 
-                        <!-- Información general -->
-                        <div class="md:col-span-2 border-b pb-3">
-                            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2 text-center">
-                                Información general
-                            </p>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        ${seccion('Información General', `
+                            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-4">
+                                ${[
+                                    ['Empresa',  datos.nombre_empresa],
+                                    ['Modalidad', datos.tipo_modalidad],
+                                    ['Jornada', datos.tipo_jornada],
+                                    ['Turno', datos.tipo_turno],
+                                    ['Vacantes', totalVacantes],
+                                    ['Días laborables', diasJornada],
+                                ].map(([label, val]) => `
+                                    <div>
+                                        <p class="text-xs text-gray-400 mb-0.5">${label}</p>
+                                        <p class="text-gray-700 font-medium">${val}</p>
+                                    </div>
+                                `).join('')}
                                 <div>
-                                    <span class="text-gray-400">Empresa:</span>
-                                    <span class="text-gray-700">${datos.nombre_empresa}</span>
-                                </div>
-
-                                <div>
-                                    <span class="text-gray-400">Modalidad:</span>
-                                    <span class="text-gray-700">${datos.tipo_modalidad}</span>
-                                </div>
-
-                                <div>
-                                    <span class="text-gray-400">Jornada:</span>
-                                    <span class="text-gray-700">${datos.tipo_jornada}</span>
-                                </div>
-
-                                <div>
-                                    <span class="text-gray-400">Turno:</span>
-                                    <span class="text-gray-700">${datos.tipo_turno}</span>
-                                </div>
-
-                                <div>
-                                    <span class="text-gray-400">Vacantes disponibles:</span>
-                                    <span class="text-gray-700">${datos.numero_vacantes_disponibles}</span>
-                                </div>
-
-                                <div>
-                                    <span class="text-gray-400">Estatus:</span>
-                                    <span class="text-gray-700">${datos.estatus_vacante}</span>
+                                    <p class="text-xs text-gray-400 mb-0.5">Estatus</p>
+                                    <span class="inline-block px-2.5 py-1 rounded-full text-xs font-semibold ${estatusClass}">
+                                        ${datos.estatus_vacante}
+                                    </span>
                                 </div>
                             </div>
-                        </div>
+                        `)}
 
-                        <!-- Sede de trabajo -->
-                        <div class="border-b pb-3">
-                            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2 text-center">
-                                Sede de trabajo
-                            </p>
-
-                            <p class="text-gray-700 font-medium">
-                                ${datos.sede_laburo.nombre_sede}
-                            </p>
-
-                            <p class="text-gray-500">
-                                ${datos.sede_laburo.direccion}, ${datos.sede_laburo.colonia}
-                            </p>
-
-                            <p class="text-gray-500">
-                                ${datos.sede_laburo.municipio},
-                                ${datos.sede_laburo.estado}
-                                ${datos.sede_laburo.codigo_postal}
-                            </p>
-
-                            ${
-                                datos.sede_laburo.referencia_ubicacion
-                                    ? `<p class="text-xs text-gray-400 mt-1">
-                                        Ref: ${datos.sede_laburo.referencia_ubicacion}
-                                    </p>`
-                                    : ""
+                        <!-- SEDE ENTREVISTA -->
+                        ${seccion('Sede de Entrevista', `
+                            <p class="text-gray-800 font-semibold">${datos.sede_entrevista.nombre_sede}</p>
+                            <p class="text-gray-500 mt-1">${datos.sede_entrevista.direccion}, ${datos.sede_entrevista.colonia}</p>
+                            <p class="text-gray-500">${datos.sede_entrevista.municipio}, ${datos.sede_entrevista.estado} ${datos.sede_entrevista.codigo_postal}</p>
+                            ${datos.sede_entrevista.referencia_ubicacion
+                                ? `<p class="text-xs text-gray-400 mt-1">Ref: ${datos.sede_entrevista.referencia_ubicacion}</p>`
+                                : ''
                             }
-
-                            <a href="http://www.google.com/maps?q=${datos.sede_laburo.latitud},${datos.sede_laburo.longitud}"
-                                target="_blank"
-                                class="text-xs text-blue-500 hover:underline mt-1 inline-block">
-                                Ver en Google Maps
-                            </a>
-                        </div>
-
-                        <!-- Sede de entrevista -->
-                        <div class="border-b pb-3">
-                            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2 text-center">
-                                Sede de entrevista
-                            </p>
-
-                            <p class="text-gray-700 font-medium">
-                                ${datos.sede_entrevista.nombre_sede}
-                            </p>
-
-                            <p class="text-gray-500">
-                                ${datos.sede_entrevista.direccion},
-                                ${datos.sede_entrevista.colonia}
-                            </p>
-
-                            <p class="text-gray-500">
-                                ${datos.sede_entrevista.municipio},
-                                ${datos.sede_entrevista.estado}
-                                ${datos.sede_entrevista.codigo_postal}
-                            </p>
-
-                            ${
-                                datos.sede_entrevista.referencia_ubicacion
-                                    ? `<p class="text-xs text-gray-400 mt-1">
-                                        Ref: ${datos.sede_entrevista.referencia_ubicacion}
-                                    </p>`
-                                    : ""
-                            }
-
-                            <p class="text-gray-500 mt-2">
-                                <i class="fa-solid fa-calendar-days mr-1"></i>
-                                ${datos.dias_entrevista}
-                            </p>
-
-                            <p class="text-gray-500">
-                                <i class="fa-solid fa-clock mr-1"></i>
-                                ${datos.horario_entrevista}
-                            </p>
-
+                            <div class="mt-3 flex flex-col gap-1 text-gray-500">
+                                <p><i class="fa-solid fa-calendar-days mr-2 text-gray-400"></i>${diasEntrevista}</p>
+                                <p><i class="fa-solid fa-clock mr-2 text-gray-400"></i>${datos.horario_entrevista}</p>
+                            </div>
                             <a href="http://www.google.com/maps?q=${datos.sede_entrevista.latitud},${datos.sede_entrevista.longitud}"
-                                target="_blank"
-                                class="text-xs text-blue-500 hover:underline mt-1 inline-block">
-                                Ver en Google Maps
+                            target="_blank" class="text-xs text-blue-500 hover:underline mt-2 inline-block">
+                                Ver en Google Maps →
                             </a>
-                        </div>
+                        `, 1)}
 
-                        <!-- Sueldos -->
-                        <div class="border-b pb-3">
-                            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2 text-center">
-                                Sueldos
-                            </p>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                                <div class="bg-gray-50 rounded p-2">
-                                    <p class="text-xs text-gray-400">Semanal</p>
-                                    <p class="text-gray-700 font-medium">
-                                        $${parseFloat(datos.sueldo_semanal).toLocaleString('es-MX')}
-                                    </p>
+                        <!-- INFO VACANTE -->
+                        ${seccion('Información de la Vacante', `
+                            <div class="space-y-3">
+                                <div>
+                                    <p class="text-xs text-gray-400 mb-0.5">Vacante</p>
+                                    <p class="text-gray-800 font-semibold">${datos.nombre_vacante}</p>
                                 </div>
-
-                                <div class="bg-gray-50 rounded p-2">
-                                    <p class="text-xs text-gray-400">Quincenal</p>
-                                    <p class="text-gray-700 font-medium">
-                                        $${parseFloat(datos.sueldo_quincenal).toLocaleString('es-MX')}
-                                    </p>
-                                </div>
-
-                                <div class="bg-gray-50 rounded p-2">
-                                    <p class="text-xs text-gray-400">Mensual</p>
-                                    <p class="text-gray-700 font-medium">
-                                        $${parseFloat(datos.sueldo_mensual).toLocaleString('es-MX')}
-                                    </p>
+                                <div>
+                                    <p class="text-xs text-gray-400 mb-0.5">Descripción</p>
+                                    <p class="text-gray-600 leading-relaxed">${datos.descripcion}</p>
                                 </div>
                             </div>
-                        </div>
+                        `, 1)}
 
-                        <!-- Turnos -->
-                        <div class="border-b pb-3">
-                            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2 text-center">
-                                Turnos
-                            </p>
-
-                            ${turnosBadge(datos.tiene_turno_matutino, "Matutino", datos.horario_matutino, datos.comentario_extra_horario_matutino)}
-                            ${turnosBadge(datos.tiene_turno_vespertino, "Vespertino", datos.horario_vespertino, datos.comentario_extra_horario_vespertino)}
-                            ${turnosBadge(datos.tiene_turno_nocturno, "Nocturno", datos.horario_nocturno, datos.comentario_extra_horario_nocturno)}
-                        </div>
-
-                        <!-- Perfil requerido -->
-                        <div class="md:col-span-2 border-b pb-3">
-                            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2 text-center">
-                                Perfil requerido
-                            </p>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                <div>
-                                    <span class="text-gray-400">Edad:</span>
-                                    <span class="text-gray-700">
-                                        ${datos.edad_minima} - ${datos.edad_maxima} años
-                                    </span>
-                                </div>
-
-                                <div>
-                                    <span class="text-gray-400">Género:</span>
-                                    <span class="text-gray-700">
-                                        ${datos.genero_admitido}
-                                    </span>
-                                </div>
-
-                                <div>
-                                    <span class="text-gray-400">Escolaridad mín:</span>
-                                    <span class="text-gray-700">
-                                        ${datos.escolaridad_minima}
-                                    </span>
-                                </div>
-
-                                <div>
-                                    <span class="text-gray-400">Escolaridad máx:</span>
-                                    <span class="text-gray-700">
-                                        ${datos.escolaridad_maxima}
-                                    </span>
+                        <!-- SEDES DE TRABAJO -->
+                        ${datos.sedes_laburo.length > 0 ? `
+                            <div class="md:col-span-2">
+                                <p class="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-3 text-center">
+                                    Sedes de Trabajo
+                                </p>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    ${sedesTrabajoHTML}
                                 </div>
                             </div>
-                        </div>
+                        ` : ''}
 
-                        <!-- Documentos requeridos -->
-                        <div class="md:col-span-2 pt-2">
-                            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3 text-center">
-                                Documentos requeridos
-                            </p>
+                        <!-- SUELDOS -->
+                        ${seccion('Sueldos', `
+                            <div class="grid grid-cols-3 gap-3">
+                                ${[
+                                    ['Semanal', datos.sueldo_semanal],
+                                    ['Quincenal', datos.sueldo_quincenal],
+                                    ['Mensual', datos.sueldo_mensual],
+                                ].map(([periodo, monto]) => `
+                                    <div class="rounded-xl bg-zinc-50 border border-zinc-100 p-4 text-center">
+                                        <p class="text-xs text-gray-400 mb-1">${periodo}</p>
+                                        <p class="text-lg font-semibold text-gray-800">
+                                            $${parseFloat(monto).toLocaleString('es-MX')}
+                                        </p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `)}
 
+                        <!-- BONOS -->
+                        ${seccion('Bonos y Prestaciones Adicionales', `
+                            <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-4 text-sm text-emerald-900 whitespace-pre-line leading-relaxed">
+                                ${datos.detalles_bonos_extras || '<span class="text-gray-400">No especificado</span>'}
+                            </div>
+                        `)}
+
+                        <!-- TURNOS -->
+                        ${seccion('Turnos', `
+                            <div>
+                                ${turnosBadge(datos.tiene_turno_matutino, 'Matutino', datos.horario_matutino, datos.comentario_extra_horario_matutino)}
+                                ${turnosBadge(datos.tiene_turno_vespertino, 'Vespertino', datos.horario_vespertino, datos.comentario_extra_horario_vespertino)}
+                                ${turnosBadge(datos.tiene_turno_nocturno, 'Nocturno', datos.horario_nocturno, datos.comentario_extra_horario_nocturno)}
+                            </div>
+                        `, 1)}
+
+                        <!-- PERFIL -->
+                        ${seccion('Perfil Requerido', `
+                            <div class="grid grid-cols-2 gap-x-6 gap-y-3">
+                                ${[
+                                    ['Edad', `${datos.edad_minima} – ${datos.edad_maxima} años`],
+                                    ['Género', datos.genero_admitido],
+                                    ['Escolaridad mínima', datos.escolaridad_minima],
+                                    ['Escolaridad máxima', datos.escolaridad_maxima],
+                                ].map(([label, val]) => `
+                                    <div>
+                                        <p class="text-xs text-gray-400 mb-0.5">${label}</p>
+                                        <p class="text-gray-700 font-medium">${val}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `, 1)}
+
+                        <!-- DOCUMENTOS -->
+                        ${seccion('Documentos Requeridos', `
                             <div class="flex flex-wrap justify-center gap-2">
-                                ${requisitoBadge(datos.requiere_carta_laboral, "Carta laboral")}
-                                ${requisitoBadge(datos.requiere_carta_recomendacion, "Carta de recomendación")}
-                                ${requisitoBadge(datos.requiere_rfc, "RFC")}
-                                ${requisitoBadge(datos.requiere_nss, "NSS")}
+                                ${requisitoBadge(datos.requiere_carta_laboral, 'Carta laboral')}
+                                ${requisitoBadge(datos.requiere_carta_recomendacion, 'Carta de recomendación')}
+                                ${requisitoBadge(datos.requiere_rfc, 'RFC')}
+                                ${requisitoBadge(datos.requiere_nss, 'NSS')}
                             </div>
-                        </div>
+                        `)}
+
+                        <!-- PREGUNTAS DE LA VACANTE -->
+                        ${datos.preguntas_vacante && datos.preguntas_vacante.length > 0
+                            ? seccion('Preguntas de la Vacante', `
+                                <div class="flex flex-col gap-3">
+                                    ${datos.preguntas_vacante.map(p => preguntaCard(p)).join('')}
+                                </div>
+                            `)
+                            : ''
+                        }
+
+                        <!-- PREGUNTAS DE LA EMPRESA -->
+                        ${datos.preguntas_empresa && datos.preguntas_empresa.length > 0
+                            ? seccion('Preguntas de la Empresa', `
+                                <div class="flex flex-col gap-3">
+                                    ${datos.preguntas_empresa.map(p => preguntaCard(p)).join('')}
+                                </div>
+                            `)
+                            : ''
+                        }
 
                     </div>
                 `;
-                const titulo = `Detalles de la vacante de: ${datos.nombre_vacante}`
-                const ancho_modal = window.innerWidth < 768 ? "95%"  : "800px";
-                jqueryConfirm.msgInfo(contenido, titulo, ancho_modal);
 
+                const titulo = `Detalles de la vacante: ${datos.nombre_vacante}`;
+                const ancho_modal = window.innerWidth < 768 ? "95%" : "800px";
+                jqueryConfirm.msgInfo(contenido, titulo, ancho_modal);
             });
 
         },
@@ -1140,6 +1271,7 @@
                     sueldo_semanal :$(`${modal.formularioPrincipal.id_formulario} input[name="sueldo_semanal"]`).val(),
                     sueldo_quincenal :$(`${modal.formularioPrincipal.id_formulario} input[name="sueldo_quincenal"]`).val(),
                     sueldo_mensual :$(`${modal.formularioPrincipal.id_formulario} input[name="sueldo_mensual"]`).val(),
+                    detalles_bonos_extras :$(`${modal.formularioPrincipal.id_formulario} textarea[name="detalles_bonos_extras"]`).val(),
 
                     edad_maxima :$(`${modal.formularioPrincipal.id_formulario} input[name="edad_maxima"]`).val(),
                     edad_minima :$(`${modal.formularioPrincipal.id_formulario} input[name="edad_minima"]`).val(),
@@ -1239,6 +1371,7 @@
                 $(`${formulario} input[name="sueldo_semanal"]`).val("");
                 $(`${formulario} input[name="sueldo_quincenal"]`).val("");
                 $(`${formulario} input[name="sueldo_mensual"]`).val("");
+                $(`${formulario} textarea[name="detalles_bonos_extras"]`).val("");
 
                 // Edad
                 $(`${formulario} input[name="edad_maxima"]`).val("");
@@ -1306,6 +1439,7 @@
                 $(`${this.id_formulario} input[name="sueldo_semanal"]`).val(datos.sueldo_semanal);
                 $(`${this.id_formulario} input[name="sueldo_quincenal"]`).val(datos.sueldo_quincenal);
                 $(`${this.id_formulario} input[name="sueldo_mensual"]`).val(datos.sueldo_mensual);
+                $(`${this.id_formulario} textarea[name="detalles_bonos_extras"]`).val(datos.detalles_bonos_extras);
 
                 $(`${this.id_formulario} input[name="edad_maxima"]`).val(datos.edad_maxima);
                 $(`${this.id_formulario} input[name="edad_minima"]`).val(datos.edad_minima);
@@ -1324,9 +1458,13 @@
             }
         }
     }
+
     $(document).ready(function(){
         modal.inicializarModal();
         tabla.inicializacionTabla();
+        modal_pregunta_perso.inicializacion();
+        modal_pregunta_perso.elementos_dinamicos.tipo_entidad = "vacante";
+
         //mapa.inicializarMapa();
         $('#select_estado').select2({
             placeholder: 'Selecciona un estado',
@@ -1345,6 +1483,19 @@
                     
                 });
             }
+        });
+        $(document).on('click', '.btn-dropdown-acciones', function(e){
+            e.stopPropagation();
+
+            const menu = $(this).siblings('.dropdown-menu-acciones');
+
+            $('.dropdown-menu-acciones').not(menu).addClass('hidden');
+
+            menu.toggleClass('hidden');
+        });
+
+        $(document).on('click', function(){
+            $('.dropdown-menu-acciones').addClass('hidden');
         });
         
         

@@ -10,7 +10,6 @@ use App\Controllers\Reclutamiento\TipoCampoController;
 use App\Controllers\Reclutamiento\TipoCondicionalController;
 use App\Controllers\Reclutamiento\SedeController;
 use App\Controllers\Reclutamiento\VacanteSedeController;
-
 use App\Controllers\Reclutamiento\PreguntaPersonalizadaController;
 /**
  * Controladores del Esquema de Catalogos
@@ -37,6 +36,7 @@ use App\Controllers\Seguridad\PermisoController;
 use App\Controllers\Seguridad\TipoUsuarioController;
 use App\Controllers\Seguridad\RolController;
 use App\Controllers\Seguridad\PermisoRolController;
+use App\Controllers\Seguridad\AuthController;
 
 $app->group('/api', function(RouteCollectorProxy $apiGroup){
     /**
@@ -351,6 +351,15 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
             //CAMBIAR CAMPO ACTIVO - ACTUALIZAR ACTIVO EN BD
             $entityGroup->post('/cambiaractivo', MenuController::class . ':cambiarActivo')->setName('api.seguridad.menu.cambiaractivo');
         });
+    });
+    /**
+     * Esquema para login
+     */
+    $apiGroup->group('/auth', function(RouteCollectorProxy $schemaGroup){
+
+        $schemaGroup->post('/login', AuthController::class . ':loginAuth')->setName('api.auth.login');
+        $schemaGroup->post('/logout', AuthController::class . ':logout')->setName('api.auth.logout');
+
     });
 });
 

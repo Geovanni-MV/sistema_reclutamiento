@@ -8,6 +8,12 @@ class EstatusVacantesSedesModel extends Model {
     protected $primaryKey = "id_estatus_vacante_sede";
     public $timestamps = false;
 
+    const ABIERTA = 1;
+    const CUBIERTA = 2;
+    const PAUSADA = 3;
+    const CERRADA = 4;
+    const CANCELADA = 5;
+
     
 }
 

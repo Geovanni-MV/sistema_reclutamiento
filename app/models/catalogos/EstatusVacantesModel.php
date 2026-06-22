@@ -4,6 +4,12 @@ use Illuminate\Database\Eloquent\Model;
 
 class EstatusVacantesModel extends Model {
     const TABLE_NAME = "catalogos.estatus_vacantes";
+    const BORRADOR = 1;
+    const ABIERTO = 2;
+    const PAUSADA = 3;
+    const CUBIERTA = 4;
+    const CERRADA = 5;
+    const CANCELADA = 6;
     protected $table = "catalogos.estatus_vacantes";
     protected $primaryKey = "id_estatus_vacante";
     protected $fillable = [

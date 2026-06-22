@@ -62,6 +62,7 @@ class VacanteUtils {
             'sueldo_semanal' => $campos['sueldo_semanal'] ?? 0,
             'sueldo_quincenal' => $campos['sueldo_quincenal'] ?? 0,
             'sueldo_mensual' => $campos['sueldo_mensual'] ?? 0,
+            'detalles_bonos_extras' => $campos['detalles_bonos_extras'] ?? '',
 
             // Validaciones
             'edad_minima' => $campos['edad_minima'] ?? 0,

@@ -166,6 +166,7 @@
 <script>
     const peticiones_modulo = {
         getObtenerEmpresas : async function(){
+            loader.abrirLoader();
             try{
                 const data = await $.ajax({
                     method : "GET",
@@ -179,9 +180,11 @@
                 throw error;
             }finally{
                 console.log("finalizacion de peticion");
+                loader.cerrarLoader();
             }
         },
         postGuardarDatosEmpresa: async function(payload){
+            loader.abrirLoader();
             try{
                 const data = await $.ajax({
                     method : "POST",
@@ -198,11 +201,13 @@
                 jqueryConfirm.msgError(error.responseJSON.mensaje);
                 console.error(error.responseJSON.mensaje);
             }finally{
+                loader.cerrarLoader();
                 console.log("Finalizado");
             }
         },
         postCambiarActivoEmpresa: async function(payload){
             try{
+                loader.abrirLoader();
                 const data = await $.ajax({
                     method: "POST",
                     url: "{{ url_for('api.reclutamiento.empresas.cambiaractivo') }}",
@@ -215,6 +220,7 @@
                 console.error(error);
                 jqueryConfirm.msgError(error.responseJSON.mensaje);
             }finally{
+                loader.cerrarLoader();
                 console.log("finalizado");
             }
         }
@@ -455,17 +461,22 @@
     }
 
     $(document).ready(function(){
-        modal.inicializarModal();
-        tabla.inicializacionTabla();
-        modal_pregunta_perso.inicializacion();
-        modal_pregunta_perso.elementos_dinamicos.tipo_entidad = "empresa";
-        //mapa.inicializarMapa();
-        $('#select_estado').select2({
-            placeholder: 'Selecciona un estado',
-            allowClear: true,
-            width: '100%'
-        });
-        
+        loader.abrirLoader();
+
+        setTimeout(() => {
+            modal.inicializarModal();
+            tabla.inicializacionTabla();
+            modal_pregunta_perso.inicializacion();
+            modal_pregunta_perso.elementos_dinamicos.tipo_entidad = "empresa";
+
+            $('#select_estado').select2({
+                placeholder: 'Selecciona un estado',
+                allowClear: true,
+                width: '100%'
+            });
+
+            loader.cerrarLoader();
+        }, 100);
     });
   
 </script>

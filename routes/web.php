@@ -84,6 +84,8 @@ $app->group('/sistemareclu', function(RouteCollectorProxy $group){
 
 })->add(new AuthMiddleware());
 
+$app->get('/postulacion/candidato', App\Controllers\Reclutamiento\VacanteController::class . ":postulacionCandidatoView")->setName('view.postulacion');
+
 /**
  *  Modulos fuera del sistem
  */
@@ -92,7 +94,7 @@ $app->group('/sistemareclu', function(RouteCollectorProxy $group){
 //VACANTE FORM
 //$app->group('/vacante/form',  App\Controllers\Reclutamiento\VacanteController::class  .  ":renderLogin")->setName('sistemareclu.view.vacanteform');
 
-//$app->get('/postulacion/candidato', VacanteController::class . ":postulacionCandidatoView")->setName('view.postulacion');
+
 //
 //$app->get('/login', AuthController::class . ":loginView")->setName('view.login');
 //$app->post('/login', AuthController::class . ":loginAuth")->setName('auth.login');

@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulario Completo de Registro - Dunosusa</title>
+    <link href="{{base_path}}{{asset_url}}/css/tailwind/output.css" rel="stylesheet">
+    <link href="{{base_path}}{{asset_url}}/css/custom.css" rel="stylesheet">
+    <link href="{{base_path}}{{asset_url}}/css/loader.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jquery-confirm@3.3.4/css/jquery-confirm.min.css">
+</head>
+<body>
+    <div class="min-h-screen bg-zinc-100 py-8 px-4">
+
+        <div class="max-w-5xl mx-auto">
+
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+
+                <!-- Banner -->
+                <img
+                    src="{{base_path}}{{asset_url}}/img/bannersForms/abarrotes-dunosusa-seeklogo.png"
+                    class="w-full max-h-52 object-contain mx-auto"
+                    alt="Banner">
+
+                <div class="p-8">
+
+                    <!-- Encabezado -->
+                    <div class="mb-8">
+                        <h1 class="text-3xl font-bold text-zinc-800">
+                             REGISTRO PARA CEDIS DUNOSUSA
+                        </h1>
+
+                        
+                        <p class="mt-4 text-zinc-600 leading-relaxed">
+                            Gracias por tu interés en la vacante de
+                            <strong>Ayudante General</strong>.
+                        </p>
+
+                        <div class="mt-4 space-y-2 text-sm text-zinc-700">
+                            <p>📍 Ubicación: Monterrey, Nuevo León</p>
+                            <p>🕘 Horario: Lunes a Viernes de 8:00 AM a 5:00 PM</p>
+                            <p>💰 Sueldo: $3,200 semanales</p>
+                        </div>
+                        <p class="mt-4 text-zinc-600 leading-relaxed">
+                            Este registro es el primer paso para continuar en el proceso.
+                        </p>
+                        <p class="mt-4 text-zinc-600 leading-relaxed">
+                            Es importante completar todos los datos correctamente para poder generar tu cita de entrevista.
+                        </p>
+                    </div>
+
+                    <!-- Aceptación -->
+                    <div class="mb-8">
+                        <label class="flex items-center gap-3">
+                            <input type="checkbox"
+                                class="w-4 h-4 text-blue-600 border-zinc-300 rounded">
+                            <span class="text-sm text-zinc-700">
+                                Leí y estoy de acuerdo con la vacante a la que me postulé *
+                            </span>
+                        </label>
+                    </div>
+
+
+                    <!-- DATOS DE ENTREVISTA -->
+                    <section>
+                        <div class="space-y-6">
+                            <div class="mb-8">
+                                <label class="block text-sm font-medium text-zinc-700 mb-2">
+                                    Sube tu Solicitud de empleo (ambos lados) o CV *
+                                </label>
+                                <input
+                                    type="file"
+                                    name="cv_documento"
+                                    class="w-full h-12 px-4 py-2 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10 text-sm bg-white">
+                                <p class="text-xs text-zinc-500 mt-1">Sube hasta 5 archivos compatibles: PDF, document o image. El tamaño máximo es de 10 MB por archivo.</p>
+                            </div>
+                            <div class="mb-8">
+                                <label class="block text-sm font-medium text-zinc-700 mb-3">
+                                    ¿Cómo te enteraste de la vacante? *
+                                </label>
+                                <div class="space-y-2">
+                                    <label class="flex items-center gap-2 text-sm text-zinc-700">
+                                        <input type="radio" name="medio_captacion">
+                                        Tiktok
+                                    </label>
+                                    <label class="flex items-center gap-2 text-sm text-zinc-700">
+                                        <input type="radio" name="medio_captacion">
+                                        Facebook
+                                    </label>
+                                    <label class="flex items-center gap-2 text-sm text-zinc-700">
+                                        <input type="radio" name="medio_captacion">
+                                        Instagram
+                                    </label>
+                                    <label class="flex items-center gap-2 text-sm text-zinc-700">
+                                        <input type="radio" name="medio_captacion">
+                                        Whatsapp
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                    <section class="border-t pt-8">
+                        <h2 class="text-xl font-semibold text-zinc-800 mb-6">
+                            1. Datos de Personales
+                        </h2>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-2">
+                            <div>
+                                <label class="block text-sm font-medium text-zinc-700 mb-2" for="nombres_candidato">
+                                    Nombres<span class="text-red-700">*</span>
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="nombres_candidato"
+                                    id="nombres_candidato"
+                                    required
+                                    placeholder="Ej. Dunosusa"
+                                    class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-zinc-700 mb-2" for="apellidos_candidato">
+                                    Apellidos<span class="text-red-700">*</span>
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="apellidos_candidato"
+                                    id="apellidos_candidato"
+                                    required
+                                    placeholder="Ej. Dunosusa"
+                                    class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-2">
+                            <div>
+                                <label class="block text-sm font-medium text-zinc-700 mb-2" for="nombres_candidato">
+                                    Correo Electrónico<span class="text-red-700">*</span>
+                                </label>
+
+                                <input
+                                    type="email"
+                                    name="nombres_candidato"
+                                    id="nombres_candidato"
+                                    required
+                                    placeholder="Ej. Dunosusa"
+                                    class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-zinc-700 mb-2" for="telefono">
+                                    Número de Teléfono<span class="text-red-700">*</span>
+                                </label>
+
+                                <input
+                                    type="number"
+                                    name="telefono"
+                                    id="telefono"
+                                    required
+                                    placeholder="Ej. Dunosusa"
+                                    class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-2">
+                            <div>
+                                <label class="block text-sm font-medium text-zinc-700 mb-2" for="fecha_nacimiento">
+                                    Fecha de Nacimiento
+                                </label>
+                                <input
+                                    type="date"
+                                    id="fecha_nacimiento"
+                                    name="fecha_nacimiento"
+                                    class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-zinc-700 mb-2" for="erdad">
+                                    Edad<span class="text-red-700">*</span>
+                                </label>
+
+                                <input
+                                    type="number"
+                                    name="edad"
+                                    id="edad"
+                                    required
+                                    placeholder="Ej. Dunosusa"
+                                    class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-2">
+                            <div>
+                                <label class="block text-sm font-medium text-zinc-700 mb-2">
+                                    Sexo
+                                </label>
+
+                                <div class="flex flex-col gap-3">
+                                    <label class="inline-flex items-center gap-2 text-sm text-zinc-700">
+                                        <input type="radio" name="id_genero">
+                                        <span>Masculino</span>
+                                    </label>
+
+                                    <label class="inline-flex items-center gap-2 text-sm text-zinc-700">
+                                        <input type="radio" name="id_genero">
+                                        <span>Femenino</span>
+                                    </label>
+
+                                    <label class="inline-flex items-center gap-2 text-sm text-zinc-700">
+                                        <input type="radio" name="id_genero">
+                                        <span>Otro</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-zinc-700 mb-2">
+                                    Estado Civil
+                                </label>
+
+                                <div class="flex flex-col gap-3">
+                                    <label class="inline-flex items-center gap-2 text-sm text-zinc-700">
+                                        <input type="radio" name="id_estado_civil">
+                                        <span>Soltero</span>
+                                    </label>
+
+                                    <label class="inline-flex items-center gap-2 text-sm text-zinc-700">
+                                        <input type="radio" name="id_estado_civil">
+                                        <span>Casado</span>
+                                    </label>
+
+                                    <label class="inline-flex items-center gap-2 text-sm text-zinc-700">
+                                        <input type="radio" name="id_estado_civil">
+                                        <span>Divorciado</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-1 gap-4 mb-2">
+                            <div>
+                                <label class="block text-sm font-medium text-zinc-700 mb-2" for="id_escolaridad">
+                                    Empresa Perteneciente <span class="text-red-700">*</span>
+                                </label>
+
+                                <select
+                                    name="id_escolaridad"
+                                    id="id_escolaridad"
+                                    required
+                                    class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
+
+                                    <option value="0">Selecciona una escolaridad</option>
+                                    <option value="">Primaria</option>
+                                    <option value="">Primaria Inconclusa</option>
+                                    <option value="">Secundaria</option>
+                                    <option value="">Secundaria Inconclusa</option>
+                                    
+
+                                </select>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-2">
+                            <div>
+                                <label class="block text-sm font-medium text-zinc-700 mb-2" for="id_estado">
+                                    Empresa Perteneciente <span class="text-red-700">*</span>
+                                </label>
+
+                                <select
+                                    name="id_estado"
+                                    id="id_estado"
+                                    required
+                                    class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
+
+                                    <option value="0">Selecciona un Estado</option>
+                                    <option value="">Yutacán</option>
+                                    <option value="">Quintana Roo</option>
+                                    <option value="">Campeche</option>
+                                    <option value="">Tabasco</option>
+                                    
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-zinc-700 mb-2" for="id_estado">
+                                    Empresa Perteneciente <span class="text-red-700">*</span>
+                                </label>
+
+                                <select
+                                    name="id_municipio"
+                                    id="id_municipio"
+                                    required
+                                    class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
+
+                                    <option value="0">Selecciona un Municipio</option>
+                                    <option value="">Mérida</option>
+                                    <option value="">Progreso</option>
+                                    <option value="">Cancún</option>
+                                    <option value="">Kanasín</option>
+                                    
+                                </select>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-1 gap-4 mb-2">
+                            <div>
+                                <label class="block text-sm font-medium text-zinc-700 mb-2" for="direccion">
+                                    Dirección<span class="text-red-700">*</span>
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="direccion"
+                                    id="direccion"
+                                    required
+                                    placeholder="Ej. Dunosusa"
+                                    class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-1 gap-4 mb-2">
+                            <div class="mb-8">
+                                <label class="block text-sm font-medium text-zinc-700 mb-2">
+                                    Suba su carta de recomendación
+                                </label>
+                                <input
+                                    type="file"
+                                    name="carta_recomendacion"
+                                    class="w-full h-12 px-4 py-2 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10 text-sm bg-white">
+                                <p class="text-xs text-zinc-500 mt-1">Sube hasta 5 archivos compatibles: PDF, document o image. El tamaño máximo es de 10 MB por archivo.</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-1 gap-4 mb-2">
+                            <div class="mb-8">
+                                <label class="block text-sm font-medium text-zinc-700 mb-2">
+                                    Suba su carta laboral
+                                </label>
+                                <input
+                                    type="file"
+                                    name="carta_recomendacion"
+                                    class="w-full h-12 px-4 py-2 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10 text-sm bg-white">
+                                <p class="text-xs text-zinc-500 mt-1">Sube hasta 5 archivos compatibles: PDF, document o image. El tamaño máximo es de 10 MB por archivo.</p>
+                            </div>
+                        </div>
+
+                    </section>
+
+                    <!-- EXPERIENCIA -->
+                    <section class="border-t pt-8 mt-8">
+                        <h2 class="text-xl font-semibold text-zinc-800 mb-6">
+                            2. Experiencia Laboral
+                        </h2>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-zinc-700 mb-2" for="ultima_empresa_labol">
+                                    Última empresa donde laboraste<span class="text-red-700">*</span>
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="ultima_empresa_labol"
+                                    id="ultima_empresa_labol"
+                                    required
+                                    placeholder="Ej. Dunosusa"
+                                    class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-zinc-700 mb-2" for="puesto_anterior">
+                                    ¿Qué puesto tenias anteriormente?<span class="text-red-700">*</span>
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="puesto_anterior"
+                                    id="puesto_anterior"
+                                    required
+                                    placeholder="Ej. Dunosusa"
+                                    class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-zinc-700 mb-2" for="id_tiempo_ultimo_trabajo">
+                                    ¿Cuánto tiempo laboro anteriormente?<span class="text-red-700">*</span>
+                                </label>
+
+                                <select
+                                    name="id_tiempo_ultimo_trabajo"
+                                    id="id_tiempo_ultimo_trabajo"
+                                    required
+                                    class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
+
+                                    <option value="0">Selecciona un Municipio</option>
+                                    <option value="">Menos de 1 año</option>
+                                    <option value="">1 año</option>
+                                    <option value="">2 a 3 años</option>
+                                    <option value="">Otro</option>
+                                    
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-zinc-700 mb-2" for="sueldo_mes_ultimo_trabajo">
+                                    ¿Cuanto ganabas mensualmente en tu anterior trabajo?<span class="text-red-700">*</span>
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="sueldo_mes_ultimo_trabajo"
+                                    id="sueldo_mes_ultimo_trabajo"
+                                    required
+                                    placeholder="Ej. Dunosusa"
+                                    class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-zinc-700 mb-2" for="motivo_baja_anterior_trabajo">
+                                    ¿Cual fue el motivo de tu baja en tu anterior trabajo?<span class="text-red-700">*</span>
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="motivo_baja_anterior_trabajo"
+                                    id="motivo_baja_anterior_trabajo"
+                                    required
+                                    placeholder="Ej. Dunosusa"
+                                    class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- DATOS PERSONALES -->
+                    <section class="border-t pt-8 mt-8">
+                        <h2 class="text-xl font-semibold text-zinc-800 mb-6">
+                            3. Datos Adicionales
+                        </h2>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                        </div>
+                    </section>
+
+                    <!-- BOTON 
+                    <div class="mt-10">
+                        <button
+                            type="submit"
+                            class="w-full md:w-auto px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition">
+                            Enviar Registro
+                        </button>
+                    </div>-->
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery-confirm@3.3.4/js/jquery-confirm.min.js"></script>
+    <script>
+        const jqueryConfirm = {
+            msgSuccess: function(contenido = "La operación se realizó correctamente.", titulo = "Exito!", box_width = "400px") {
+                $.alert({ type: 'green', title: titulo, content: contenido, boxWidth: box_width, useBootstrap: false, theme: 'modern', animation: 'scale' });
+            },
+            msgWarning: function(contenido = "Verifica la información ingresada.", titulo = "Advertencia!", box_width = "400px") {
+                $.alert({ type: 'yellow', title: titulo, content: contenido, boxWidth: box_width, useBootstrap: false, theme: 'modern', animation: 'scale' });
+            },
+            msgError: function(contenido = "Ocurrió un error inesperado. Inténtalo nuevamente.", titulo = "Hubo un error!", box_width = "400px") {
+                $.alert({ type: 'red', title: titulo, content: contenido, boxWidth: box_width, useBootstrap: false, theme: 'modern', animation: 'scale' });
+            },
+            msgInfo: function(contenido = "Se ha completado la operación.", titulo = "Información", box_width = "400px") {
+                $.alert({ type: 'blue', title: titulo, content: contenido, boxWidth: box_width, useBootstrap: false, theme: 'modern', animation: 'scale' });
+            }
+        }
+
+        const inputFecha = document.getElementById('fecha_entrevista');
+        inputFecha.setAttribute('min', new Date().toISOString().split('T')[0]);
+
+        document.getElementById('form-registro').addEventListener('submit', function(e) {
+            const fecha = new Date(inputFecha.value.replace(/-/g, '\/'));
+            if (fecha.getDay() === 0 || fecha.getDay() === 6) {
+                e.preventDefault();
+                alert('Por favor selecciona un día de lunes a viernes.');
+            }
+        });
+    </script>
+</body>
+</html>

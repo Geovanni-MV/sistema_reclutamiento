@@ -31,7 +31,7 @@ class EscolaridadController extends BaseController {
     /**
      * Genera peticion para obtener datos de la entidad
      */
-        public function obtenerDatos(Request $request, Response $response, $args)
+    public function obtenerDatos(Request $request, Response $response, $args)
     {
         //Inicializa datos de response
         $code = 200;

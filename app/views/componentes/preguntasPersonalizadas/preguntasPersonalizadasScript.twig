@@ -345,6 +345,26 @@
                 console.log("finalizacion de peticion");
             }
         },
+        postGuardarDatos : async function(payload){
+            try{
+                const data = $.ajax({
+                    method: "POST",
+                    url: "{{ url_for('api.reclutamiento.preguntaspersonalizadas.guardardatos') }}",
+                    contentType: "application/json",
+                    dataType: "json",
+                    data : JSON.stringify(payload)
+                });
+                console.log(data);
+                jqueryConfirm.msgSuccess(data.mensaje);
+                return data;
+            }catch(error){
+                //jqueryConfirm.msgError(data.mensaje);
+                jqueryConfirm.msgError(error.responseJSON.mensaje);
+                console.error(error.responseJSON.mensaje);
+            }finally{
+                console.log('finally');
+            }
+        },
         postCambiarActivoPreguntaPersonalizada: async function(payload){
             try{
                 const data = await $.ajax({
@@ -388,6 +408,7 @@
 
             $('.pregunta-personalizada').each(function(){
                 const pregunta = {
+                    id_pregunta_personalizada: $(this).find('[name="id_pregunta_personalizada"]').val(),
                     titulo_pregunta: $(this).find('[name="titulo_pregunta"]').val(),
                     descripcion: $(this).find('[name="descripcion"]').val(),
                     id_tipo_campo: $(this).find('[name="id_tipo_campo"]').val(),
@@ -405,7 +426,7 @@
                 preguntas.preguntas.push(pregunta);
                 
             });
-            console.log(preguntas);
+            return preguntas;
         },
         buscarPregunta: function(id_pregunta_personalizada) {
 
@@ -448,6 +469,26 @@
             const id_referencia_html_preg_perso = $(this).data('id_referencia_html_preg_perso');
             const html_content = await modal_pregunta_perso.elementos_dinamicos.prepararOpcionContenido(id_referencia_html_preg_perso, null);
             $(`#${id_referencia_html_preg_perso} #opciones`).append(await html_content);
+
+        });
+        $(document).on('click', '#guardar_datos_preguntas_perso', async function(){
+            const payload = await modal_pregunta_perso.funciones_modal.prepararPayload();
+            console.log(payload);
+            modal_pregunta_perso.funciones_modal.postGuardarDatos(payload).then(async function(response){
+                console.log(response);
+                if(response.estatus){
+                    $('#lista_preguntas_edicion').empty();
+                    $('#lista_pregunta').empty();
+                    const datos = await modal_pregunta_perso.funciones_modal.getObtenerPreguntasPersonalizadas(payload.id_entidad);
+                    const html_contenido = await Promise.all(
+                        datos.data.map(pregunta => 
+                            modal_pregunta_perso.elementos_dinamicos.preguntasRegistradasContenido(pregunta)
+                        )
+                    );
+
+                    $('#lista_pregunta').append(html_contenido.join(''));
+                }
+            });
 
         });
         $(document).on('click', '.editar-pregunta',async function(){
