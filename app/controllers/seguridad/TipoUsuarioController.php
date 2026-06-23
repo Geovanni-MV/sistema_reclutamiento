@@ -12,10 +12,12 @@ use App\Models\Seguridad\TiposUsuariosModel;
 class TipoUsuarioController extends BaseController{
     public function renderModule(Request $request, Response $response, $args){
         $template_vars = [
+            'menu_activo'=>'home',
             "titulo" => "Tipos de Usuarios",
             "titulo_tabla" => "Registros de TIpos de Usuarios",
             "esquema" => "Seguridad",
-            "entidad" => "Tipos de Usuarios"
+            "entidad" => "Tipos de Usuarios",
+            "usuario" => $this->getUsuario()
         ];/*
         session_start();
         $usuario = $_SESSION['usuario'] ?? [];

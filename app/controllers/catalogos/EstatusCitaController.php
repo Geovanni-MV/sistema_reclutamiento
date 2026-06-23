@@ -10,10 +10,12 @@ use App\Models\Catalogos\EstatusCitasModel;
 class EstatusCitaController extends BaseController {
     public function renderModule(Request $request, Response $response, $args){
         $template_vars = [
+            'menu_activo'=>'home',
             "titulo" => "Estatus de Citas",
             "titulo_tabla" => "Registros de Estatus de Citas",
             "esquema" => "Catálogos",
-            "entidad" => "Estatus de Citas"
+            "entidad" => "Estatus de Citas",
+            "usuario" => $this->getUsuario()
         ];/*
         session_start();
         $usuario = $_SESSION['usuario'] ?? [];

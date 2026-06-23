@@ -12,7 +12,14 @@ class HomeController extends BaseController {
     public function renderModule(Request $request, Response $response, $args)
     {
         // Asignar las variables de plantilla
-        $template_vars = ['menu_activo'=>'home'];
+        $template_vars = [
+            'menu_activo'=>'home',
+            "titulo" => "Documentos",
+            "titulo_tabla" => "Registros de Documentos",
+            "esquema" => "Catálogos",
+            "entidad" => "Documentos",
+            "usuario" => $this->getUsuario()
+        ];
         //$template_vars = $this->asignacionVariablesPlantilla();
         // Definir plantilla por defecto
         //$template_render = "error/accesoDenegado.twig";

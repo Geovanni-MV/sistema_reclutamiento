@@ -9,13 +9,14 @@ use App\Controllers\BaseController;
 use App\Models\Seguridad\UsuariosModel;
 use App\Models\Reclutamiento\EmpresasModel;
 use App\Models\Seguridad\TiposUsuariosModel;
+use App\Models\Seguridad\RolesModel;
 
 use Slim\Views\Twig;
 
 class AuthController extends BaseController {
     //Funcion que manda a la vista de login
     public function loginView(Request $request, Response $response, $args){
-        return Twig::fromRequest($request)->render($response, '/modulos/seguridad/login.twig', []);
+        return Twig::fromRequest($request)->render($response, '/modulos/seguridad/login/login.twig', []);
     }
     /**
      * Funcion de login
@@ -69,13 +70,11 @@ class AuthController extends BaseController {
                 if (!$usuario) {
                     $res['estatus'] = false;
                     $res['mensaje'] = "El usuario no existe.";
-                    $code = 404;
                 } else {
 
                     if (!password_verify($clave, $usuario->clave_hash)) {
                         $res['estatus'] = false;
                         $res['mensaje'] = "Credenciales incorrectas.";
-                        $code = 401;
                     } else {
 
                         // 🚀 INICIAR SESIÓN
@@ -92,7 +91,7 @@ class AuthController extends BaseController {
                             'empresa' => EmpresasModel::where('id_empresa', '=', $usuario->id_empresa)->select('nombre_empresa')->first(),
                             'telefono' => $usuario->telefono,
                             'id_tipo_usuario' => $usuario->id_tipo_usuario ?? null,
-                            'id_tipo_usuario' => TiposUsuariosModel::where('id_tipo_usuario', '=', $usuario->id_tipo_usuario)->select('nombre_tipo_usuario')->first()
+                            'rol' => RolesModel::where('id_rol', '=', $usuario->id_rol)->select('id_rol','nombre_rol')->first()
                         ];
 
                         $res['estatus'] = true;

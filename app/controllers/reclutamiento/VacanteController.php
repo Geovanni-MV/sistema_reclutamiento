@@ -16,7 +16,7 @@ use App\Models\Catalogos\ModalidadesModel;
 use App\Models\Catalogos\EstatusVacantesModel;
 use App\Models\Reclutamiento\PreguntasPersonalizadasVacantesModel;
 use App\Models\Reclutamiento\OpcionesRespuestaPreguntasVacantesModel;
-use App\Models\Reclutamiento\PreguntasPersonalizadasEmpresaModel;
+use App\Models\Reclutamiento\PreguntasPersonalizadasModel;
 use App\Models\Reclutamiento\OpcionesRespuestaPreguntasEmpresaModel;
 use App\Models\Reclutamiento\SedesModel;
 use Illuminate\Database\Capsule\Manager as DB;
@@ -27,16 +27,19 @@ class VacanteController extends BaseController{
         $filtros = ['activo' => true];
         $template_vars['titulo_modulo'] = 'Gestor de Vacantes';
         $template_vars = [
+            'menu_activo'=>'home',
             "titulo" => "Vacantes",
             "titulo_tabla" => "Registros de Vacantes",
             "esquema" => "Reclutamiento",
             "entidad" => "Vacantes",
+            "usuario" => $this->getUsuario(),
             "empresas" => EmpresasModel::obtenerDatos(['activo' => true]),
             "modalidades" => ModalidadesModel::obtenerDatos(['activo' => true]),
             "tipos_jornadas" => TiposJornadaModel::obtenerDatos(['activo' => true]),
             "tipos_turnos" => TiposTurnoModel::obtenerDatos(['activo' => true]),
             "generos" => GenerosModel::obtenerDatos(['activo' => true]),
-            "escolaridades" => EscolaridadesModel::obtenerDatos(['activo' => true])
+            "escolaridades" => EscolaridadesModel::obtenerDatos(['activo' => true]),
+            
         ];
         //$usuario = $this->asignacionVariablesPlantilla();
         //$template_vars['usuario'] = $usuario['usuario'];
@@ -58,6 +61,8 @@ class VacanteController extends BaseController{
         if(is_numeric($id_empresa) && is_numeric($id_vacante) && $id_empresa){
             $template_vars['datos_empresa'] = EmpresasModel::obtenerDatosParaFormulario($id_empresa);
             $template_vars['datos_vacante'] = VacantesModel::obtenerDatosParaFormulario($id_empresa, $id_vacante, EstatusVacantesModel::ABIERTO);
+            $template_vars['preguntas_personalizadas_vacante'] = PreguntasPersonalizadasModel::obtenerDatosXEntidadFormulario(['tipo_entidad'=>'vacante', 'id_entidad'=>$id_vacante]);
+            
             //die(json_encode($template_vars));
             
                 

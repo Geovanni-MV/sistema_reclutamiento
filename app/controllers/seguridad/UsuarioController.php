@@ -13,10 +13,12 @@ class UsuarioController extends BaseController{
     public function usuariosView(Request $request, Response $response, $args)
     {
         $template_vars = [
-            "titulo" => "Condicionantes",
-            "titulo_tabla" => "Registros de Condicionantes",
-            "esquema" => "Catálogos",
-            "entidad" => "Condicionantes"
+            'menu_activo'=>'home',
+            "titulo" => "Usuarios",
+            "titulo_tabla" => "Registros de Usuarios",
+            "esquema" => "Seguridad",
+            "entidad" => "Usuarios",
+            "usuario" => $this->getUsuario()
         ];
         /*
         Permisos pendientes
@@ -156,6 +158,8 @@ class UsuarioController extends BaseController{
             $id_empresa = (isset($datos['id_empresa'])) ? trim($datos['id_empresa']) : 0;
             //Id tipo usuario
             $id_tipo_usuario = (isset($datos['id_tipo_usuario'])) ? trim($datos['id_tipo_usuario']) : 0;
+            //Id tipo de rol
+            $id_rol = (isset($datos['id_rol'])) ? trim($datos['id_rol']) : 0;
             //Clave
             $clave = (isset($datos['clave'])) ? password_hash(trim($datos['clave']), PASSWORD_DEFAULT) : '';
             //Validacion de campos vacíos
@@ -201,6 +205,12 @@ class UsuarioController extends BaseController{
                         "mensaje" => "El tipo de usuario es requerido."
                     ]);
             }
+            if($id_rol == 0){
+                 array_push($detalles_campos, [
+                        "campo" => "id_rol",
+                        "mensaje" => "El rol del usuario es requerido."
+                    ]);
+            }
             if(empty($clave)){
                 array_push($detalles_campos, [
                         "campo" => "clave",
@@ -238,6 +248,7 @@ class UsuarioController extends BaseController{
                             'correo_electronico'=>$correo_electronico,
                             'id_empresa'=>$id_empresa,
                             'id_tipo_usuario'=>$id_tipo_usuario,
+                            'id_rol'=>$id_rol,
                             'clave_hash'=>$clave
                         ]);
                         $res['estatus'] = true;
@@ -266,6 +277,7 @@ class UsuarioController extends BaseController{
                             $update_data->correo_electronico=$correo_electronico;
                             $update_data->id_empresa=$id_empresa;
                             $update_data->id_tipo_usuario=$id_tipo_usuario;
+                            $update_data->id_rol=$id_rol;
                             $update_data->clave_hash=$clave;
                             $update_data->fecha_actualizacion = date('Y-m-d H:i:s');
                             $update_data->save();

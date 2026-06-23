@@ -11,10 +11,12 @@ use App\Models\Catalogos\EscolaridadesModel;
 class EscolaridadController extends BaseController {
     public function renderModule(Request $request, Response $response, $args){
         $template_vars = [
+            'menu_activo'=>'home',
             "titulo" => "Escolaridades",
             "titulo_tabla" => "Registros de Escolaridades",
             "esquema" => "Catálogos",
-            "entidad" => "Escolaridades"
+            "entidad" => "Escolaridades",
+            "usuario" => $this->getUsuario()
         ];/*
         session_start();
         $usuario = $_SESSION['usuario'] ?? [];

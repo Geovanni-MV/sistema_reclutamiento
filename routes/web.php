@@ -96,7 +96,7 @@ $app->get('/postulacion/candidato', App\Controllers\Reclutamiento\VacanteControl
 
 
 //
-//$app->get('/login', AuthController::class . ":loginView")->setName('view.login');
+$app->get('/login', App\Controllers\Seguridad\AuthController::class . ":loginView")->setName('view.login');
 //$app->post('/login', AuthController::class . ":loginAuth")->setName('auth.login');
 //$app->post('/logout', AuthController::class . ":logout")->setName('auth.logout');
 

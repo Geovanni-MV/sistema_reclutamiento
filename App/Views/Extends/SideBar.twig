@@ -49,195 +49,213 @@
             </span>
         </a>
         <!-- RECLUTAMIENTO -->
-        <div class="bg-zinc-950/40 border border-zinc-800 rounded-2xl overflow-hidden">
-            <button
-                class="collapse-btn w-full flex items-center justify-between px-4 py-3 hover:bg-zinc-800/70 transition">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-zinc-800 flex items-center justify-center">
-                        <i class="fa-solid fa-users text-sm"></i>
+        {% if usuario.rol.id_rol in [1,2,3,4,5] %}
+            <div class="bg-zinc-950/40 border border-zinc-800 rounded-2xl overflow-hidden">
+                <button
+                    class="collapse-btn w-full flex items-center justify-between px-4 py-3 hover:bg-zinc-800/70 transition">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-zinc-800 flex items-center justify-center">
+                            <i class="fa-solid fa-users text-sm"></i>
+                        </div>
+                        <span class="font-medium">
+                            Reclutamiento
+                        </span>
                     </div>
-                    <span class="font-medium">
-                        Reclutamiento
-                    </span>
+                    <i class="fa-solid fa-chevron-down text-xs transition-transform duration-300"></i>
+                </button>
+                <div class="collapse-content max-h-0 overflow-hidden transition-all duration-300">
+                    <div class="px-4 pb-4 pl-[2.5rem] space-y-2">
+                        {%  if usuario.rol.id_rol in [1,2,3,5] %}
+                            <a href="{{ url_for('sistemareclu.view.reclutamiento.vacantes') }}"
+                                class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
+                                <i class="fa-solid fa-briefcase text-[15px]"></i>
+                                Vacantes
+                            </a>
+                            <a href="{{ url_for('sistemareclu.view.reclutamiento.empresas') }}"
+                                class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
+                                <i class="fa-solid fa-calendar-check text-[15px]"></i>
+                                Empresas
+                            </a>
+                            <a href="{{ url_for('sistemareclu.view.reclutamiento.sedes') }}"
+                                class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
+                                <i class="fa-solid fa-user-group text-[15px]"></i>
+                                Sedes
+                            </a>
+                            <a href="{{ url_for('sistemareclu.view.reclutamiento.sedevacante') }}"
+                                class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
+                                <i class="fa-solid fa-user-group text-[15px]"></i>
+                                Vincular Vacante con Sedes
+                            </a>
+                        {% endif %}
+                        {%  if usuario.rol.id_rol in [1,2,3,4,5] %}
+                            <a href="#"
+                                class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
+                                <i class="fa-solid fa-calendar text-[15px]"></i>
+                                Citas
+                            </a>
+                        {% endif %}
+                    </div>
                 </div>
-                <i class="fa-solid fa-chevron-down text-xs transition-transform duration-300"></i>
-            </button>
-            <div class="collapse-content max-h-0 overflow-hidden transition-all duration-300">
-                <div class="px-4 pb-4 pl-[2.5rem] space-y-2">
-                    <a href="{{ url_for('sistemareclu.view.reclutamiento.vacantes') }}"
-                        class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
-                        <i class="fa-solid fa-briefcase text-[15px]"></i>
-                        Vacantes
-                    </a>
-                    <a href="{{ url_for('sistemareclu.view.reclutamiento.empresas') }}"
-                        class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
-                        <i class="fa-solid fa-calendar-check text-[15px]"></i>
-                        Empresas
-                    </a>
-                    <a href="{{ url_for('sistemareclu.view.reclutamiento.sedes') }}"
-                        class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
-                        <i class="fa-solid fa-user-group text-[15px]"></i>
-                        Sedes
-                    </a>
-                    <a href="{{ url_for('sistemareclu.view.reclutamiento.sedevacante') }}"
-                        class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
-                        <i class="fa-solid fa-user-group text-[15px]"></i>
-                        Vincular Vacante con Sedes
-                    </a>
-                </div>
+            
             </div>
-        </div>
+        {% endif %}
         <!-- REPORTES -->
-        <div class="bg-zinc-950/40 border border-zinc-800 rounded-2xl overflow-hidden">
-            <button
-                class="collapse-btn w-full flex items-center justify-between px-4 py-3 hover:bg-zinc-800/70 transition">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-zinc-800 flex items-center justify-center">
-                        <i class="fa-solid fa-chart-line text-sm"></i>
+        {% if usuario.rol.id_rol in [1,2,3,4,5] %}
+            <div class="bg-zinc-950/40 border border-zinc-800 rounded-2xl overflow-hidden">
+                <button
+                    class="collapse-btn w-full flex items-center justify-between px-4 py-3 hover:bg-zinc-800/70 transition">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-zinc-800 flex items-center justify-center">
+                            <i class="fa-solid fa-chart-line text-sm"></i>
+                        </div>
+                        <span class="font-medium">
+                            Reportes
+                        </span>
                     </div>
-                    <span class="font-medium">
-                        Reportes
-                    </span>
-                </div>
-                <i class="fa-solid fa-chevron-down text-xs transition-transform duration-300"></i>
-            </button>
-            <div class="collapse-content max-h-0 overflow-hidden transition-all duration-300">
-                <div class="px-4 pb-4 pl-[2.5rem] space-y-2">
-                    <a href="#"
-                        class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
-                        <i class="fa-solid fa-user-check text-[15px]"></i>
-                        Contratados
-                    </a>
+                    <i class="fa-solid fa-chevron-down text-xs transition-transform duration-300"></i>
+                </button>
+                <div class="collapse-content max-h-0 overflow-hidden transition-all duration-300">
+                    <div class="px-4 pb-4 pl-[2.5rem] space-y-2">
+                        <a href="#"
+                            class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
+                            <i class="fa-solid fa-user-check text-[15px]"></i>
+                            Contratados
+                        </a>
+                    </div>
                 </div>
             </div>
-        </div>
+        {% endif %}
         <!-- CATALOGO -->
-        <div class="bg-zinc-950/40 border border-zinc-800 rounded-2xl overflow-hidden">
-            <button
-                class="collapse-btn w-full flex items-center justify-between px-4 py-3 hover:bg-zinc-800/70 transition">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-zinc-800 flex items-center justify-center">
-                        <i class="fa-solid fa-box-open text-sm"></i>
+        {% if usuario.rol.id_rol in [1,2] %}
+            <div class="bg-zinc-950/40 border border-zinc-800 rounded-2xl overflow-hidden">
+                <button
+                    class="collapse-btn w-full flex items-center justify-between px-4 py-3 hover:bg-zinc-800/70 transition">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-zinc-800 flex items-center justify-center">
+                            <i class="fa-solid fa-box-open text-sm"></i>
+                        </div>
+                        <span class="font-medium">
+                            Catálogo
+                        </span>
                     </div>
-                    <span class="font-medium">
-                        Catálogo
-                    </span>
-                </div>
-                <i class="fa-solid fa-chevron-down text-xs transition-transform duration-300"></i>
-            </button>
-            <div class="collapse-content max-h-0 overflow-hidden transition-all duration-300">
-                <div class="px-4 pb-4 pl-[2.5rem] space-y-2">
-                    <a href="#"
-                        class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
-                        <i class="fa-solid fa-map-location"></i>
-                        Localidades
-                    </a>
-                    <a href="{{ url_for('sistemareclu.view.catalogos.generos') }}"
-                        class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
-                        <i class="fa-solid fa-venus-mars text-[15px]"></i>
-                        Generos
-                    </a>
-                    <a href="{{ url_for('sistemareclu.view.catalogos.estadosciviles') }}"
-                        class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
-                        <i class="fa-solid fa-user-group text-[15px]"></i>
-                        Estados Civiles
-                    </a>
-                    <a href="{{ url_for('sistemareclu.view.catalogos.escolaridades') }}"
-                        class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
-                        <i class="fa-solid fa-graduation-cap text-[15px]"></i>
-                        Escolaridades
-                    </a>
-                    <a href="{{ url_for('sistemareclu.view.catalogos.tiemposultimotrabajo') }}"
-                        class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
-                        <i class="fa-solid fa-business-time text-[15px]"></i>
-                        Tipo de Labor del Último Trabajo
-                    </a>
-                    <a href="{{ url_for('sistemareclu.view.catalogos.documentos') }}"
-                        class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
-                        <i class="fa-solid fa-file text-[15px]"></i>
-                        Documentos
-                    </a>
-                    
-                    <a href="{{ url_for('sistemareclu.view.catalogos.modalidades') }}"
-                        class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
-                        <i class="fa-solid fa-calendar text-[15px]"></i>
-                        Tipos de Modalidades
-                    </a>
-                    <a href="{{ url_for('sistemareclu.view.catalogos.tiposjornadas') }}"
-                        class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
-                        <i class="fa-solid fa-business-time text-[15px]"></i>
-                        Tipos de Jornadas
-                    </a>
-                    <a href="{{ url_for('sistemareclu.view.catalogos.tiposturnos') }}"
-                        class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
-                        <i class="fa-solid fa-business-time text-[15px]"></i>
-                        Tipos de Turnos
-                    </a>
-                    <a href="{{ url_for('sistemareclu.view.catalogos.condicionantes') }}"
-                        class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
-                        <i class="fa-solid fa-user-check text-[15px]"></i>
-                        Condicionantes Candidato
-                    </a>
-                    <a href="{{ url_for('sistemareclu.view.catalogos.estatusvacantes') }}"
-                        class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
-                        <i class="fa-solid fa-toggle-on text-[15px]"></i>
-                        Estatus de Vacante
-                    </a>
-                    <a href="{{ url_for('sistemareclu.view.catalogos.estatuscitas') }}"
-                        class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
-                        <i class="fa-solid fa-toggle-on text-[15px]"></i>
-                        Estatus de Citas
-                    </a>
-                    <a href="{{ url_for('sistemareclu.view.catalogos.etapasfinales') }}"
-                        class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
-                        <i class="fa-solid fa-toggle-on text-[15px]"></i>
-                        Etapas de Finales
-                    </a>
+                    <i class="fa-solid fa-chevron-down text-xs transition-transform duration-300"></i>
+                </button>
+                <div class="collapse-content max-h-0 overflow-hidden transition-all duration-300">
+                    <div class="px-4 pb-4 pl-[2.5rem] space-y-2">
+                        <a href="#"
+                            class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
+                            <i class="fa-solid fa-map-location"></i>
+                            Localidades
+                        </a>
+                        <a href="{{ url_for('sistemareclu.view.catalogos.generos') }}"
+                            class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
+                            <i class="fa-solid fa-venus-mars text-[15px]"></i>
+                            Generos
+                        </a>
+                        <a href="{{ url_for('sistemareclu.view.catalogos.estadosciviles') }}"
+                            class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
+                            <i class="fa-solid fa-user-group text-[15px]"></i>
+                            Estados Civiles
+                        </a>
+                        <a href="{{ url_for('sistemareclu.view.catalogos.escolaridades') }}"
+                            class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
+                            <i class="fa-solid fa-graduation-cap text-[15px]"></i>
+                            Escolaridades
+                        </a>
+                        <a href="{{ url_for('sistemareclu.view.catalogos.tiemposultimotrabajo') }}"
+                            class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
+                            <i class="fa-solid fa-business-time text-[15px]"></i>
+                            Tipo de Labor del Último Trabajo
+                        </a>
+                        <a href="{{ url_for('sistemareclu.view.catalogos.documentos') }}"
+                            class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
+                            <i class="fa-solid fa-file text-[15px]"></i>
+                            Documentos
+                        </a>
+                        
+                        <a href="{{ url_for('sistemareclu.view.catalogos.modalidades') }}"
+                            class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
+                            <i class="fa-solid fa-calendar text-[15px]"></i>
+                            Tipos de Modalidades
+                        </a>
+                        <a href="{{ url_for('sistemareclu.view.catalogos.tiposjornadas') }}"
+                            class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
+                            <i class="fa-solid fa-business-time text-[15px]"></i>
+                            Tipos de Jornadas
+                        </a>
+                        <a href="{{ url_for('sistemareclu.view.catalogos.tiposturnos') }}"
+                            class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
+                            <i class="fa-solid fa-business-time text-[15px]"></i>
+                            Tipos de Turnos
+                        </a>
+                        <a href="{{ url_for('sistemareclu.view.catalogos.condicionantes') }}"
+                            class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
+                            <i class="fa-solid fa-user-check text-[15px]"></i>
+                            Condicionantes Candidato
+                        </a>
+                        <a href="{{ url_for('sistemareclu.view.catalogos.estatusvacantes') }}"
+                            class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
+                            <i class="fa-solid fa-toggle-on text-[15px]"></i>
+                            Estatus de Vacante
+                        </a>
+                        <a href="{{ url_for('sistemareclu.view.catalogos.estatuscitas') }}"
+                            class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
+                            <i class="fa-solid fa-toggle-on text-[15px]"></i>
+                            Estatus de Citas
+                        </a>
+                        <a href="{{ url_for('sistemareclu.view.catalogos.etapasfinales') }}"
+                            class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
+                            <i class="fa-solid fa-toggle-on text-[15px]"></i>
+                            Etapas de Finales
+                        </a>
+                    </div>
                 </div>
             </div>
-        </div>
+        {% endif %}
         
         <!-- CONFIGURACION -->
-        <div class="bg-zinc-950/40 border border-zinc-800 rounded-2xl overflow-hidden">
-            <button
-                class="collapse-btn w-full flex items-center justify-between px-4 py-3 hover:bg-zinc-800/70 transition">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-zinc-800 flex items-center justify-center">
-                        <i class="fa-solid fa-gear text-sm"></i>
+        {% if usuario.rol.id_rol == 1 %}
+            <div class="bg-zinc-950/40 border border-zinc-800 rounded-2xl overflow-hidden">
+                <button
+                    class="collapse-btn w-full flex items-center justify-between px-4 py-3 hover:bg-zinc-800/70 transition">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-zinc-800 flex items-center justify-center">
+                            <i class="fa-solid fa-gear text-sm"></i>
+                        </div>
+                        <span class="font-medium">
+                            Configuración
+                        </span>
                     </div>
-                    <span class="font-medium">
-                        Configuración
-                    </span>
-                </div>
-                <i class="fa-solid fa-chevron-down text-xs transition-transform duration-300"></i>
-            </button>
-            <div class="collapse-content max-h-0 overflow-hidden transition-all duration-300">
-            
-                <div class="px-4 pb-4 pl-[2.5rem] space-y-2">
-                    
-                    <a href="#"
-                        class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
-                        <i class="fa-solid fa-user text-[15px]"></i>
-                        Usuarios
-                    </a>
-                    <a href="#"
-                        class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
-                        <i class="fa-solid fa-users-gear text-[15px]"></i>
-                        Tipos de Usuarios
-                    </a>
-                    <a href="#"
-                        class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
-                        <i class="fa-solid fa-id-badge text-[15px]"></i>
-                        Permisos por Roles
-                    </a>
-                    <a href="#"
-                        class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
-                        <i class="fa-solid fa-user-gear  text-[15px]"></i>
-                        Permisos por Usuario
-                    </a>
+                    <i class="fa-solid fa-chevron-down text-xs transition-transform duration-300"></i>
+                </button>
+                <div class="collapse-content max-h-0 overflow-hidden transition-all duration-300">
+                
+                    <div class="px-4 pb-4 pl-[2.5rem] space-y-2">
+                        
+                        <a href="#"
+                            class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
+                            <i class="fa-solid fa-user text-[15px]"></i>
+                            Usuarios
+                        </a>
+                        <a href="#"
+                            class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
+                            <i class="fa-solid fa-users-gear text-[15px]"></i>
+                            Tipos de Usuarios
+                        </a>
+                        <a href="#"
+                            class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
+                            <i class="fa-solid fa-id-badge text-[15px]"></i>
+                            Permisos por Roles
+                        </a>
+                        <a href="#"
+                            class="flex items-center gap-2 py-2 text-sm text-zinc-400 hover:text-white transition">
+                            <i class="fa-solid fa-user-gear  text-[15px]"></i>
+                            Permisos por Usuario
+                        </a>
+                    </div>
                 </div>
             </div>
-        </div>
+        {% endif %}
     </div>
     <!-- FOOTER -->
     <div class="p-4 border-t border-zinc-800">

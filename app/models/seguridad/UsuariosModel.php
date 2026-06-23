@@ -15,6 +15,7 @@ class UsuariosModel extends Model {
         'correo_electronico',
         'id_empresa',
         'id_tipo_usuario',
+        'id_rol',
         'clave_hash',
         'fecha_registro',
         'fecha_actualizacion',
@@ -29,10 +30,12 @@ class UsuariosModel extends Model {
         return self::query()
             ->join('catalogos.tipos_usuarios as tu', 'tu.id_tipo_usuario', '=', 'seguridad.usuarios.id_tipo_usuario')
             ->join('reclutamiento.empresas as e', 'e.id_empresa', '=', 'seguridad.usuarios.id_empresa')
+            ->join('seguridad.tipos_roles as str', 'str.id_rol', '=', 'seguridad.usuarios.id_rol')
             ->select(
                 'seguridad.usuarios.*',
                 'tu.nombre_tipo_usuario',
-                'e.nombre_empresa'
+                'e.nombre_empresa',
+                'str.nombre_tipo_rol'
             )
             ->orderBy('id_empresa', 'ASC')
             ->get();

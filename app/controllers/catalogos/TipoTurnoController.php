@@ -10,10 +10,12 @@ use App\Models\Catalogos\TiposTurnoModel;
 class TipoTurnoController extends BaseController {
     public function renderModule(Request $request, Response $response, $args){
         $template_vars = [
+            'menu_activo'=>'home',
             "titulo" => "Tipos de Turno",
             "titulo_tabla" => "Registros de Tipos de Turnos",
             "esquema" => "Catálogos",
-            "entidad" => "Tipos de Turnos"
+            "entidad" => "Tipos de Turnos",
+            "usuario" => $this->getUsuario()
         ];/*
         session_start();
         $usuario = $_SESSION['usuario'] ?? [];

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <link href="{{base_path}}{{asset_url}}/css/tailwind/output.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jquery-confirm@3.3.4/css/jquery-confirm.min.css">
+</head>
+<body class="min-h-screen bg-gray-100 flex items-center justify-center font-sans antialiased">
+
+  <div class="bg-white rounded-2xl shadow-lg w-full max-w-sm mx-4 p-10">
+
+    {# Brand #}
+    <div class="flex items-center gap-3 mb-6">
+      <div class="w-10 h-10 bg-[#1a1a1a] rounded-xl flex items-center justify-center">
+        <i class="fa-solid fa-layer-group text-white text-sm"></i>
+      </div>
+      <div>
+        <p class="text-sm font-semibold text-gray-900 leading-tight">Sistema</p>
+        <p class="text-xs text-gray-400">Panel Administrativo</p>
+      </div>
+    </div>
+
+    <hr class="border-gray-100 mb-6">
+
+    <h1 class="text-xl font-semibold text-gray-900 mb-1">Iniciar sesión</h1>
+    <p class="text-xs text-gray-400 mb-6">Ingresa tus credenciales para acceder al panel</p>
+
+    <form method="">
+
+      {# Correo #}
+      <div class="mb-4">
+        <label for="correo_electronico"
+               class="block text-[.7rem] font-medium text-gray-500 uppercase tracking-widest mb-1.5">
+          Correo electrónico
+        </label>
+        <div class="relative">
+          <i class="fa-solid fa-envelope absolute left-3 top-1/2 -translate-y-1/2 text-gray-300 text-sm pointer-events-none"></i>
+          <input
+            type="email"
+            id="correo_electronico"
+            name="correo_electronico"
+            value=""
+            placeholder="usuario@empresa.com"
+            required
+            autocomplete="email"
+            class="w-full border border-gray-200 rounded-xl bg-gray-50 pl-9 pr-3.5 py-2.5
+                   text-sm text-gray-900 placeholder:text-gray-300
+                   focus:outline-none focus:border-gray-900 focus:bg-white transition-colors"
+          >
+        </div>
+      </div>
+
+      {# Contraseña #}
+      <div class="mb-3">
+        <label for="clave"
+               class="block text-[.7rem] font-medium text-gray-500 uppercase tracking-widest mb-1.5">
+          Contraseña
+        </label>
+        <div class="relative">
+          <i class="fa-solid fa-lock absolute left-3 top-1/2 -translate-y-1/2 text-gray-300 text-sm pointer-events-none"></i>
+          <input
+            type="password"
+            id="clave"
+            name="clave"
+            placeholder="••••••••"
+            required
+            autocomplete="current-password"
+            class="w-full border border-gray-200 rounded-xl bg-gray-50 pl-9 pr-10 py-2.5
+                   text-sm text-gray-900 placeholder:text-gray-300
+                   focus:outline-none focus:border-gray-900 focus:bg-white transition-colors"
+          >
+          <button type="button" onclick="togglePwd()"
+                  class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-300 hover:text-gray-500 transition-colors"
+                  aria-label="Mostrar u ocultar contraseña">
+            <i id="eyeIco" class="fa-solid fa-eye text-sm"></i>
+          </button>
+        </div>
+      </div>
+
+      {# Botón #}
+      <button id="iniciar_sesion"
+              class="w-full flex items-center justify-center gap-2 bg-[#1a1a1a] hover:bg-[#333]
+                     active:scale-[.98] text-white text-sm font-semibold py-2.5 rounded-xl
+                     transition-all duration-150">
+        <i class="fa-solid fa-right-to-bracket text-base opacity-70"></i>
+        Acceder al sistema
+      </button>
+
+    </form>
+
+    {# Footer #}
+    <div class="mt-6 pt-5 border-t border-gray-100 flex items-center justify-center gap-2">
+      <p class="text-xs text-gray-400">Sistema de Reclutamiento</p>
+      <span class="text-[.65rem] bg-gray-100 text-gray-500 rounded-md px-1.5 py-0.5 font-medium">v1.0</span>
+    </div>
+
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jquery-confirm@3.3.4/js/jquery-confirm.min.js"></script>
+  <script>
+    const jqueryConfirm = {
+      msgSuccess: function(contenido = "La operación se realizó correctamente.", titulo = "Éxito!", box_width = "400px") {
+        $.alert({ type: 'green', title: titulo, content: contenido, boxWidth: box_width, useBootstrap: false, theme: 'modern', animation: 'scale' });
+      },
+      msgWarning: function(contenido = "Verifica la información ingresada.", titulo = "Advertencia!", box_width = "400px") {
+        $.alert({ type: 'yellow', title: titulo, content: contenido, boxWidth: box_width, useBootstrap: false, theme: 'modern', animation: 'scale' });
+      },
+      msgError: function(contenido = "Ocurrió un error inesperado. Inténtalo nuevamente.", titulo = "Hubo un error!", box_width = "400px") {
+        $.alert({ type: 'red', title: titulo, content: contenido, boxWidth: box_width, useBootstrap: false, theme: 'modern', animation: 'scale' });
+      },
+      msgInfo: function(contenido = "Se ha completado la operación.", titulo = "Información", box_width = "400px") {
+        $.alert({ type: 'blue', title: titulo, content: contenido, boxWidth: box_width, useBootstrap: false, theme: 'modern', animation: 'scale' });
+      }
+    }
+
+    async function postLogin(payload){
+      try{
+        const data = await $.ajax({
+          method : "POST",
+          url : "{{ url_for('api.auth.login') }}",
+          contentType : "application/json",
+          dataType: "json",
+          data: JSON.stringify(payload)
+        });
+        return data;
+      }catch(error){
+        jqueryConfirm.msgError(error.responseJSON.mensaje);
+        console.error(error.responseJSON.mensaje);
+      }finally{
+
+      }
+    }
+
+    function togglePwd() {
+      const input = document.getElementById('clave');
+      const icon  = document.getElementById('eyeIco');
+      input.type = input.type === 'password' ? 'text' : 'password';
+      icon.className = input.type === 'password' ? 'fa-solid fa-eye text-sm' : 'fa-solid fa-eye-slash text-sm';
+    }
+
+    $(document).ready(function(){
+      $('#iniciar_sesion').on('click', async function(e){
+        e.preventDefault();
+        const payload ={
+          correo_electronico : $('#correo_electronico').val(),
+          clave : $('#clave').val()
+        }
+        postLogin(payload).then(function(response){
+          console.log(response);
+          if(response.estatus){
+            window.location.href = "{{ url_for('sistemareclu.view.home') }}";
+          }else{
+            jqueryConfirm.msgError(response.mensaje + " Verifique sus datos nuevamente.");
+          }
+        });
+      });
+    });
+
+  </script>
+
+</body>
+</html>

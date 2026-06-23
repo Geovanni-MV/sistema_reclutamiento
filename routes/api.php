@@ -1,9 +1,10 @@
 <?php
 use Slim\Routing\RouteCollectorProxy;
+use App\Middlewares\Middleware;
 /**
  * ORDEN DE LOS ESQUEMAS Reclutamiento - Reportes - Catálogos - 
  * Controladores del Esquema de Reclutamiento
- */
+*/
 use App\Controllers\Reclutamiento\EmpresaController;
 use App\Controllers\Reclutamiento\VacanteController;
 use App\Controllers\Reclutamiento\TipoCampoController;
@@ -123,14 +124,14 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
             //CAMBIAR CAMPO ACTIVO - TABLA OPCIONES RESPUESTA PREGUNTAS - ACTUALIZAR ACTIVO EN BD
             $entityGroup->post('/cambiaractivoopcionrespuesta', PreguntaPersonalizadaController::class . ':cambiarActivoOpcionRespuesta')->setName('api.reclutamiento.preguntaspersonalizadas.cambiaractivoopcionrespuesta');
         });
-    });
+    })->add(Middleware::api([SUPERADMIN, ADMIN, RRHH_INTERNO]));
     
     /**
      * Esquema de Reportes
      */
     $apiGroup->group('/reportes', function(RouteCollectorProxy $schemaGroup){
 
-    });
+    })->add(Middleware::api([SUPERADMIN, ADMIN, RRHH_INTERNO, RRHH_EXTERNO]));;
     /**
      * Esquema de Catálogos
      */
@@ -282,7 +283,7 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
             //CAMBIAR CAMPO ACTIVO - ACTUALIZAR ACTIVO EN BD
             $entityGroup->post('/cambiaractivo', EstatusVacanteController::class . ':cambiarActivo')->setName('api.catalogos.estatusvacantes.cambiaractivo');
         });
-    });
+    })->add(Middleware::api([SUPERADMIN, ADMIN]));;
     /**
      * Esquema de Seguridad
      */
@@ -351,7 +352,7 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
             //CAMBIAR CAMPO ACTIVO - ACTUALIZAR ACTIVO EN BD
             $entityGroup->post('/cambiaractivo', MenuController::class . ':cambiarActivo')->setName('api.seguridad.menu.cambiaractivo');
         });
-    });
+    })->add(Middleware::api([SUPERADMIN]));;
     /**
      * Esquema para login
      */

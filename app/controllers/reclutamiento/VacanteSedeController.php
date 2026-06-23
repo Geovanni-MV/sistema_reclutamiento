@@ -17,12 +17,14 @@ class VacanteSedeController extends BaseController{
 
     public function renderModule(Request $request, Response $response, $args){
         $template_vars = [
+            'menu_activo'=>'home',
             "titulo" => "Vacantes por Sede",
             "titulo_tabla" => "Registros de Vacantes",
             "esquema" => "Reclutamiento",
             "entidad" => "Vacantes por Sede",
             "empresas" => EmpresasModel::where("activo", true)->get(),
-            "estatus_vacantes_sedes" => EstatusVacantesSedesModel::where("activo", true)->get()
+            "estatus_vacantes_sedes" => EstatusVacantesSedesModel::where("activo", true)->get(),
+            "usuario" => $this->getUsuario()
         ];
         /*
         session_start();

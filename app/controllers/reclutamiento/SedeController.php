@@ -12,11 +12,13 @@ use App\Models\Reclutamiento\EmpresasModel;
 class SedeController extends BaseController {
     public function renderModule(Request $request, Response $response, $args){
         $template_vars = [
+            'menu_activo'=>'home',
             "titulo" => "Sedes",
             "titulo_tabla" => "Registros de Sedes",
             "esquema" => "Catálogos",
             "entidad" => "Sedes",
-            "empresas" => EmpresasModel::where("activo", true)->get()
+            "empresas" => EmpresasModel::where("activo", true)->get(),
+            "usuario" => $this->getUsuario()
         ];/*
         session_start();
         $usuario = $_SESSION['usuario'] ?? [];

@@ -10,10 +10,12 @@ use App\Models\Catalogos\DocumentosModel;
 class DocumentoController extends BaseController {
     public function renderModule(Request $request, Response $response, $args){
         $template_vars = [
+            'menu_activo'=>'home',
             "titulo" => "Documentos",
             "titulo_tabla" => "Registros de Documentos",
             "esquema" => "Catálogos",
-            "entidad" => "Documentos"
+            "entidad" => "Documentos",
+            "usuario" => $this->getUsuario()
         ];/*
         session_start();
         $usuario = $_SESSION['usuario'] ?? [];

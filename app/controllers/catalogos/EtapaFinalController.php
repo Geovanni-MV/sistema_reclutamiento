@@ -10,10 +10,12 @@ use App\Models\Catalogos\EtapasFinalesModel;
 class EtapaFinalController extends BaseController {
     public function renderModule(Request $request, Response $response, $args){
         $template_vars = [
+            'menu_activo'=>'home',
             "titulo" => "Etapas Finales",
             "titulo_tabla" => "Registros de Etapas Finales",
             "esquema" => "Catálogos",
-            "entidad" => "Etapas Finales"
+            "entidad" => "Etapas Finales",
+            "usuario" => $this->getUsuario()
         ];/*
         session_start();
         $usuario = $_SESSION['usuario'] ?? [];

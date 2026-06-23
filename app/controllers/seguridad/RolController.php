@@ -12,10 +12,12 @@ use App\Models\Seguridad\RolesModel;
 class RolController extends BaseController{
     public function renderModule(Request $request, Response $response, $args){
         $template_vars = [
+            'menu_activo'=>'home',
             "titulo" => "Roles",
             "titulo_tabla" => "Registros de Roles",
             "esquema" => "Seguridad",
-            "entidad" => "Roles"
+            "entidad" => "Roles",
+            "usuario" => $this->getUsuario()
         ];/*
         session_start();
         $usuario = $_SESSION['usuario'] ?? [];

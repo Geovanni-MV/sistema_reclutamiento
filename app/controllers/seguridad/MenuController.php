@@ -11,10 +11,12 @@ class MenuController extends BaseController{
 
     public function renderModule(Request $request, Response $response, $args){
         $template_vars = [
+            'menu_activo'=>'home',
             "titulo" => "Menu",
             "titulo_tabla" => "Registros de Menu",
             "esquema" => "Catálogos",
-            "entidad" => "Menu"
+            "entidad" => "Menu",
+            "usuario" => $this->getUsuario()
         ];/*
         session_start();
         $usuario = $_SESSION['usuario'] ?? [];

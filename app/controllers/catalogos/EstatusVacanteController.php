@@ -10,10 +10,12 @@ use App\Models\Catalogos\EstatusVacantesModel;
 class EstatusVacanteController extends BaseController {
     public function renderModule(Request $request, Response $response, $args){
         $template_vars = [
+            'menu_activo'=>'home',
             "titulo" => "Estatus Vacantes",
             "titulo_tabla" => "Registros de Estatus de Vacantes",
             "esquema" => "Catálogos",
-            "entidad" => "Estatus de Vacante"
+            "entidad" => "Estatus de Vacante",
+            "usuario" => $this->getUsuario()
         ];/*
         session_start();
         $usuario = $_SESSION['usuario'] ?? [];

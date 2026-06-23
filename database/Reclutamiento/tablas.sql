@@ -3,29 +3,35 @@ CREATE SCHEMA reclutamiento;
 -----TABLAS DEL ESQUEMA DE RECLUTAMIENTO-----
 ---------------------------------------------
 --Tabla: Candidatos
-CREATE TABLE reclutamiento.candidatos (
-    id_candidato BIGSERIAL PRIMARY KEY,
-    nombres_candidato VARCHAR(150) NOT NULL,
-    apellidos_candidato VARCHAR(150) NOT NULL,
-    telefono VARCHAR(15) NOT NULL,
-    correo_electronico VARCHAR(150) DEFAULT NULL,
-    fecha_nacimiento DATE NOT NULL,
-    edad int NOT NULL,
-    id_genero int NOT NULL,
-    id_estado_civil int NOT NULL,
-    id_escolaridad int NOT NULL,
-    id_localidad int NOT NULL,
-	colonia varchar(150) NOT NULL,
+CREATE TABLE reclutamiento.candidatos(
+	id_candidato BIGSERIAL PRIMARY KEY,
+	nombres_candidato VARCHAR(150) NOT NULL,
+  apellidos_candidato VARCHAR(150) NOT NULL,
+  telefono VARCHAR(15) NOT NULL,
+  correo_electronico VARCHAR(150) DEFAULT NULL,
+  fecha_nacimiento DATE NOT NULL,
+	id_genero int NOT NULL,
+  id_estado_civil int NOT NULL,
+  id_escolaridad int NOT NULL,
+  id_estado int NOT NULL,
+  id_municipio int NOT NULL,
+	direccion TEXT NOT NULL,
+
+	carta_recomendacion varchar(150) DEFAULT NULL,
+	carta_laboral varchar(150) DEFAULT NULL,
+	cv_solicitud_empleo VARCHAR(150) DEFAULT NULL,
+
 	empresa_ultimo_trabajo varchar(150) DEFAULT NULL,
 	id_tiempo_ultimo_trabajo int DEFAULT NULL,
 	sueldo_mes_ultimo_trabajo decimal(10, 2),
-	carta_recomendacion varchar(150) DEFAULT NULL,
-	carta_laboral varchar(150) DEFAULT NULL,
+	baja_ultimo_trabajo varchar(150) DEFAULT NULL,
+
 	id_estatus_rfc int NOT NULL,
 	id_estatus_nss int NOT NULL,
-    fecha_registro TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    fecha_actualizacion TIMESTAMP DEFAULT NULL,
-    activo BOOLEAN DEFAULT TRUE
+
+	fecha_registro TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  fecha_actualizacion TIMESTAMP DEFAULT NULL,
+  activo BOOLEAN DEFAULT TRUE
 );
 --Tabla: Postulaciones
 CREATE TABLE  reclutamiento.postulaciones (

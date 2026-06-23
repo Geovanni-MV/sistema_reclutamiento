@@ -52,20 +52,17 @@ abstract class BaseController{
         return $menu;
     }
 
-    protected function asignacionVariablesPlantilla(){
-       
+    protected function getUsuario(): ?array
+    {
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
-        $template_vars['usuario'] = $_SESSION['usuario'] ?? [];
-        $id_usuario = $template_vars['usuario']['id_usuario'] ?? 0;
-        //$menu = $this->constructorMenu($id_usuario);
-        if(!empty($template_vars['usuario'])){
-            //die(json_encode($menu));
-            //$template_vars['menu'] = $menu;
-            //$template_vars = $this->menuUsuarioVars($usuario);
+
+        if (empty($_SESSION['usuario']) || !is_array($_SESSION['usuario'])) {
+            return null;
         }
-        return $template_vars;
+
+        return $_SESSION['usuario'];
     }
 
 }

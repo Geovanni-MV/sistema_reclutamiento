@@ -40,6 +40,20 @@ class PreguntasPersonalizadasModel extends Model {
         )
         ->orderBy('id_opcion_respuesta', 'ASC');
     }
+    public function opcionesRespuestaFormulario()
+    {
+        return $this->hasMany(
+            OpcionesRespuestaPreguntasModel::class,
+            'id_pregunta_personalizada',
+            'id_pregunta_personalizada'
+        )
+        ->select(
+            'id_opcion_respuesta',
+            'id_pregunta_personalizada',
+            'nombre_opcion',
+        )
+        ->orderBy('id_opcion_respuesta', 'ASC');
+    }
     
     public static function obtenerDatosXEntidad($filtros)
     {
@@ -58,6 +72,31 @@ class PreguntasPersonalizadasModel extends Model {
                 't.nombre_tipo_campo',
                 't.tipo_campo_html',
                 't.requiere_opciones'
+            )
+            ->orderBy('reclutamiento.preguntas_personalizadas.id_pregunta_personalizada', 'ASC')
+            ->get();
+    }
+    public static function obtenerDatosXEntidadFormulario($filtros)
+    {
+        return self::query()
+            ->with('opcionesRespuestaFormulario')
+            ->leftJoin(
+                'reclutamiento.tipos_campos as t',
+                'reclutamiento.preguntas_personalizadas.id_tipo_campo',
+                '=',
+                't.id_tipo_campo'
+            )
+            ->where('reclutamiento.preguntas_personalizadas.id_entidad', $filtros['id_entidad'])
+            ->where('reclutamiento.preguntas_personalizadas.tipo_entidad', $filtros['tipo_entidad'])
+            ->select(
+                'reclutamiento.preguntas_personalizadas.id_pregunta_personalizada',
+                'reclutamiento.preguntas_personalizadas.id_entidad',
+                'reclutamiento.preguntas_personalizadas.titulo_pregunta',
+                'reclutamiento.preguntas_personalizadas.descripcion',
+                'reclutamiento.preguntas_personalizadas.placeholder',
+                'reclutamiento.preguntas_personalizadas.id_tipo_campo',
+                't.tipo_campo_html',
+                't.requiere_opciones',
             )
             ->orderBy('reclutamiento.preguntas_personalizadas.id_pregunta_personalizada', 'ASC')
             ->get();

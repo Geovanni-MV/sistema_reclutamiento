@@ -10,10 +10,12 @@ use App\Models\Catalogos\TiemposUltimoTrabajoModel;
 class TiempoUltimoTrabajoController extends BaseController {
     public function renderModule(Request $request, Response $response, $args){
         $template_vars = [
+            'menu_activo'=>'home',
             "titulo" => "Tiempos de Último Trabajo",
             "titulo_tabla" => "Registros de Tiempo de Último Trabajo",
             "esquema" => "Catálogos",
-            "entidad" => "Tiempo de Último Trabajo"
+            "entidad" => "Tiempo de Último Trabajo",
+            "usuario" => $this->getUsuario()
         ];/*
         session_start();
         $usuario = $_SESSION['usuario'] ?? [];

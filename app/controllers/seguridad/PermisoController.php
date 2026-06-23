@@ -12,10 +12,12 @@ use App\Models\Seguridad\PermisosModel;
 class PermisoController extends BaseController{
     public function renderModule(Request $request, Response $response, $args){
         $template_vars = [
+            'menu_activo'=>'home',
             "titulo" => "Permisos",
             "titulo_tabla" => "Registros de Permisos",
             "esquema" => "Seguridad",
-            "entidad" => "Permisos"
+            "entidad" => "Permisos",
+            "usuario" => $this->getUsuario()
         ];/*
         session_start();
         $usuario = $_SESSION['usuario'] ?? [];

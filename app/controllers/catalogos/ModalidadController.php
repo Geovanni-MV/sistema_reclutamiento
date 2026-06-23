@@ -10,10 +10,12 @@ use App\Models\Catalogos\ModalidadesModel;
 class ModalidadController extends BaseController {
     public function renderModule(Request $request, Response $response, $args){
         $template_vars = [
+            'menu_activo'=>'home',
             "titulo" => "Modalidades",
             "titulo_tabla" => "Registros de Modalidades",
             "esquema" => "Catálogos",
-            "entidad" => "Modalidades"
+            "entidad" => "Modalidades",
+            "usuario" => $this->getUsuario()
         ];/*
         session_start();
         $usuario = $_SESSION['usuario'] ?? [];

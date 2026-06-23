@@ -11,10 +11,12 @@ use App\Models\Catalogos\GenerosModel;
 class GeneroController extends BaseController {
     public function renderModule(Request $request, Response $response, $args){
         $template_vars = [
+            'menu_activo'=>'home',
             "titulo" => "Géneros",
             "titulo_tabla" => "Registros de Géneros",
             "esquema" => "Catálogos",
-            "entidad" => "Géneros"
+            "entidad" => "Géneros",
+            "usuario" => $this->getUsuario()
         ];/*
         session_start();
         $usuario = $_SESSION['usuario'] ?? [];

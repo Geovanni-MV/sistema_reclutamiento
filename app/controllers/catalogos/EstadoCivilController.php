@@ -10,10 +10,12 @@ use App\Models\Catalogos\EstadosCivilesModel;
 class EstadoCivilController extends BaseController{
     public function renderModule(Request $request, Response $response, $args){
         $template_vars = [
+            'menu_activo'=>'home',
             "titulo" => "Estados Civiles",
             "titulo_tabla" => "Registros de Estado Civil",
             "esquema" => "Catálogos",
-            "entidad" => "Estado Civil"
+            "entidad" => "Estado Civil",
+            "usuario" => $this->getUsuario()
         ];/*
         session_start();
         $usuario = $_SESSION['usuario'] ?? [];

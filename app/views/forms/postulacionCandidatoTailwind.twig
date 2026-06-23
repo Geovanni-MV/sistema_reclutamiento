@@ -424,14 +424,168 @@
                     </section>
 
                     <!-- DATOS PERSONALES -->
-                    <section class="border-t pt-8 mt-8">
+                    <section class="border-t pt-8 mt-8" id="preguntas_personalizadas">
                         <h2 class="text-xl font-semibold text-zinc-800 mb-6">
                             3. Datos Adicionales
                         </h2>
 
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        {% for  pregunta_personalizada in preguntas_personalizadas_vacante %}
+                        <div class="grid grid-cols-1 gap-6">
+
+                            {# ==========================
+                            TEXTO CORTO
+                            ========================== #}
+                            {% if pregunta_personalizada.id_tipo_campo == 1 %}
+                                <div>
+                                    <label class="block mb-2 text-sm font-medium text-zinc-700">
+                                        {{ pregunta_personalizada.pregunta }}
+                                    </label>
+
+                                    <input
+                                        type="text"
+                                        name="pregunta_{{ pregunta_personalizada.id }}"
+                                        class="w-full rounded-xl border border-zinc-300 px-4 py-3 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition"
+                                        placeholder="Escribe tu respuesta"
+                                    >
+                                </div>
+                            {% endif %}
+
+                            {# ==========================
+                            TEXTO LARGO
+                            ========================== #}
+                            {% if pregunta_personalizada.id_tipo_campo == 2 %}
+                                <div>
+                                    <label class="block mb-2 text-sm font-medium text-zinc-700">
+                                        {{ pregunta_personalizada.pregunta }}
+                                    </label>
+
+                                    <textarea
+                                        name="pregunta_{{ pregunta_personalizada.id }}"
+                                        rows="5"
+                                        class="w-full rounded-xl border border-zinc-300 px-4 py-3 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition resize-none"
+                                        placeholder="Escribe tu respuesta"
+                                    ></textarea>
+                                </div>
+                            {% endif %}
+
+                            {# ==========================
+                            NÚMERO
+                            ========================== #}
+                            {% if pregunta_personalizada.id_tipo_campo == 3 %}
+                                <div>
+                                    <label class="block mb-2 text-sm font-medium text-zinc-700">
+                                        {{ pregunta_personalizada.pregunta }}
+                                    </label>
+
+                                    <input
+                                        type="number"
+                                        name="pregunta_{{ pregunta_personalizada.id }}"
+                                        class="w-full rounded-xl border border-zinc-300 px-4 py-3 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition"
+                                        placeholder="Ingresa un número"
+                                    >
+                                </div>
+                            {% endif %}
+
+                            {# ==========================
+                            FECHA
+                            ========================== #}
+                            {% if pregunta_personalizada.id_tipo_campo == 4 %}
+                                <div>
+                                    <label class="block mb-2 text-sm font-medium text-zinc-700">
+                                        {{ pregunta_personalizada.pregunta }}
+                                    </label>
+
+                                    <input
+                                        type="date"
+                                        name="pregunta_{{ pregunta_personalizada.id }}"
+                                        class="w-full rounded-xl border border-zinc-300 px-4 py-3 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition"
+                                    >
+                                </div>
+                            {% endif %}
+
+                            {# ==========================
+                            LISTA DESPLEGABLE
+                            ========================== #}
+                            {% if pregunta_personalizada.id_tipo_campo == 5 %}
+                                <div>
+                                    <label class="block mb-2 text-sm font-medium text-zinc-700">
+                                        {{ pregunta_personalizada.pregunta }}
+                                    </label>
+
+                                    <select
+                                        name="pregunta_{{ pregunta_personalizada.id }}"
+                                        class="w-full rounded-xl border border-zinc-300 px-4 py-3 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition"
+                                    >
+                                        <option value="">Selecciona una opción</option>
+
+                                        {% for opcion in pregunta_personalizada.opciones %}
+                                            <option value="{{ opcion.id }}">
+                                                {{ opcion.nombre }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            {% endif %}
+
+                            {# ==========================
+                            OPCIÓN ÚNICA (RADIO)
+                            ========================== #}
+                            {% if pregunta_personalizada.id_tipo_campo == 6 %}
+                                <div>
+                                    <label class="block mb-3 text-sm font-medium text-zinc-700">
+                                        {{ pregunta_personalizada.pregunta }}
+                                    </label>
+
+                                    <div class="space-y-3">
+                                        {% for opcion in pregunta_personalizada.opciones %}
+                                            <label class="flex items-center gap-3 cursor-pointer">
+                                                <input
+                                                    type="radio"
+                                                    name="pregunta_{{ pregunta_personalizada.id }}"
+                                                    value="{{ opcion.id }}"
+                                                    class="h-4 w-4"
+                                                >
+
+                                                <span class="text-sm text-zinc-700">
+                                                    {{ opcion.nombre }}
+                                                </span>
+                                            </label>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            {% endif %}
+
+                            {# ==========================
+                            OPCIÓN MÚLTIPLE (CHECKBOX)
+                            ========================== #}
+                            {% if pregunta_personalizada.id_tipo_campo == 7 %}
+                                <div>
+                                    <label class="block mb-3 text-sm font-medium text-zinc-700">
+                                        {{ pregunta_personalizada.pregunta }}
+                                    </label>
+
+                                    <div class="space-y-3">
+                                        {% for opcion in pregunta_personalizada.opciones %}
+                                            <label class="flex items-center gap-3 cursor-pointer">
+                                                <input
+                                                    type="checkbox"
+                                                    name="pregunta_{{ pregunta_personalizada.id }}[]"
+                                                    value="{{ opcion.id }}"
+                                                    class="h-4 w-4 rounded"
+                                                >
+
+                                                <span class="text-sm text-zinc-700">
+                                                    {{ opcion.nombre }}
+                                                </span>
+                                            </label>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            {% endif %}
 
                         </div>
+                        {% endfor %}
+                        
                     </section>
 
                     <!-- BOTON 

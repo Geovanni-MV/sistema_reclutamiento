@@ -12,10 +12,12 @@ use App\Models\Catalogos\CondicionantesModel;
 class CondicionanteController extends BaseController {
     public function renderModule(Request $request, Response $response, $args){
         $template_vars = [
+            'menu_activo'=>'home',
             "titulo" => "Condicionantes",
             "titulo_tabla" => "Registros de Condicionantes",
             "esquema" => "Catálogos",
-            "entidad" => "Condicionantes"
+            "entidad" => "Condicionantes",
+            "usuario" => $this->getUsuario()
         ];/*
         session_start();
         $usuario = $_SESSION['usuario'] ?? [];

@@ -19,10 +19,12 @@ class EmpresaController extends BaseController{
 
     public function renderModule(Request $request, Response $response, $args){
         $template_vars = [
+            'menu_activo'=>'home',
             "titulo" => "Empresas",
             "titulo_tabla" => "Registros de Empresas",
             "esquema" => "Reclutamiento",
-            "entidad" => "Empresas"
+            "entidad" => "Empresas",
+            "usuario" => $this->getUsuario()
         ];
         /*
         session_start();

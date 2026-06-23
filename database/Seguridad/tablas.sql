@@ -14,12 +14,15 @@ CREATE TABLE seguridad.usuarios(
 	
 	id_empresa INT DEFAULT NULL,
 	id_tipo_usuario INT DEFAULT NULL,
-	id_tipo_rol INT DEFAULT NULL,
+	id_rol INT DEFAULT NULL,
 	clave_hash TEXT NOT NULL,
 	fecha_registro TIMESTAMP DEFAULT NOW(),
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
 	activo BOOLEAN NOT NULL DEFAULT TRUE
 );
+/**
+
+*/
 --Tabla: Permisos
 /*
 CREATE TABLE seguridad.permisos(
@@ -92,3 +95,34 @@ CREATE TABLE seguridad.roles(
 	fecha_actualizacion TIMESTAMP DEFAULT NULL,
 	activo BOOLEAN NOT NULL DEFAULT TRUE
 );
+/**Query para generar los roles(Datos Kernel)
+INSERT INTO seguridad.roles (
+    id_rol,
+    nombre_rol,
+    descripcion
+) VALUES
+(
+    1,
+    'Superadministrador',
+    'Acceso total al sistema, configuración global, usuarios y catálogos.'
+),
+(
+    2,
+    'Administrador',
+    'Administración operativa del sistema, vacantes, empresas, sedes y reportes.'
+),
+(
+    3,
+    'RRHH Interno',
+    'Consulta de información operativa y acceso a reportes internos.'
+),
+(
+    4,
+    'RRHH Externo',
+    'Consulta de información y acceso a reportes autorizados.'
+),
+(
+    5,
+    'Reclutador',
+    'Captura y administración de vacantes y candidatos.'
+);*/
