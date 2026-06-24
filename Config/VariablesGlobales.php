@@ -2,7 +2,7 @@
 
 define("ACTIVO", TRUE);
 define("INACTIVO", FALSE);
-define("AUTH_SYSTEM", TRUE);
+define("AUTH_SYSTEM", FALSE);
 
 define("SUPERADMIN", 1);
 define("ADMIN", 2);

@@ -131,7 +131,7 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
      */
     $apiGroup->group('/reportes', function(RouteCollectorProxy $schemaGroup){
 
-    })->add(Middleware::api([SUPERADMIN, ADMIN, RRHH_INTERNO, RRHH_EXTERNO]));;
+    })->add(Middleware::api([SUPERADMIN, ADMIN, RRHH_INTERNO, RRHH_EXTERNO]));
     /**
      * Esquema de Catálogos
      */
@@ -283,7 +283,7 @@ $app->group('/api', function(RouteCollectorProxy $apiGroup){
             //CAMBIAR CAMPO ACTIVO - ACTUALIZAR ACTIVO EN BD
             $entityGroup->post('/cambiaractivo', EstatusVacanteController::class . ':cambiarActivo')->setName('api.catalogos.estatusvacantes.cambiaractivo');
         });
-    })->add(Middleware::api([SUPERADMIN, ADMIN]));;
+    })->add(Middleware::api([SUPERADMIN, ADMIN]));
     /**
      * Esquema de Seguridad
      */
