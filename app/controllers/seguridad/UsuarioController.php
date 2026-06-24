@@ -7,7 +7,8 @@ use Slim\Views\Twig;
 use App\Utils\Helpers;
 use App\Models\Seguridad\UsuariosModel;
 use App\Models\Reclutamiento\EmpresasModel;
-use App\Models\Catalogos\TiposUsuariosModel;
+use App\Models\Seguridad\TiposUsuariosModel;
+use App\Models\Seguridad\RolesModel;
 class UsuarioController extends BaseController{
 
     public function usuariosView(Request $request, Response $response, $args)
@@ -17,9 +18,13 @@ class UsuarioController extends BaseController{
             "titulo" => "Usuarios",
             "titulo_tabla" => "Registros de Usuarios",
             "esquema" => "Seguridad",
-            "entidad" => "Usuarios",
-            "usuario" => $this->getUsuario()
+            "usuario" => $this->getUsuario(),
+            "roles" => RolesModel::where('activo', true)->orderBy('id_rol', 'asc')->get(),
+            "empresas" => EmpresasModel::where('activo', true)->orderBy('id_empresa', 'asc')->get(),
+            "tipos_usuarios" => TiposUsuariosModel::where('activo', true)->orderBy('id_tipo_usuario', 'asc')->get()
         ];
+        
+        //die('Requiere adaptacion a la nueva api rest');
         /*
         Permisos pendientes
         // Definir plantilla por defecto 
@@ -258,7 +263,7 @@ class UsuarioController extends BaseController{
                 }
                 //Si el id_usuario es distinto a 0, ejecuta la actualizacion
                 if($id_usuario <> 0){
-                    $registro_existente = UsuariosModel::whereRaw('telefono = ? OR trim(correo_electronico) = ? AND id_usuario <> ?', [$telefono, $correo_elecronico, $id_usuario])->first();
+                    $registro_existente = UsuariosModel::whereRaw('telefono = ? OR trim(correo_electronico) = ? AND id_usuario <> ?', [$telefono, $correo_electronico, $id_usuario])->first();
                     //Si eciste se reagisnan los datos de respuesta
                     if($registro_existente){
                         $res['estatus'] = false;

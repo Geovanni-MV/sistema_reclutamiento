@@ -3,9 +3,9 @@
 use Slim\Routing\RouteCollectorProxy;
 
 //Middlewares
-use App\Middlewares\AuthMiddleware;
-use App\Middlewares\PermisosMiddleware;
+use App\Middlewares\Middleware;
 /**
+ * NOTA: No se integro e l middleware para validacion de permisos/autenticacion
  * Group de dashboard dentro del sistema
  */
 $app->group('/sistemareclu', function(RouteCollectorProxy $group){
@@ -82,7 +82,7 @@ $app->group('/sistemareclu', function(RouteCollectorProxy $group){
         $schemaGroup->get('/permisosroles', App\Controllers\Seguridad\PermisoRolController::class . ":renderModule")->setName('sistemareclu.permisosroles.seguridad.menu');
     });
 
-})->add(new AuthMiddleware());
+});
 
 $app->get('/postulacion/candidato', App\Controllers\Reclutamiento\VacanteController::class . ":postulacionCandidatoView")->setName('view.postulacion');
 

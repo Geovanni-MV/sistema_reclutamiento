@@ -1,0 +1,526 @@
+{% extends 'Extends/LayoutModulos.twig' %}
+
+
+{% block titulo %} {{ titulo|default('Sin título') }} {% endblock %}
+
+
+{% block head %}
+
+{% endblock %}
+
+{% block content %}
+
+    
+<main class="flex-1 overflow-y-auto p-4 md:p-6">
+    <!-- FILTERS -->
+    <div class="bg-white border border-zinc-200 rounded-3xl p-5 shadow-sm mb-6">
+        <div class="mb-5">
+            <h2 class="text-lg font-semibold text-zinc-900 flex items-center gap-2">
+                <i class="fa-solid fa-filter text-sm text-zinc-500"></i>
+                Filtros
+            </h2>
+            <p class="text-sm text-zinc-500 mt-1">
+                Filtra y busca registros de Usuario
+            </p>
+        </div>
+        <div class="flex flex-col xl:flex-row xl:items-end gap-4">
+            <div class="flex-1">
+                <label class="block text-sm font-medium text-zinc-700 mb-2">
+                    Buscar Usuario
+                </label>
+                <div class="relative">
+                    <i
+                        class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 text-sm"></i>
+                    <input type="text" placeholder="Buscar..."
+                        class="w-full h-12 pl-11 pr-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10" id="buscar_por_nombre">
+                </div>
+            </div>
+            <div class="w-full xl:w-60">
+                <label class="block text-sm font-medium text-zinc-700 mb-2">
+                    Estado
+                </label>
+                <select id="select_estado">
+                    <option value="0">
+                        Todos
+                    </option value="1">
+                    <option>
+                        Activo
+                    </option>
+                    <option value="2">
+                        Inactivo
+                    </option>
+                </select>
+            </div>
+            <button class="h-12 px-6 rounded-2xl bg-zinc-900 text-white hover:bg-zinc-800 transition" >
+                <i class="fa-solid fa-magnifying-glass"></i> Buscar
+            </button>
+            <button class="h-12 px-6 rounded-2xl bg-zinc-900 text-white hover:bg-zinc-800 transition">
+                <i class="fa-solid fa-arrow-rotate-left"></i> Reestablecer
+            </button>
+        </div>
+    </div>
+    <!-- TABLE -->
+    <div class="bg-white border border-zinc-200 rounded-3xl shadow-sm overflow-hidden">
+        <!-- TABLE HEADER -->
+        <div
+            class="p-6 border-b border-zinc-200 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+                <h2 class="text-xl font-bold text-zinc-900">
+                    {{ titulo_tabla|default('Sin título') }}
+                </h2>
+                <p class="text-sm text-zinc-500 mt-1">
+                    Lista general de Usuarios registrados
+                </p>
+            </div>
+            <button id="abrirModalPrincipal"
+                class="h-11 px-5 rounded-2xl bg-zinc-900 text-white hover:bg-zinc-800 transition">
+                <i class="fa-solid fa-plus mr-2"></i>
+                Nuevo Usuario
+            </button>
+        </div>
+
+        <!-- TABLE -->
+        <div class="overflow-x-auto">
+            
+            <!--TABLA-->
+            <table id="tabla-principal" class="min-w-full border-t border-zinc-200 w-full">
+                
+            </table>
+        </div>
+    
+    </div>
+    <!-- MODAL -->
+    <div id="modal" class="fixed inset-0 bg-black/50 z-[100] hidden items-center justify-center p-4">
+        <div class="w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden">
+            <!-- HEADER -->
+            <div class="flex items-center justify-between p-6 border-b border-zinc-200">
+                <div>
+                    <h2 class="text-2xl font-bold text-zinc-900" id="formulario_principal_title">
+                        Registrar Usuario
+                    </h2>
+                    <p class="text-sm text-zinc-500 mt-1">
+                        Completa la información del Usuario
+                    </p>
+                </div>
+                <button id="cerrarModalPrincipal" class="w-11 h-11 rounded-2xl hover:bg-zinc-100 transition">
+                    <i class="fa-solid fa-xmark text-zinc-600"></i>
+                </button>
+            </div>
+            <!-- BODY -->
+            <div class="p-6 gap-5">
+                <form id="formulario_principal">
+                  <div>
+                      <label class="block text-sm font-medium text-zinc-700 mb-2" for="nombres" required>
+                          Nombres<span class="text-red-700">*</span>
+                      </label>
+                      <input type="text"
+                          name="nombres"
+                          class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10" required placeholder="Ej. Menos de 1 año">
+                  </div>
+                  <div>
+                      <label class="block text-sm font-medium text-zinc-700 mb-2" for="apellidos" required>
+                          Apellidos<span class="text-red-700">*</span>
+                      </label>
+                      <input type="text"
+                          name="apellidos"
+                          class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10" required placeholder="Ej. Menos de 1 año">
+                  </div>
+                  <div>
+                      <label class="block text-sm font-medium text-zinc-700 mb-2" for="telefono" required>
+                          Número Telefonico<span class="text-red-700">*</span>
+                      </label>
+                      <input type="text"
+                          name="telefono"
+                          class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10" required placeholder="Ej. Menos de 1 año">
+                  </div>
+                  <div>
+                      <label class="block text-sm font-medium text-zinc-700 mb-2" for="correo_electronico" required>
+                          Correo Electronico<span class="text-red-700">*</span>
+                      </label>
+                      <input type="email"
+                          name="correo_electronico"
+                          class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10" required placeholder="Ej. Menos de 1 año">
+                  </div>
+                  <div>
+                      <label class="block text-sm font-medium text-zinc-700 mb-2" for="clave" required>
+                          Contraseña<span class="text-red-700">*</span>
+                      </label>
+                      <input type="password"
+                          name="clave"
+                          class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10" required>
+                  </div>
+                  <div>
+                    <label class="block text-sm font-medium text-zinc-700 mb-2" for="id_empresa">
+                        Empresa Perteneciente<span class="text-red-700">*</span>
+                    </label>
+                    <select name="id_empresa" id="id_empresa" required="" class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
+
+                      <option value="0">Selecciona una empresa</option>
+                      {% for empresa in empresas %}
+                          <option value="{{empresa.id_empresa}}">{{empresa.nombre_empresa}}</option>
+                      {% endfor %}
+                            
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-sm font-medium text-zinc-700 mb-2" for="id_empresa">
+                        Tipo de Usuario<span class="text-red-700">*</span>
+                    </label>
+                    <select name="id_tipo_usuario" id="id_tipo_usuario" required="" class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
+
+                      <option value="0">Selecciona una empresa</option>
+                      {% for tipo_usuario in tipos_usuarios %}
+                          <option value="{{tipo_usuario.id_tipo_usuario}}">{{tipo_usuario.nombre_tipo_usuario}}</option>
+                      {% endfor %}
+                            
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-sm font-medium text-zinc-700 mb-2" for="id_empresa">
+                        Rol del Usuario<span class="text-red-700">*</span>
+                    </label>
+                    <select name="id_rol" id="id_rol" required="" class="w-full h-12 px-4 rounded-2xl border border-zinc-200 outline-none focus:ring-2 focus:ring-zinc-900/10">
+
+                      <option value="0">Selecciona un Rol</option>
+                      {% for rol in roles %}
+                          <option value="{{rol.id_rol}}">{{rol.nombre_rol}}</option>
+                      {% endfor %}
+                            
+                    </select>
+                  </div>
+                  <input type="hidden" name="id_usuario" value="0">
+                </form>
+                
+            </div>
+            <!-- FOOTER -->
+            <div class="flex flex-col-reverse md:flex-row items-center justify-end gap-3 p-6 border-t border-zinc-200">
+                <button id="cancelarModalPrincipal"
+                    class="w-full md:w-auto h-12 px-6 rounded-2xl border border-zinc-200 hover:bg-zinc-100 transition">
+                    Cancelar
+                </button>
+                <button id="guardar_datos"
+                    class="w-full md:w-auto h-12 px-6 rounded-2xl bg-zinc-900 text-white hover:bg-zinc-800 transition">
+                    Guardar
+                </button>
+            </div>
+        </div>
+    </div>
+</main>
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+    const peticiones_modulo = {
+        getObtenerUsuarios : async function(){
+            try{
+                const data = await $.ajax({
+                    method : "GET",
+                    url: "{{ url_for('api.seguridad.usuarios.obtenerdatos') }}"
+                });
+                tabla.datos_principales = data.data || [];
+                return data;
+            }catch(error){
+                console.error(error);
+                //Mensaje deshabilitado temporalmente  por errores
+//jqueryConfirm.msgError(error.responseJSON.mensaje);
+                throw error;
+            }finally{
+                console.log("finalizacion de peticion");
+            }
+        },
+        postGuardarDatosUsuario: async function(payload){
+            try{
+                const data = await $.ajax({
+                    method : "POST",
+                    url : "{{ url_for('api.seguridad.usuarios.guardardatos') }}",
+                    contentType: "application/json",
+                    dataType: "json",
+                    data: JSON.stringify(payload)
+                });
+                console.log(data);
+                jqueryConfirm.msgSuccess(data.mensaje);
+                return data;
+            }catch(error){
+                //Mensaje deshabilitado temporalmente  por errores
+//jqueryConfirm.msgError(error.responseJSON.mensaje);
+                console.error(error.responseJSON.mensaje);
+            }finally{
+                console.log("Finalizado");
+            }
+        },
+        postCambiarEstatusUsuario: async function(payload){
+            try{
+                const data = await $.ajax({
+                    method: "POST",
+                    url: "{{ url_for('api.seguridad.usuarios.cambiaractivo') }}",
+                    contentType: "application/json",
+                    dataType: "json",
+                    data: JSON.stringify(payload)
+                });
+                return data;
+            }catch(error){
+                console.error(error);
+                //Mensaje deshabilitado temporalmente  por errores
+//jqueryConfirm.msgError(error.responseJSON.mensaje);
+            }finally{
+                console.log("finalizado");
+            }
+        }
+    };
+
+    const tabla = {
+        instancia: null,
+        datos: [],
+        id_tabla : "#tabla-principal",
+        recargarTabla: function(){
+            if(this.instancia){
+                this.instancia.ajax.reload(null, false);
+            }
+        },
+        datos_principales : [],
+
+        inicializacionTabla() {
+            this.instancia = $(this.id_tabla).DataTable({
+                ajax: function(data, callback, settings){
+                    peticiones_modulo.getObtenerUsuarios().then(function(respuesta){
+                        callback({
+                            data: respuesta.data || []
+                        });
+                    });
+                },
+                processing: true,
+                serverSide: false,
+                responsive: true,
+                autoWidth: false,
+                paging: true,
+                columns: [
+                  /*0*/  { title: "Id", data: "id_usuario", width: "6%" },
+                  /*1*/  { title: "Nombre", data: "nombres", width: "16%" },
+                  /*2*/  { title: "Apellidos", data: "apellidos", width: "16%" },
+                  /*3*/  { title: "Telefono", data: "telefono", width: "28%" },
+                  /*4*/  { title: "Correo Electronico", data: "correo_electronico", width: "28%" },
+                  /*5*/  { title: "Empresa", data: "nombre_empresa", width: "28%" },
+                  /*6*/  { title: "Rol", data: "nombre_rol", width: "28%" },
+                  /*7*/  { title: "Tipo Usuario", data: "nombre_tipo_usuario", width: "28%" },
+                  /*8*/  { title: "F. Registro", data: "fecha_registro", width: "14%" },
+                  /*9*/  { title: "F. Actualización", data: "fecha_actualizacion", width: "14%" },
+                  /*10*/  { title: "Estado", data: "activo", width: "10%" },
+                ],
+                columnDefs: [
+                    {
+                        targets : 0,
+                        render : function(data){
+                            return `
+                                <button
+                                    class="btn-editar inline-flex items-center gap-2 font-semibold text-zinc-900 hover:text-zinc-600 transition"
+                                    data-id_usuario="${data}">
+                                    <i class="fa-solid fa-pen-to-square text-sm"></i>
+                                    ${data}
+                                </button>
+                            `;
+                        }
+                    },
+                    {
+                        targets: [8,9],
+                        render: function (data){
+                            if (!data) return '---';
+
+                            const fecha = new Date(data);
+
+                            const dia = String(fecha.getDate()).padStart(2, '0');
+                            const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+                            const anio = fecha.getFullYear();
+                            const hora = String(fecha.getHours()).padStart(2, '0');
+                            const minutos = String(fecha.getMinutes()).padStart(2, '0');
+
+                            return `${dia}/${mes}/${anio} ${hora}:${minutos}`;
+                        }
+                    },
+                    {
+                        targets: 10,
+                        render: function(data, type, row) {
+                            return `
+                                    <button
+                                        type="button"
+                                        class="px-3 py-1 rounded-full transition hover:opacity-80 btn-cambiar-estatus
+                                        ${data 
+                                            ? 'bg-green-100 text-green-700 hover:bg-green-200'
+                                            : 'bg-red-100 text-red-700 hover:bg-red-200'
+                                        }"
+                                        data-id_usuario="${row.id_usuario}"
+                                        data-activo="${data}">
+                                        ${data ? 'Activo' : 'Inactivo'}
+                                    </button>
+                                `;
+                        }
+                    }
+                ],
+                pageLength: 10,
+                searching: false,
+                lengthChange: false,
+                ordering: false,
+
+                language: {
+                    info: "Mostrando _START_ a _END_ de _TOTAL_ registros",
+                    infoEmpty: "Mostrando 0 a 0 de 0 registros",
+                    zeroRecords: "Sin resultados",
+                    paginate: {
+                        previous: "<",
+                        next: ">"
+                    }
+                }
+            });
+
+            $(document).on('click', tabla.id_tabla + " .btn-cambiar-estatus", async function () {
+                const id_usuario = $(this).data('id_usuario');
+                const datos = tabla.datos_principales.find(
+                        dato => dato.id_usuario == id_usuario
+                    );
+                const payload = {
+                    id_usuario : id_usuario,
+                    activo : !datos.activo
+                };
+                peticiones_modulo.postCambiarEstatusUsuario(payload).then(function(respuesta){
+                    console.log(respuesta);
+                    tabla.recargarTabla();
+                });
+            });
+
+        },
+
+        filtrarTabla() {
+            this.instancia.ajax.reload();
+        }
+    };
+
+    const modal = {
+        id_modal_principal : "#modal",
+        inicializarModal : function (){
+            $("#abrirModalPrincipal").on("click", () => {
+                this.abrirModal(this.id_modal_principal);
+            });
+
+            $("#cerrarModalPrincipal, #cancelarModalPrincipal").on("click", () => {
+                this.cerrarModal(this.id_modal_principal);
+            });
+
+            $(this.id_modal_principal).on("click", (e) => {
+                if ($(e.target).is(this.id_modal_principal)) {
+                    // Opcional: cerrar al hacer clic fuera del modal
+                    // this.cerrarModal(this.id_modal_principal);
+                }
+            });
+
+            $(document).on('click', tabla.id_tabla + " .btn-editar", async function () {
+                const id_usuario = $(this).data('id_usuario');
+                await modal.formularioPrincipal.llenarFormulario(id_usuario);
+                // BUG #1 CORREGIDO: se quitó la llamada duplicada a modal.abrirModal()
+                // dentro de llenarFormulario — ahora se abre aquí con el argumento correcto
+                modal.abrirModal(modal.id_modal_principal);
+            });
+
+            $(this.id_modal_principal + " #guardar_datos").on("click", (e) => {
+                e.preventDefault();
+                console.log("guardar datos");
+
+                // BUG #2 CORREGIDO: el payload ahora recoge los campos reales del usuario,
+                // no nombre_genero/descripcion que no existen en el formulario
+                const payload = {
+                    id_usuario : $(`${modal.formularioPrincipal.id_formulario} input[name="id_usuario"]`).val(),
+                    nombres : $(`${modal.formularioPrincipal.id_formulario} input[name="nombres"]`).val(),
+                    apellidos : $(`${modal.formularioPrincipal.id_formulario} input[name="apellidos"]`).val(),
+                    telefono : $(`${modal.formularioPrincipal.id_formulario} input[name="telefono"]`).val(),
+                    correo_electronico : $(`${modal.formularioPrincipal.id_formulario} input[name="correo_electronico"]`).val(),
+                    id_empresa : $(`${modal.formularioPrincipal.id_formulario} select[name="id_empresa"]`).val(),
+                    id_tipo_usuario : $(`${modal.formularioPrincipal.id_formulario} select[name="id_tipo_usuario"]`).val(),
+                    id_rol : $(`${modal.formularioPrincipal.id_formulario} select[name="id_rol"]`).val(),
+                    clave : $(`${modal.formularioPrincipal.id_formulario} input[name="clave"]`).val()
+                    // Añade aquí otros campos que tenga tu formulario (empresa, rol, tipo_usuario…)
+                };
+
+                peticiones_modulo.postGuardarDatosUsuario(payload).then(function(respuesta){
+                    console.log(respuesta);
+                    if(respuesta && respuesta.estatus){
+                        modal.cerrarModal(modal.id_modal_principal);
+                        tabla.recargarTabla();
+                    }
+                });
+
+                console.log(payload);
+            });
+        },
+
+        abrirModal: function (id_modal) {
+            $(id_modal)
+                .removeClass("hidden")
+                .addClass("flex");
+        },
+
+        cerrarModal: function (id_modal) {
+            $(id_modal)
+                .removeClass("flex")
+                .addClass("hidden");
+
+            this.formularioPrincipal.vaciarFormulario();
+        },
+
+        formularioPrincipal : {
+            id_formulario : "#formulario_principal",
+
+            vaciarFormulario : function(){
+                // BUG #3 CORREGIDO: se limpian los campos reales del usuario,
+                // no nombre_genero/descripcion que no corresponden
+                $(`${this.id_formulario} input[name="nombres"]`).val("");
+                $(`${this.id_formulario} input[name="apellidos"]`).val("");
+                $(`${this.id_formulario} input[name="telefono"]`).val("");
+                $(`${this.id_formulario} input[name="correo_electronico"]`).val("");
+                $(`${this.id_formulario} select[name="id_empresa"]`).val("");
+                $(`${this.id_formulario} select[name="id_tipo_usuario"]`).val("");
+                $(`${this.id_formulario} select[name="id_rol"]`).val("");
+                $(`${this.id_formulario} input[name="clave"]`).val("");
+                $(`${this.id_formulario} input[name="id_usuario"]`).val("0");
+                $(`${this.id_formulario} input[name="clave"]`).removeClass('hidden');
+                $("#formulario_principal_title").text("Registrar Usuario");
+            },
+
+            llenarFormulario : async function(id_usuario){
+                const datos = tabla.datos_principales.find(
+                    dato => dato.id_usuario == id_usuario
+                );
+
+                if(!datos) return;
+
+                // BUG #4 CORREGIDO: se mapean los campos reales del objeto usuario
+                $(`${this.id_formulario} input[name="nombres"]`).val(datos.nombres);
+                $(`${this.id_formulario} input[name="apellidos"]`).val(datos.apellidos);
+                $(`${this.id_formulario} input[name="telefono"]`).val(datos.telefono);
+                $(`${this.id_formulario} input[name="correo_electronico"]`).val(datos.correo_electronico);
+                $(`${this.id_formulario} select[name="id_empresa"]`).val(datos.id_empresa);
+                $(`${this.id_formulario} select[name="id_tipo_usuario"]`).val(datos.id_tipo_usuario);
+                $(`${this.id_formulario} select[name="id_rol"]`).val(datos.id_rol);
+                $(`${this.id_formulario} input[name="id_usuario"]`).val(datos.id_usuario);
+                $(`${this.id_formulario} input[name="clave"]`).addClass('hidden');
+
+                $("#formulario_principal_title").text("Actualizar Usuario");
+
+                // BUG #1 CORREGIDO: se eliminó la llamada a modal.abrirModal() de aquí;
+                // ahora el flujo de apertura queda en el handler del btn-editar
+            }
+        }
+    };
+
+    $(document).ready(function(){
+        modal.inicializarModal();
+        tabla.inicializacionTabla();
+        $('#select_estado').select2({
+            placeholder: 'Selecciona un estado',
+            allowClear: true,
+            width: '100%'
+        });
+    });
+
+</script>
+
+{% endblock %}
