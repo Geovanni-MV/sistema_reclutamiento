@@ -75,6 +75,10 @@ class UsuariosModel extends Model {
         }
         return $query
             ->orderBy('id_usuario', 'ASC')
+            ->leftJoin('seguridad.roles AS sr', 'seguridad.usuarios.id_rol', '=', 'sr.id_rol')
+            ->leftJoin('reclutamiento.empresas AS re', 'seguridad.usuarios.id_empresa', '=', 're.id_empresa')
+            ->leftJoin('seguridad.tipos_usuarios AS stu', 'seguridad.usuarios.id_tipo_usuario', '=', 'stu.id_tipo_usuario')
+            ->select('seguridad.usuarios.*', 'sr.nombre_rol', 're.nombre_empresa', 'stu.nombre_tipo_usuario')
             ->get();
     }
 

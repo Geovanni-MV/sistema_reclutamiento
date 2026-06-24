@@ -600,7 +600,8 @@
                 return data;
             }catch(error){
                 console.error(error);
-                jqueryConfirm.msgError(error.responseJSON.mensaje);
+                //Mensaje deshabilitado temporalmente  por errores
+//jqueryConfirm.msgError(error.responseJSON.mensaje);
                 throw error;
             }finally{
                 console.log("finalizacion de peticion");
@@ -620,7 +621,8 @@
                 return data;
             }catch(error){
                 //jqueryConfirm.msgError(data.mensaje);
-                jqueryConfirm.msgError(error.responseJSON.mensaje);
+                //Mensaje deshabilitado temporalmente  por errores
+//jqueryConfirm.msgError(error.responseJSON.mensaje);
                 console.error(error.responseJSON.mensaje);
             }finally{
                 console.log("Finalizado");
@@ -638,7 +640,8 @@
                 return data;
             }catch(error){
                 console.error(error);
-                jqueryConfirm.msgError(error.responseJSON.mensaje);
+                //Mensaje deshabilitado temporalmente  por errores
+//jqueryConfirm.msgError(error.responseJSON.mensaje);
             }finally{
                 console.log("finalizado");
             }
@@ -653,7 +656,8 @@
                 return data;
             }catch(error){
                 console.error(error);
-                jqueryConfirm.msgError(error.responseJSON.mensaje);
+                //Mensaje deshabilitado temporalmente  por errores
+//jqueryConfirm.msgError(error.responseJSON.mensaje);
                 throw error;
             }finally{
                 console.log("finalizacion de peticion");

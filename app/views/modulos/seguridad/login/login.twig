@@ -128,7 +128,8 @@
         });
         return data;
       }catch(error){
-        jqueryConfirm.msgError(error.responseJSON.mensaje);
+        //Mensaje deshabilitado temporalmente  por errores
+//jqueryConfirm.msgError(error.responseJSON.mensaje);
         console.error(error.responseJSON.mensaje);
       }finally{
 
